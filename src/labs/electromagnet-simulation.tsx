@@ -11,6 +11,7 @@ import {
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { ElectromagnetBench } from "@/components/lab/electromagnet-bench";
 import circuitScheme from "@/assets/electromagnet-circuit-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const FORCE_ROWS = [
@@ -185,6 +186,10 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як оцінювати силу електромагніту">
+          <p>Мірою магнітної дії можна вважати кількість скріпок (цвяшків), які утримує електромагніт.</p>
+          <p>Змінюйте лише одну величину за раз — силу струму, кількість витків або наявність осердя, — інакше не зрозуміло, що саме вплинуло.</p>
+        </Hint>
       </Section>
 
       <Section title="Знімок симуляції">
@@ -204,6 +209,10 @@ function Content() {
           кількості витків в обмотці, наявності залізного осердя.
         </p>
         <Answer id="v_conclusion" rows={8} />
+        <Hint title="Від чого залежить дія електромагніту">
+          <p>Згадайте, як змінювалася кількість притягнутих скріпок, коли ви збільшували силу струму, кількість витків і вставляли осердя.</p>
+          <p>Якщо частину витків намотано в протилежному напрямку, їхні магнітні поля частково компенсують одне одне.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -225,7 +234,8 @@ const lab: LabDefinition = {
   grade: 9,
   badge: "4.3",
   number: "№ 4",
-  title: "Виготовлення електромагніту. Варіант 3 (симуляція)",
+  title: "Виготовлення електромагніту",
+  variant: "Симуляція",
   goal: "навчитися виготовляти найпростіший електромагніт; з'ясувати, від чого залежить його магнітна дія.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Електромагніт (симуляція)",

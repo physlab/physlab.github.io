@@ -1,0 +1,49 @@
+import { defineConfig } from "vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
+
+/**
+ * Офлайн-збірка для архівів «Скачати роботу» (див. src/offline/main.tsx).
+ *
+ * - один скрипт assets/app.js у форматі iife (без type="module"), бо модулі
+ *   не працюють при відкритті файлу з диска;
+ * - картинки — окремими файлами без хешу в назві; у JS на них посилається
+ *   window.__physlabAsset(...), а архів кладе їх у assets/images.js;
+ * - шрифти формул (woff2) вбудовуються прямо в app.css.
+ *
+ * Результат — dist/offline; scripts/offline-manifest.mjs складає список
+ * файлів для кожної роботи.
+ */
+export default defineConfig({
+  base: "./",
+  plugins: [viteReact(), tailwindcss(), tsConfigPaths()],
+  publicDir: false,
+  build: {
+    outDir: "dist/offline",
+    emptyOutDir: true,
+    cssCodeSplit: false,
+    chunkSizeWarningLimit: 8000,
+    assetsInlineLimit: (file: string) => file.endsWith(".woff2"),
+    rollupOptions: {
+      input: "src/offline/main.tsx",
+      output: {
+        format: "iife",
+        inlineDynamicImports: true,
+        entryFileNames: "assets/app.js",
+        assetFileNames: (info) =>
+          (info.names?.[0] ?? info.name ?? "").endsWith(".css")
+            ? "assets/app.css"
+            : "assets/[name][extname]",
+      },
+    },
+  },
+  experimental: {
+    renderBuiltUrl(filename, { hostType }) {
+      if (hostType === "js") {
+        return { runtime: `window.__physlabAsset(${JSON.stringify(filename)})` };
+      }
+      return { relative: true };
+    },
+  },
+});

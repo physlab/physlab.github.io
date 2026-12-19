@@ -6,12 +6,14 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import sinksScheme from "@/assets/floating-conditions-sinks.png";
 import submergedScheme from "@/assets/floating-conditions-submerged.png";
 import surfaceScheme from "@/assets/floating-conditions-surface.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const TRIALS = [
@@ -84,6 +86,10 @@ function Content() {
           6. Покладіть пробірку на терези та виміряйте її масу з точністю
           до 0,5 г.
         </p>
+        <Hint title="Як вимірювати">
+          <p>Масу пробірки з піском визначте зважуванням. Об'єм пробірки — за зміною рівня води в мензурці, коли пробірка повністю занурена.</p>
+          <p>Пісок досипайте невеликими порціями й щоразу перевіряйте, як поводиться пробірка у воді.</p>
+        </Hint>
       </Section>
 
       <Section title="Дослід 2. Перевірка умови, за якої тіло плаває всередині рідини">
@@ -198,8 +204,23 @@ function Content() {
 
         <p>2) визначте середню густину ρп пробірки з піском:</p>
         <Formula math="\rho_{\text{п}} = \dfrac{m}{V_{\text{п}}}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>2. Занесіть до таблиці результати обчислень, закінчіть її заповнення.</p>
+        <Hint title="Сили, що діють на пробірку">
+          <p>На пробірку діють сила тяжіння (вниз) і архімедова сила (вгору). Порівнюйте середню густину пробірки з густиною води (1 г/см³).</p>
+          <p>Якщо густина пробірки більша за густину води — вона тоне; якщо приблизно дорівнює — плаває всередині; якщо менша — спливає.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -208,6 +229,10 @@ function Content() {
           результати перевірки умов плавання тіл.
         </p>
         <Answer id="v_conclusion" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, за якої умови тіло тоне, плаває всередині рідини та на її поверхні, і запишіть середню густину пробірки в кожному досліді з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: ціна поділки мензурки, вода на пробірці під час зважування. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

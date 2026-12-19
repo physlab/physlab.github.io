@@ -10,6 +10,7 @@ import {
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import techniqueScheme from "@/assets/rotation-period-technique-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 import { Formula } from "@/components/formula";
 
@@ -111,22 +112,34 @@ function Content() {
             </tr>
           </tbody>
         </LabTable>
+        <Hint title="Як рахувати оберти">
+          <p>Починайте відлік з нуля в ту мить, коли вмикаєте секундомір. Одне повне обертання — тіло повернулося в те саме місце.</p>
+          <p>Рахуйте не менше 10–20 обертів: що більше N, то менше на результат впливає запізнення вашої реакції.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
         <p>
           Визначте період обертання, обертову частоту та швидкість руху тіла:
         </p>
-        <Formula math="T = \frac{t}{N}" />
 
-        <p>
-          <Formula math="n = \frac{1}{T}" />
-        </p>
-        <p>
-          <Formula math="v = \frac{2\pi R}{T}" />
-        </p>
+        <p>1) період обертання:</p>
+        <Formula math="T = \frac{t}{N}" />
+        <Answer id="sol_T" rows={2} />
+
+        <p>2) обертову частоту:</p>
+        <Formula math="n = \frac{1}{T}" />
+        <Answer id="sol_n" rows={2} />
+
+        <p>3) швидкість руху:</p>
+        <Formula math="v = \frac{2\pi R}{T}" />
+        <Answer id="sol_v" rows={2} />
 
         <p>Занесіть обчислені значення T, n і v до таблиці.</p>
+        <Hint title="Період, частота і швидкість">
+          <p>Період T = t/N — у секундах. Обертова частота n = 1/T — в обертах за секунду (с⁻¹). Перевірка: добуток n · T має дорівнювати 1.</p>
+          <p>У формулі v = 2πR/T радіус R підставляйте в метрах, π ≈ 3,14.</p>
+        </Hint>
       </Section>
       <Section title="Фото установки">
         <ImageCanvas
@@ -152,6 +165,10 @@ function Content() {
 
         <p>4) у чому причина похибки.</p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, які величини ви визначили, і запишіть отримані значення T, n і v з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: запізнення реакції під час вмикання секундоміра, неточний підрахунок обертів, вимірювання радіуса. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

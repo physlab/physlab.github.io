@@ -1,6 +1,9 @@
-import { LabForm, StudentBlock, Answer, Cell } from "@/components/lab/lab-form";
+import { LabForm, StudentBlock, Answer, Cell,
+  ImageCanvas,
+} from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import circuitScheme from "@/assets/electromagnet-circuit-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -96,6 +99,20 @@ function Content() {
           числа витків впливає на магнітну дію електромагніту.
         </p>
         <Answer id="v_turns_dependence" rows={4} />
+        <Hint title="Як оцінювати силу електромагніту">
+          <p>Мірою магнітної дії можна вважати кількість скріпок (цвяшків), які утримує електромагніт.</p>
+          <p>Змінюйте лише одну величину за раз — силу струму, кількість витків або наявність осердя, — інакше не зрозуміло, що саме вплинуло.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз результатів експерименту">
@@ -105,6 +122,10 @@ function Content() {
           кількості витків в обмотці, наявності залізного осердя.
         </p>
         <Answer id="v_conclusion" rows={8} />
+        <Hint title="Від чого залежить дія електромагніту">
+          <p>Згадайте, як змінювалася кількість притягнутих скріпок, коли ви збільшували силу струму, кількість витків і вставляли осердя.</p>
+          <p>Якщо частину витків намотано в протилежному напрямку, їхні магнітні поля частково компенсують одне одне.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

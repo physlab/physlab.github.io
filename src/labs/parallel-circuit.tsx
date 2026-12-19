@@ -6,12 +6,14 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import ammeterTotal from "@/assets/parallel-circuit-ammeter-total.png";
 import ammeterLamp1 from "@/assets/parallel-circuit-ammeter-lamp1.png";
 import ammeterLamp2 from "@/assets/parallel-circuit-ammeter-lamp2.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -133,6 +135,10 @@ function Content() {
             </tr>
           </tbody>
         </LabTable>
+        <Hint title="Як увімкнути прилади">
+          <p>Амперметр вмикають послідовно з тим елементом, струм у якому вимірюють, вольтметр — паралельно до нього (до його виводів).</p>
+          <p>Затискач «+» приладу з'єднуйте з тим проводом, що йде від «+» джерела. Якщо стрілка відхиляється в інший бік — поміняйте підключення проводів до приладу.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -143,6 +149,21 @@ function Content() {
           занесіть до таблиці.
         </p>
         <Formula math="R_1 = \dfrac{U}{I_1}, \qquad R_2 = \dfrac{U}{I_2}, \qquad R = \dfrac{U}{I}" />
+        <Answer id="calc_1" rows={2} />
+        <Hint title="Що перевірити в паралельному колі">
+          <p>Напруга на паралельно з'єднаних лампах однакова, а загальна сила струму дорівнює сумі струмів у вітках: I = I₁ + I₂.</p>
+          <p>Загальний опір паралельної ділянки менший за найменший з опорів R₁ і R₂.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -156,6 +177,10 @@ function Content() {
         </p>
         <p>2) які чинники могли вплинути на точність одержаних результатів.</p>
         <Answer id="v1" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, які закони паралельного з'єднання ви перевірили, і запишіть порівняння загального струму та опору з розрахунком з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: ціна поділки приладів, нагрівання ниток ламп, опір контактів. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -176,7 +201,7 @@ const lab: LabDefinition = {
   grade: 8,
   badge: "8.1",
   number: "№ 8",
-  title: "Дослідження електричного кола з паралельним з’єднанням провідників",
+  title: "Дослідження електричного кола з паралельним з'єднанням провідників",
   goal:
     "експериментально перевірити, що сила струму в нерозгалуженій частині кола дорівнює сумі сил струмів у відгалуженнях; довести, що загальний опір провідників, з’єднаних паралельно, менший від опору кожного з них.",
   equipment:

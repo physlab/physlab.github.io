@@ -6,14 +6,14 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import experimentScheme from "@/assets/connected-bodies-experiment-scheme.png";
-import accelerationFormula from "@/assets/connected-bodies-acceleration-formula.png";
-import frictionFormula from "@/assets/connected-bodies-friction-formula.png";
-import errorFormula from "@/assets/connected-bodies-error-formula.png";
 import creativeTask from "@/assets/connected-bodies-creative-task.png";
 import { ConnectedBodiesSimulation } from "@/components/lab/connected-bodies-simulation";
+import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -145,27 +145,45 @@ function Content() {
         <p>
           1. Визначте середнє значення часу t<sub>сер</sub>
         </p>
+        <Answer id="calc_t_avg" rows={2} />
         <p>
           2. Визначте середнє значення прискорення тіла a<sub>сер</sub>, використавши формулу:
         </p>
-        <Figure src={accelerationFormula} alt="Формула прискорення" className="w-full max-w-sm" />
+        <Formula math="a_{\text{сер}} = \dfrac{2H}{t_{\text{сер}}^{2}}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           3. Визначте середнє значення коефіцієнта тертя ковзання µ<sub>сер</sub>, використавши
           формулу:
         </p>
-        <Figure src={frictionFormula} alt="Формула коефіцієнта тертя" className="w-full max-w-sm" />
+        <Formula math="\mu_{\text{сер}} = \dfrac{m_2 g - (m_1 + m_2)\, a_{\text{сер}}}{m_1 g}" />
         <p>та запишіть отримане значення до таблиці.</p>
+        <Answer id="calc_2" rows={2} />
 
         <p>
           4. Визначте відносну похибку обчислення коефіцієнта тертя ковзання ε, використавши
           формулу:
         </p>
-        <Figure src={errorFormula} alt="Формула похибки" className="w-full max-w-sm" />
+        <Formula math="\varepsilon_{\mu} = \left| 1 - \dfrac{\mu_{\text{сер}}}{\mu_{\text{табл}}} \right| \cdot 100\,\%" />
         <p>та запишіть отримане значення до таблиці.</p>
         <p>
           Табличне значення візьміть µ<sub>табл</sub> = 0,25
         </p>
+        <Answer id="calc_3" rows={2} />
+        <Hint title="Прискорення і коефіцієнт тертя">
+          <p>Висоту H — у метрах, час — у секундах. a = 2H/t², результат у м/с².</p>
+          <p>Формула для μ випливає з другого закону Ньютона для системи двох тіл. Маси — в кілограмах, g = 9,8 м/с². Коефіцієнт тертя — безрозмірний.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -179,6 +197,10 @@ function Content() {
 
         <p>3) причини похибки.</p>
         <Answer id="v3" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримане значення μ і похибку з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: тертя в блоці, маса нитки, запізнення під час вимірювання часу. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

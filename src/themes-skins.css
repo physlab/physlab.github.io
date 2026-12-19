@@ -1,0 +1,95 @@
+/*
+ * Прикраси «яскравих» тем (перенесено зі skins.css «Конструктора сайту»).
+ * Шапка сторінки — header.bg-gradient-hero, заголовок — header h1.
+ * У PDF і DOCX тема завжди світла, тож прикраси туди не потрапляють.
+ */
+
+/* Аніме */
+[data-theme='anime'] header.bg-gradient-hero::after {
+  content: "✦  ✧    ✦"; position: absolute; top: 18%; right: 6%; font-size: 2rem;
+  letter-spacing: 0.4em; color: #fff; opacity: 0.85; pointer-events: none;
+  animation: skin-float 6s ease-in-out infinite;
+}
+[data-theme='anime'] header h1 { text-shadow: 3px 3px 0 #ff3d8f, 6px 6px 0 rgba(58, 35, 80, 0.25); }
+[data-theme='anime'] .lab-section h2::after { content: " ♡"; color: var(--color-primary); }
+
+/* Техно */
+[data-theme='techno'] header.bg-gradient-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, rgba(0, 229, 255, 0.05) 3px 4px);
+}
+[data-theme='techno'] header h1 { text-shadow: 0 0 18px rgba(0, 229, 255, 0.6), 2px 0 0 #ff2bd6; }
+[data-theme='techno'] .lab-section h2::before { content: "// "; color: var(--color-primary); }
+
+/* Комікс */
+[data-theme='comic'] header.bg-gradient-hero { border-bottom: 4px solid #111; }
+[data-theme='comic'] header h1 { color: #ffe066; -webkit-text-stroke: 1.5px #111; text-shadow: 4px 4px 0 #111; }
+[data-theme='comic'] .lab-section { border-width: 3px; border-color: #111; }
+
+/* Піксель */
+[data-theme='pixel'] header h1 { text-shadow: 4px 4px 0 #e0457b; line-height: 1.5; }
+[data-theme='pixel'] header.bg-gradient-hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: repeating-linear-gradient(90deg, #3fae5a 0 16px, #2d8a45 16px 32px);
+}
+
+/* Космос */
+[data-theme='space'] header.bg-gradient-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.8;
+  background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent),
+    radial-gradient(2px 2px at 55% 30%, #ffd6f5, transparent), radial-gradient(1px 1px at 80% 80%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 15%, #cfc4ff, transparent), radial-gradient(1px 1px at 45% 90%, #fff, transparent);
+  animation: skin-twinkle 4s ease-in-out infinite alternate;
+}
+[data-theme='space'] header h1 {
+  background: linear-gradient(90deg, #fff, #d6c9ff, #ff9be0); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Зошит */
+[data-theme='notebook'] header h1 { color: #2557c7; }
+[data-theme='notebook'] .lab-section h2 { background: linear-gradient(transparent 55%, #fff1a8 55% 90%, transparent 90%); }
+
+/* Вишиванка: орнаментна стрічка під шапкою */
+[data-theme='vyshyvanka'] header.bg-gradient-hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='24' viewBox='0 0 44 24'%3E%3Cg transform='translate(22 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3C/svg%3E") center / 44px 24px repeat-x,
+    #fcf1c9;
+}
+[data-theme='vyshyvanka'] header h1 {
+  font-weight: 900; text-decoration: underline; text-decoration-color: #f5c518;
+  text-decoration-thickness: 0.12em; text-underline-offset: 0.08em; text-decoration-skip-ink: none;
+}
+
+/* Веселка */
+[data-theme='veselka'] header.bg-gradient-hero { background-size: 200% 200%; animation: skin-rainbow 14s ease-in-out infinite; }
+[data-theme='veselka'] header h1 { text-shadow: 0 4px 0 rgba(31, 17, 71, 0.25); }
+[data-theme='veselka'] .lab-section:nth-of-type(5n + 1) { border-top: 6px solid #ff5f6d; }
+[data-theme='veselka'] .lab-section:nth-of-type(5n + 2) { border-top: 6px solid #ffc371; }
+[data-theme='veselka'] .lab-section:nth-of-type(5n + 3) { border-top: 6px solid #47e891; }
+[data-theme='veselka'] .lab-section:nth-of-type(5n + 4) { border-top: 6px solid #3fa9f5; }
+[data-theme='veselka'] .lab-section:nth-of-type(5n + 5) { border-top: 6px solid #a259ff; }
+
+/* Лимонад */
+[data-theme='limonad'] header.bg-gradient-hero::after {
+  content: "🍋"; position: absolute; right: 6%; bottom: 14%; font-size: 3.5rem; pointer-events: none;
+  animation: skin-float 5s ease-in-out infinite;
+}
+[data-theme='limonad'] header h1 { text-shadow: 3px 3px 0 #fff; }
+
+/* Неон-поп */
+[data-theme='neonpop'] header h1 { text-shadow: 0 0 12px #ff3ea5, 0 0 32px rgba(255, 62, 165, 0.6); }
+
+/* Канікули: сонце й хвилі */
+[data-theme='kanikuly'] header.bg-gradient-hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'%3E%3Cpath d='M0 18 Q30 0 60 18 T120 18 V36 H0z' fill='%23fff8f0'/%3E%3C/svg%3E") repeat-x bottom / 120px 30px;
+}
+
+@keyframes skin-float { 50% { transform: translateY(-10px); } }
+@keyframes skin-twinkle { from { opacity: 0.45; } to { opacity: 0.95; } }
+@keyframes skin-rainbow { 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] header.bg-gradient-hero,
+  [data-theme] header.bg-gradient-hero::after { animation: none !important; }
+}

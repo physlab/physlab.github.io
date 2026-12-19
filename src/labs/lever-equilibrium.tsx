@@ -6,6 +6,7 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
@@ -13,6 +14,7 @@ import genericScheme from "@/assets/lever-equilibrium-generic-scheme.png";
 import trial2Scheme from "@/assets/lever-equilibrium-trial2.png";
 import trial3Scheme from "@/assets/lever-equilibrium-trial3-dynamometer.png";
 import creativeScheme from "@/assets/lever-equilibrium-creative-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -178,6 +180,10 @@ function Content() {
           M<sub>1</sub> = <Cell id="d3_M1" /> Н·м&nbsp;&nbsp; M
           <sub>2</sub> = <Cell id="d3_M2" /> Н·м
         </p>
+        <Hint title="Як підготувати важіль">
+          <p>Перед дослідом врівноважте важіль без тягарців (гайками на кінцях), щоб він стояв горизонтально.</p>
+          <p>Плече сили — відстань від осі обертання до точки, де підвішено тягарець або прикріплено динамометр. Динамометр тримайте перпендикулярно до важеля.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -189,8 +195,23 @@ function Content() {
           ходом годинникової стрілки:
         </p>
         <Formula math="M = F \cdot d" />
+        <Answer id="calc_1" rows={2} />
 
         <p>2. Закінчіть заповнення таблиці.</p>
+        <Hint title="Моменти сил">
+          <p>Момент сили M = F · d. Плече d підставляйте в метрах, тоді момент вийде в Н·м.</p>
+          <p>Умова рівноваги: моменти сил, що обертають важіль у протилежних напрямках, приблизно рівні. Тоді й F₁/F₂ ≈ d₂/d₁.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -218,6 +239,10 @@ function Content() {
 
         <p>2) проаналізуйте, які чинники вплинули на точність вимірювань.</p>
         <Answer id="v2" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, за якої умови важіль перебуває в рівновазі, і запишіть порівняння моментів сил з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне врівноваження важеля, ціна поділки динамометра, нахил динамометра. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творчі завдання">

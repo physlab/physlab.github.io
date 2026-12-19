@@ -6,14 +6,13 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Note, Section, Simulation } from "@/components/lab/lab-shell";
 import modelSelection from "@/assets/circular-motion-model-selection.png";
 import radiusMeasurement from "@/assets/circular-motion-radius-measurement.png";
-import periodFormula from "@/assets/circular-motion-period-formula.png";
-import frequencyFormula from "@/assets/circular-motion-frequency-formula.png";
-import velocityFormula from "@/assets/circular-motion-velocity-formula.png";
-import accelerationFormula from "@/assets/circular-motion-acceleration-formula.png";
+import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIM =
@@ -84,24 +83,17 @@ function Content() {
         </ul>
 
         <p className="font-semibold">Формули для розрахунку:</p>
-        <div className="flex flex-wrap items-start justify-center gap-4">
-          <Figure src={periodFormula} alt="Формула періоду" className="w-40" />
-          <Figure
-            src={frequencyFormula}
-            alt="Формула обертової частоти"
-            className="w-40"
-          />
-          <Figure
-            src={velocityFormula}
-            alt="Формула лінійної швидкості"
-            className="w-40"
-          />
-          <Figure
-            src={accelerationFormula}
-            alt="Формула доцентрового прискорення"
-            className="w-40"
-          />
-        </div>
+        <Formula math="T = \dfrac{t}{N}; \qquad n = \dfrac{N}{t}; \qquad v = \dfrac{2\pi r}{T}; \qquad a_{\text{дц}} = \dfrac{4\pi^2 r}{T^2}" />
+
+        <p>Розрахунки для кожного досліду:</p>
+        <p>1) період обертання T:</p>
+        <Answer id="calc_T" rows={2} />
+        <p>2) обертова частота n:</p>
+        <Answer id="calc_n" rows={2} />
+        <p>3) лінійна швидкість υ:</p>
+        <Answer id="calc_v" rows={2} />
+        <p>4) доцентрове прискорення a<sub>дц</sub>:</p>
+        <Answer id="calc_a" rows={2} />
 
         <p>
           7. Повторіть дослід ще двічі, щоразу трохи збільшуючи радіус орбіти.
@@ -168,6 +160,20 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Оберти й радіус">
+          <p>Радіус вимірюйте від осі обертання до центра тіла й записуйте в метрах.</p>
+          <p>Рахуйте не менше 10 обертів, щоб зменшити вплив запізнення реакції.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -179,6 +185,10 @@ function Content() {
         <Answer id="visnovok1" rows={6} />
         <p>2) точність проведеного експерименту та причини похибки.</p>
         <Answer id="visnovok2" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Опишіть, як змінюються швидкість і доцентрове прискорення зі зміною радіуса при тому самому періоді обертання.</p>
+          <p>Пам'ятайте: доцентрове прискорення напрямлене до центра кола, а швидкість — по дотичній.</p>
+        </Hint>
       </Section>
     </LabForm>
   );

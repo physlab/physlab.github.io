@@ -14,6 +14,7 @@ import {
 } from "@/components/lab/lab-form";
 import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 Chart.register(...registerables);
@@ -395,6 +396,10 @@ function Content() {
           maxHeight={700}
           maxImages={4}
         />
+        <Hint title="Закон радіоактивного розпаду">
+          <p>Один «кидок» моделює один період напіврозпаду: після кожного кидка «нерозпалих ядер» лишається приблизно половина.</p>
+          <p>Для N₀ = 128 теоретичні значення: 64, 32, 16, 8… Експериментальні точки розкидані навколо цієї кривої.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -405,6 +410,9 @@ function Content() {
           обидві причини?
         </p>
         <Answer id="v_conclusion" rows={6} />
+        <Hint title="Чому серії відрізняються">
+          <p>Розпад кожного ядра — випадкова подія, тож різні серії дають різні результати. Закон розпаду статистичний: він точніший, коли ядер більше.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -424,9 +432,10 @@ function Content() {
 const lab: LabDefinition = {
   slug: "coin-decay-model-simulation",
   grade: 11,
-  badge: "8.3",
+  badge: "8.4",
   number: "№ 8",
-  title: "Моделювання радіоактивного розпаду. Варіант 3 (симуляція)",
+  title: "Моделювання радіоактивного розпаду",
+  variant: "Симуляція",
   goal:
     "змоделювавши радіоактивний розпад, перевірити на моделі закон радіоактивного розпаду.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",

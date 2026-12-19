@@ -6,14 +6,13 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Note, Section } from "@/components/lab/lab-shell";
 import setup from "@/assets/pendulum-setup.png";
 import scheme from "@/assets/pendulum-scheme.png";
-import f1 from "@/assets/pendulum-f1.png";
-import f2 from "@/assets/pendulum-f2.png";
-import f3 from "@/assets/pendulum-f3.png";
-import f4 from "@/assets/pendulum-f4.png";
+import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -150,10 +149,8 @@ function Content() {
           <sub>сер</sub> / <i>N</i>
         </p>
         <Answer id="sol_Tser" rows={2} />
-        <div className="flex flex-wrap items-center gap-3">
-          <span>3) прискорення вільного падіння:</span>
-          <Figure src={f1} alt="Формула прискорення вільного падіння" className="w-48" />
-        </div>
+        <p>3) прискорення вільного падіння:</p>
+        <Formula math="g_{\text{вим}} = \dfrac{4\pi^2 l}{T^2}" />
         <Answer id="sol_g" rows={2} />
         <p>
           2. Оцініть відносну похибку експерименту, порівнявши значення прискорення вільного
@@ -161,7 +158,7 @@ function Content() {
           <sub>вим</sub>), із табличним значенням (<i>g</i>
           <sub>таб</sub> = 9,8 м/с<sup>2</sup>), за формулою:
         </p>
-        <Figure src={f2} alt="Формула відносної похибки" className="w-64" />
+        <Formula math="\varepsilon_{g} = \left| 1 - \dfrac{g_{\text{вим}}}{g_{\text{таб}}} \right| \cdot 100\,\%" />
         <Answer id="sol_eps" rows={2} />
 
         <p className="pt-4 font-semibold italic">Частина 2. Перевірка формули Гюйґенса</p>
@@ -173,11 +170,25 @@ function Content() {
         <p>
           2) скориставшись формулою Гюйґенса (вважайте, що <i>g</i> = 9,8 м/с<sup>2</sup>):
         </p>
-        <Figure src={f3} alt="Формула Гюйґенса" className="w-64" />
+        <Formula math="T' = 2\pi \sqrt{\dfrac{l}{g}}" />
         <Answer id="sol_T_Gug" rows={2} />
         <p>2. Оцініть відносну похибку експерименту:</p>
-        <Figure src={f4} alt="Формула відносної похибки для формули Гюйґенса" className="w-64" />
+        <Formula math="\varepsilon_{T} = \left| 1 - \dfrac{T}{T'} \right| \cdot 100\,\%" />
         <Answer id="sol_eps_Gug" rows={2} />
+        <Hint title="Довжина маятника і g">
+          <p>Довжина маятника — від точки підвісу до центра кульки, у метрах. Період T = t/N.</p>
+          <p>Має вийти значення, близьке до 9,8 м/с². Якщо відхилення велике — перевірте підрахунок коливань і довжину нитки.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -188,6 +199,10 @@ function Content() {
         <Answer id="v2" rows={6} />
         <p>3) причини похибки.</p>
         <Answer id="v3" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, що ви вимірювали і чи справджується формула Гюйґенса, і запишіть отримане значення g з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне вимірювання довжини, запізнення реакції, великі кути відхилення. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
     </LabForm>
   );

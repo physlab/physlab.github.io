@@ -43,3 +43,9 @@ export function gradeCaption(grade: Grade, count: number): string {
   );
   return `${count} ${word}`;
 }
+
+/** Підпис над назвою роботи: "Лабораторна робота" / "Експериментальна робота" */
+export function gradeKicker(grade: Grade): string {
+  const w = gradeWordOne[grade];
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}

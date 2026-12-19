@@ -13,6 +13,7 @@ import { Formula } from "@/components/formula";
 import { ElectrochemicalEquivalentBench } from "@/components/lab/electrochemical-equivalent-bench";
 import electrodeHolder from "@/assets/electrochemical-equivalent-electrode-holder.png";
 import circuitScheme from "@/assets/electrochemical-equivalent-circuit-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -142,6 +143,10 @@ function Content() {
             </tr>
           </tbody>
         </LabTable>
+        <Hint title="Як провести електроліз">
+          <p>Під час досліду підтримуйте силу струму сталою за допомогою реостата.</p>
+          <p>Катод перед другим зважуванням обережно промийте й висушіть — інакше вода збільшить масу.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -150,10 +155,16 @@ function Content() {
         <p>1. Визначте масу міді, що виділилася на катоді:</p>
         <Formula math="\Delta m = m - m_0" />
         <p>Результат подайте в міліграмах.</p>
+        <Answer id="calc_1" rows={2} />
 
         <p>2. Знайдіть значення електрохімічного еквівалента міді:</p>
         <Formula math="k = \dfrac{\Delta m}{I \, t}" />
         <p>Результат округліть до двох значущих цифр.</p>
+        <Answer id="calc_2" rows={2} />
+        <Hint title="Одиниці електрохімічного еквівалента">
+          <p>k = Δm/(I t): масу — в кілограмах (1 мг = 10⁻⁶ кг), час — у секундах, силу струму — в амперах. Тоді k вийде в кг/Кл.</p>
+          <p>Табличне значення для міді — близько 3,3 · 10⁻⁷ кг/Кл.</p>
+        </Hint>
       </Section>
 
       <Section title="Фото">
@@ -186,6 +197,10 @@ function Content() {
 
         <p>4) у чому, на вашу думку, причина розбіжності.</p>
         <Answer id="v4" rows={5} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримане значення k і порівняння з табличним з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: коливання сили струму, неточне зважування, залишки розчину на катоді. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -208,8 +223,8 @@ const lab: LabDefinition = {
   grade: 9,
   badge: "2.3",
   number: "№ 2",
-  title:
-    "Визначення електрохімічного еквівалента речовини. Варіант 3 (симуляція)",
+  title: "Визначення електрохімічного еквівалента речовини",
+  variant: "Симуляція",
   goal: "дослідити електроліз водного розчину купрум(ІІ) сульфату та виміряти електрохімічний еквівалент міді.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Електрохімічний еквівалент (симуляція)",

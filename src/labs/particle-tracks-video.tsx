@@ -12,6 +12,7 @@ import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import photo from "@/assets/particle-tracks-photo.png";
 import radiusFigure from "@/assets/particle-tracks-radius-construction.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/sO_z6WHtxkI";
 
@@ -232,6 +233,10 @@ function Content() {
           ядром якого елемента є ця частинка.
         </p>
         <Answer id="v_ident" rows={3} />
+        <Hint title="Радіус треку й питомий заряд">
+          <p>Радіус дуги можна знайти через хорду l і висоту h сегмента: R = l²/(8h) + h/2.</p>
+          <p>За однакових швидкостей і магнітного поля питомий заряд обернено пропорційний радіусу треку. Порівняйте результат зі значеннями таблиці 2.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -240,6 +245,9 @@ function Content() {
           Сформулюйте висновок.
         </p>
         <Answer id="v_conclusion" rows={6} />
+        <Hint title="Чому радіус треку змінюється">
+          <p>Рухаючись у речовині, частинка втрачає енергію, її швидкість зменшується, тому радіус кривизни треку теж зменшується.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -267,8 +275,8 @@ const lab: LabDefinition = {
   grade: 11,
   badge: "9.3",
   number: "№ 9",
-  title:
-    "Дослідження треків заряджених частинок за фотографіями. Варіант 3 (за відео)",
+  title: "Дослідження треків заряджених частинок за фотографіями",
+  variant: "За відео",
   goal: "навчитися аналізувати фотографії із зображенням треків заряджених частинок, отриманих за допомогою камери Вільсона, та ідентифікувати ці частинки.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Треки заряджених частинок (відео)",

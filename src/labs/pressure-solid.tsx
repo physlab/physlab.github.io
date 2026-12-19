@@ -11,6 +11,7 @@ import {
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import blockOrientations from "@/assets/pressure-solid-block-orientations.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const WEIGHT_ROWS = [
@@ -132,6 +133,9 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як виміряти площу граней">
+          <p>Виміряйте лінійкою довжину, ширину й висоту бруска. Площа кожної грані — добуток двох її сторін.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів дослідження">
@@ -139,18 +143,25 @@ function Content() {
 
         <p>1. Визначте силу, з якою брусок тисне на поверхню стола:</p>
         <Formula math="F = P_{\text{брус}}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           2. Визначте площу кожної грані бруска. Подайте площі в метрах
           квадратних (м²):
         </p>
         <Formula math="S_1 = l \cdot d; \quad S_2 = l \cdot h; \quad S_3 = d \cdot h" />
+        <Answer id="calc_2" rows={2} />
 
         <p>
           3. Обчисліть тиск, який створює брусок на поверхню стола кожною з
           трьох граней:
         </p>
         <Formula math="p = \dfrac{F}{S}" />
+        <Answer id="calc_3" rows={2} />
+        <Hint title="Площа в м² і тиск у Па">
+          <p>Площу в см² переведіть у м²: поділіть на 10 000 (1 м² = 10 000 см²). Наприклад, 24 см² = 0,0024 м².</p>
+          <p>Тиск p = F/S вимірюється в паскалях (Па). Перевірка: що менша площа грані, то більший тиск при тій самій силі.</p>
+        </Hint>
       </Section>
 
       <Section title="Дослідження залежності тиску від ваги тіла">
@@ -220,6 +231,16 @@ function Content() {
         <p>Результати обчислень занесіть до табл. 2.</p>
       </Section>
 
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
+      </Section>
+
       <Section title="Аналіз експерименту та його результатів">
         <p>
           Проаналізувавши експеримент та його результати, зробіть висновок, у
@@ -237,6 +258,10 @@ function Content() {
 
         <p>4) які залежності виявили.</p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, як тиск залежить від площі опори і від сили тиску, і запишіть отримані значення тиску з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне вимірювання сторін бруска, ціна поділки динамометра. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

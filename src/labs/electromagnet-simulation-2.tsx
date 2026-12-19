@@ -1,5 +1,8 @@
-import { LabForm, StudentBlock, Answer, Cell } from "@/components/lab/lab-form";
+import { LabForm, StudentBlock, Answer, Cell,
+  ImageCanvas,
+} from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -135,6 +138,20 @@ function Content() {
           (просто провідник, намотаний у повітрі).
         </p>
         <Answer id="v_core_theory" rows={5} />
+        <Hint title="Як оцінювати силу електромагніту">
+          <p>Мірою магнітної дії можна вважати кількість скріпок (цвяшків), які утримує електромагніт.</p>
+          <p>Змінюйте лише одну величину за раз — силу струму, кількість витків або наявність осердя, — інакше не зрозуміло, що саме вплинуло.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз результатів експерименту">
@@ -144,6 +161,10 @@ function Content() {
           кількості витків в обмотці та (теоретично) наявності залізного осердя.
         </p>
         <Answer id="v_conclusion" rows={8} />
+        <Hint title="Від чого залежить дія електромагніту">
+          <p>Згадайте, як змінювалася кількість притягнутих скріпок, коли ви збільшували силу струму, кількість витків і вставляли осердя.</p>
+          <p>Якщо частину витків намотано в протилежному напрямку, їхні магнітні поля частково компенсують одне одне.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -165,7 +186,8 @@ const lab: LabDefinition = {
   grade: 9,
   badge: "4.2",
   number: "№ 4",
-  title: "Виготовлення електромагніту. Варіант 2 (симуляція PhET)",
+  title: "Виготовлення електромагніту",
+  variant: "Симуляція PhET",
   goal: "з'ясувати, від чого залежить магнітна дія електромагніту, за допомогою комп'ютерної симуляції PhET.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Електромагніт (симуляція)",

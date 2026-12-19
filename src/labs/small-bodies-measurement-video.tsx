@@ -6,11 +6,13 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import peasRow from "@/assets/small-bodies-measurement-peas-row.png";
 import threadRow from "@/assets/small-bodies-measurement-thread-row.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/JSSBnOcujZ8";
@@ -142,6 +144,20 @@ function Content() {
 
         <p>Для кожного досліду діаметр (товщину) обчислюйте за формулою:</p>
         <Formula math="d_{\text{вим}} = \dfrac{L}{n}" />
+        <Hint title="Метод рядів">
+          <p>Розкладіть тіла щільно одне до одного в ряд, виміряйте довжину ряду L і поділіть на кількість тіл n: d = L/n.</p>
+          <p>Що більше тіл у ряді, то точніший результат: похибка лінійки ділиться на n.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Скріншоти відео">
+        <ImageCanvas
+          label="Прикріпіть скріншоти з відео (установка, покази приладів)"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -164,6 +180,10 @@ function Content() {
           роботи.
         </p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, якими способами ви вимірювали розміри малих тіл, і запишіть отримані розміри з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: щілини між тілами в ряду, різний розмір тіл, ціна поділки лінійки. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
     </LabForm>
   );
@@ -174,8 +194,8 @@ const lab: LabDefinition = {
   grade: 7,
   badge: "exp 1.2",
   number: "№ 1",
-  title:
-    "Вимірювання розмірів малих тіл різними способами. Варіант 2 (за відео)",
+  title: "Вимірювання розмірів малих тіл різними способами",
+  variant: "За відео",
   goal: "визначити методом рядів діаметр горошини, діаметр пшоняного зернятка, товщину нитки; оцінити точність вимірювань.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Вимірювання розмірів малих тіл (відео)",

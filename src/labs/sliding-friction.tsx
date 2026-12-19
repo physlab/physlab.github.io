@@ -6,10 +6,12 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import experimentScheme from "@/assets/sliding-friction-experiment-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -105,6 +107,10 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як виміряти силу тертя">
+          <p>Тягніть брусок динамометром горизонтально й рівномірно. Лише тоді сила тяги дорівнює силі тертя ковзання.</p>
+          <p>Покази зчитуйте під час рівномірного руху, а не в момент, коли брусок рушає з місця: тоді сила більша.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -113,7 +119,22 @@ function Content() {
           формулою:
         </p>
         <Formula math="\mu = \dfrac{F_{\text{тертя ковз}}}{N}" />
+        <Answer id="calc_1" rows={2} />
         <p>Результати занесіть до таблиці.</p>
+        <Hint title="Обчислення коефіцієнта тертя">
+          <p>Сила тиску N дорівнює вазі бруска разом із тягарцями на ньому.</p>
+          <p>Коефіцієнт тертя μ = F/N не має одиниць вимірювання. Для дерева по дереву він зазвичай кілька десятих; якщо вийшло більше за 1, перевірте значення сил.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -133,6 +154,10 @@ function Content() {
 
         <p>4) які чинники вплинули на точність експерименту.</p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, від чого залежить і від чого майже не залежить коефіцієнт тертя, і запишіть отримане значення μ з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: нерівномірність руху бруска, коливання стрілки динамометра, неоднорідність поверхні. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

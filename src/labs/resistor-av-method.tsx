@@ -10,11 +10,13 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import circuitScheme from "@/assets/resistor-av-method-circuit-scheme.png";
 import graphExample from "@/assets/resistor-av-method-graph-example.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 Chart.register(...registerables);
@@ -235,12 +237,31 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як увімкнути прилади">
+          <p>Амперметр вмикають послідовно з тим елементом, струм у якому вимірюють, вольтметр — паралельно до нього (до його виводів).</p>
+          <p>Затискач «+» приладу з'єднуйте з тим проводом, що йде від «+» джерела. Якщо стрілка відхиляється в інший бік — поміняйте підключення проводів до приладу.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
         <p>1. Обчисліть опір резистора для кожного випадку:</p>
         <Formula math="R = \dfrac{U}{I}" />
+        <Answer id="calc_1" rows={2} />
         <p>2. Результати обчислень занесіть до таблиці.</p>
+        <Hint title="Обчислення опору">
+          <p>R = U/I. Якщо струм виміряно в міліамперах, переведіть в ампери: поділіть на 1000.</p>
+          <p>Для того самого резистора опір у різних дослідах має вийти майже однаковим — опір не залежить від напруги.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -263,6 +284,10 @@ function Content() {
 
         <p>3) які чинники вплинули на точність вимірювання.</p>
         <Answer id="v3" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримане значення опору з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: ціна поділки приладів, опір з'єднувальних проводів, нагрівання резистора. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

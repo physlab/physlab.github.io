@@ -6,10 +6,12 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import a1a2Diagram from "@/assets/light-wavelength-a1-a2-diagram.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL = "https://www.thephysicsaviary.com/Physics/Programs/Labs/EMSpectrum/";
@@ -133,12 +135,14 @@ function Content() {
           меж фіолетового і червоного кольорів спектрів першого порядку:
         </p>
         <Formula math="a_{\text{сер}} = \dfrac{a_1 + a_2}{2}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           2. Скориставшись формулою, обчисліть довжину світлової хвилі
           фіолетового кольору та світлової хвилі червоного кольору:
         </p>
         <Formula math="\lambda = \dfrac{d \, a_{\text{сер}}}{l}" />
+        <Answer id="calc_2" rows={2} />
 
         <p>
           3. Оцініть відносну похибку експерименту, порівнявши значення
@@ -152,6 +156,20 @@ function Content() {
         <p>
           ε<sub>λ</sub> (червоний) = <Cell id="eps_red" /> %
         </p>
+        <Hint title="Період ґратки й одиниці">
+          <p>Період ґратки d = 10⁻³ м / N, де N — кількість штрихів на 1 мм.</p>
+          <p>Відстані a і l підставляйте в однакових одиницях. Довжина хвилі видимого світла — від 4 · 10⁻⁷ м (фіолетове) до 7,6 · 10⁻⁷ м (червоне).</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -168,6 +186,10 @@ function Content() {
 
         <p>3) у чому причини можливої похибки експерименту.</p>
         <Answer id="v3" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть довжини хвиль фіолетового і червоного світла з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: нечіткі межі кольорів спектра, неточне вимірювання відстаней. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -204,9 +226,10 @@ function Content() {
 const lab: LabDefinition = {
   slug: "light-wavelength-simulation",
   grade: 11,
-  badge: "7.3",
+  badge: "7.5",
   number: "№ 7",
-  title: "Вимірювання довжини світлової хвилі. Варіант 3 (симуляція)",
+  title: "Вимірювання довжини світлової хвилі",
+  variant: "Симуляція",
   goal: "навчитися вимірювати довжину світлової хвилі за допомогою дифракційної ґратки.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Довжина світлової хвилі (симуляція)",

@@ -6,10 +6,12 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import thermometerReadings from "@/assets/ice-fusion-heat-thermometer-readings.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/tRxoZ5Vue7g";
@@ -182,19 +184,37 @@ function Content() {
         <p>
           <em>Густина води 1 г/см³, тобто маса води об&apos;ємом 1 см³ дорівнює 1 г.</em>
         </p>
+        <Answer id="calc_m_water" rows={2} />
 
         <p>
           2. Визначте кінцеву масу води в калориметрі (m), подайте її в
           кілограмах.
         </p>
+        <Answer id="calc_m_final" rows={2} />
 
         <p>3. Визначте масу талої води в калориметрі, а отже, масу льоду:</p>
         <Formula math="m_{\text{льоду}} = m - m_{\text{води}}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           4. Скориставшись формулою (*), визначте питому теплоту плавлення
           льоду.
         </p>
+        <Answer id="calc_lambda" rows={3} />
+        <Hint title="Маса льоду й одиниці">
+          <p>Маса льоду дорівнює масі талої води: кінцева маса води мінус початкова. Усі маси — в кілограмах.</p>
+          <p>Температура плавлення льоду 0 °C. Табличне значення питомої теплоти плавлення — 332 кДж/кг (3,3 · 10⁵ Дж/кг).</p>
+        </Hint>
+      </Section>
+
+      <Section title="Скріншоти відео">
+        <ImageCanvas
+          label="Прикріпіть скріншоти з відео (установка, покази приладів)"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз результатів експерименту">
@@ -214,6 +234,10 @@ function Content() {
           табличним, поясніть причини розбіжності.
         </p>
         <Answer id="v3" rows={5} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримане значення питомої теплоти плавлення з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: вода на поверхні льоду, теплообмін з калориметром і повітрям, неточне вимірювання мас. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творчі завдання">
@@ -240,7 +264,8 @@ const lab: LabDefinition = {
   grade: 8,
   badge: "5.2",
   number: "№ 5",
-  title: "Визначення питомої теплоти плавлення льоду. Варіант 2 (за відео)",
+  title: "Визначення питомої теплоти плавлення льоду",
+  variant: "За відео",
   goal:
     "дізнатися про один із методів вимірювання питомої теплоти плавлення кристалічних речовин; визначити питому теплоту плавлення льоду, знаючи питому теплоємність води.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",

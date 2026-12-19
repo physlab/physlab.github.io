@@ -10,10 +10,9 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 // "/<repo-name>/" automatically; it defaults to "/" for local dev and for
 // user/org pages (a repo named "<user>.github.io").
 const base = process.env.BASE_PATH ?? "/";
-// const base = process.env.BASE_PATH ?? "/physlab/";
 
 export default defineConfig({
-  base: "/",
+  base,
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     viteReact(),

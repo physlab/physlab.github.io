@@ -6,13 +6,12 @@
   "homepage": "https://physlab.github.io/",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:offline",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist -t"
+    "build:offline": "vite build -c vite.offline.config.ts && node scripts/offline-manifest.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -51,11 +50,13 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
+    "docx": "^9.18.0",
     "embla-carousel-react": "^8.6.0",
     "html2canvas": "^1.4.1",
     "html2canvas-pro": "^2.3.3",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
     "katex": "^0.18.1",
     "lucide-react": "^0.575.0",
     "react": "^19.2.0",
@@ -89,5 +90,6 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^8.1.5"
-  }
+  },
+  "description": "Інтерактивні лабораторні роботи з фізики для 7–11 класів"
 }

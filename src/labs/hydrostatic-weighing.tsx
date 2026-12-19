@@ -6,11 +6,13 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import airScheme from "@/assets/hydrostatic-weighing-air-scheme.png";
 import waterScheme from "@/assets/hydrostatic-weighing-water-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const BODIES = [
@@ -183,6 +185,10 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як виміряти об'єм тіла й видовження">
+          <p>Об'єм тіла — різниця показів мензурки з тілом і без нього. Під час вимірювання тіло має бути повністю зануреним і не торкатися дна та стінок.</p>
+          <p>Довжини пружини l₀, l₁, l₂ вимірюйте від тієї самої точки, коли тягарець не коливається.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -190,14 +196,31 @@ function Content() {
 
         <p>1) об&apos;єм Vт тіла:</p>
         <Formula math="V_{\text{т}} = V - V_0" />
+        <Answer id="calc_1" rows={2} />
 
         <p>2) видовження x₁ та x₂ пружини:</p>
         <Formula math="x_1 = l_1 - l_0; \quad x_2 = l_2 - l_0" />
+        <Answer id="calc_2" rows={2} />
 
         <p>3) масу m тіла за формулою (3):</p>
         <Formula math="m = \dfrac{\rho_{\text{води}} V_{\text{т}} x_1}{x_1 - x_2}" />
+        <Answer id="calc_3" rows={2} />
 
         <p>Результати обчислень занесіть до таблиці.</p>
+        <Hint title="Одиниці у формулі маси">
+          <p>Видовження x₁ = l₁ − l₀ і x₂ = l₂ − l₀. У воді видовження менше (x₂ менше за x₁), бо на тіло діє архімедова сила.</p>
+          <p>Зручно рахувати в грамах і см³: густина води 1 г/см³, тоді маса вийде в грамах. Довжини в цій формулі можна брати в будь-яких однакових одиницях — вони скорочуються.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -214,6 +237,10 @@ function Content() {
 
         <p>3) у чому перевага опанованого методу.</p>
         <Answer id="v3" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали методом гідростатичного зважування, і запишіть отримані маси тіл з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: ціна поділки мензурки й лінійки, бульбашки повітря на тілі, коливання пружини. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

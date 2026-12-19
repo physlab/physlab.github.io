@@ -6,9 +6,11 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import twoCoilsScheme from "@/assets/electromagnetic-induction-two-coils-scheme.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -127,6 +129,10 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Коли виникає індукційний струм">
+          <p>Індукційний струм виникає лише тоді, коли змінюється магнітний потік через котушку: під час руху магніту чи котушки. Коли все нерухоме, стрілка міліамперметра на нулі.</p>
+          <p>Спостерігайте окремо за напрямком і за величиною відхилення стрілки.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз результатів експерименту 1">
@@ -146,6 +152,10 @@ function Content() {
           магніту, який наближається до котушки.
         </p>
         <Answer id="v1_pole_change" rows={4} />
+        <Hint title="Напрямок і сила індукційного струму">
+          <p>Напрямок струму залежить від того, яким полюсом і в який бік рухається магніт.</p>
+          <p>Сила струму більша, коли магнітний потік змінюється швидше: магніт рухають швидше або котушка має більше витків.</p>
+        </Hint>
       </Section>
 
       <Section title="Експеримент 2">
@@ -214,6 +224,16 @@ function Content() {
         <Answer id="v2_field_dependence" rows={4} />
       </Section>
 
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
+      </Section>
+
       <Section title="Творче завдання">
         <p>
           Продумайте та запишіть план проведення експериментів із дослідження
@@ -252,8 +272,8 @@ const lab: LabDefinition = {
   grade: 9,
   badge: "5.4",
   number: "№ 5",
-  title:
-    "Спостереження явища електромагнітної індукції. Варіант 4 (PhET симуляція)",
+  title: "Спостереження явища електромагнітної індукції",
+  variant: "Симуляція PhET",
   goal: "дослідити умови виникнення індукційного струму в замкненій котушці; з'ясувати чинники, від яких залежать сила та напрямок індукційного струму.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Електромагнітна індукція",

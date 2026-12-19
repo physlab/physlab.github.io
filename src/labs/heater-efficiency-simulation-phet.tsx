@@ -6,9 +6,11 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const CIRCUIT_SIMULATION_URL =
@@ -81,6 +83,9 @@ function Content() {
           I = <Cell id="I_value" /> А&nbsp;&nbsp; U = <Cell id="U_value" /> В&nbsp;&nbsp;
           τ = <Cell id="tau_value" /> с
         </p>
+        <Hint title="Час і температура">
+          <p>Час нагрівання τ записуйте в секундах (1 хв = 60 с). Воду перемішуйте, щоб температура була однаковою в усьому об'ємі.</p>
+        </Hint>
       </Section>
 
       <Section title="Частина 2. Теплова дія струму (Energy Forms and Changes — Systems)">
@@ -212,12 +217,29 @@ function Content() {
         <p>1. Використавши результати вимірювань, обчисліть:</p>
         <p>1) кількість теплоти, отриману водою:</p>
         <Formula math="Q_{кор} = c_{води}\, m\, (t - t_0)" />
+        <Answer id="calc_1" rows={2} />
         <p>2) кількість теплоти, що виділилася в нагрівнику внаслідок проходження струму:</p>
         <Formula math="Q_{повна} = U I \tau" />
+        <Answer id="calc_2" rows={2} />
         <p>3) коефіцієнт корисної дії нагрівника:</p>
         <Formula math="\eta = \dfrac{Q_{кор}}{Q_{повна}} \cdot 100\%" />
+        <Answer id="calc_3" rows={2} />
 
         <p>2. Закінчіть заповнення таблиці.</p>
+        <Hint title="Корисна і повна теплота">
+          <p>Корисна теплота — та, що отримала вода: Q = c m (t − t₀), маса в кілограмах, c води = 4200 Дж/(кг·°C).</p>
+          <p>Повна — та, що виділилася в нагрівнику: Q = U I τ. ККД завжди менший за 100 %.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -234,6 +256,10 @@ function Content() {
           вплинути на точність отриманих результатів.
         </p>
         <Answer id="v1" rows={7} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, чому ККД нагрівника менший за 100 %, і запишіть отримане значення ККД з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: нагрівання посудини й повітря, неточне вимірювання часу та температури. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -253,8 +279,8 @@ const lab: LabDefinition = {
   grade: 8,
   badge: "10.3",
   number: "№ 10",
-  title:
-    "Визначення ККД електричного нагрівника. Варіант 3 (симуляція PhET)",
+  title: "Визначення ККД електричного нагрівника",
+  variant: "Симуляція PhET",
   goal:
     "спостерігати теплову дію електричного струму; навчитися вимірювати ККД електричного нагрівника за допомогою симуляцій.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",

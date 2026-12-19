@@ -6,12 +6,12 @@
     <title>PhysLabs — лабораторні роботи з фізики</title>
     <meta
       name="description"
-      content="Інтерактивні лабораторні роботи з фізики для 9–11 класів онлайн."
+      content="Інтерактивні лабораторні роботи з фізики для 7–11 класів онлайн."
     />
     <meta property="og:title" content="PhysLabs — лабораторні роботи з фізики" />
     <meta
       property="og:description"
-      content="Інтерактивні лабораторні роботи з фізики для 9–11 класів онлайн."
+      content="Інтерактивні лабораторні роботи з фізики для 7–11 класів онлайн."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
     />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     
@@ -42,13 +42,33 @@
       }(window.location));
     </script>
 
-    <script type="module" crossorigin src="/assets/entry-index-ZhRXFGr3.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/chunk-rolldown-runtime-hePW80VL.js">
-    <link rel="modulepreload" crossorigin href="/assets/chunk-jsx-runtime-CmT1ij25.js">
-    <link rel="modulepreload" crossorigin href="/assets/chunk-typeof-B5XbjTb1.js">
-    <link rel="modulepreload" crossorigin href="/assets/chunk-types-YHxU1PYS.js">
-    <link rel="stylesheet" crossorigin href="/assets/asset-types-BlccOtkz.css">
-    <link rel="stylesheet" crossorigin href="/assets/asset-styles-D4vBnrZD.css">
+    <!-- Тема й розмір шрифту застосовуються до першого малювання (без «блимання») -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("physlab-theme") || "light";
+          var f = localStorage.getItem("physlab-font") || "md";
+          var h = document.documentElement;
+          h.setAttribute("data-theme", t);
+          h.setAttribute("data-font", f);
+          var dark = ["night", "techno", "pixel", "space", "neonpop", "dark", "contrast"];
+          if (dark.indexOf(t) >= 0) h.classList.add("dark");
+          var fonts = {"anime": "https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@400;700&display=swap", "techno": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap", "comic": "https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;700&display=swap", "pixel": "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;700&display=swap", "space": "https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap", "notebook": "https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@400;700&display=swap", "vyshyvanka": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@400;600;700&display=swap", "veselka": "https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Nunito:wght@400;600;700&display=swap", "limonad": "https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Manrope:wght@400;600;700&display=swap", "neonpop": "https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;700&display=swap", "kanikuly": "https://fonts.googleapis.com/css2?family=Jost:wght@500;800&family=Nunito:wght@400;600;700&display=swap"};
+          if (fonts[t]) {
+            var l = document.createElement("link");
+            l.rel = "stylesheet"; l.href = fonts[t]; l.setAttribute("data-theme-fonts", t);
+            document.head.appendChild(l);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/entry-index-BWaTyJjT.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/chunk-rolldown-runtime-Dd_uD5pT.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-jsx-runtime-C7Mpa1Tu.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-site-CxJ4AmYk.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-link-Ckyr0_1M.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-groups-IOg1dE6s.js">
+    <link rel="stylesheet" crossorigin href="/assets/asset-index-CpWjg-O8.css">
   </head>
   <body>
     <div id="root"></div>

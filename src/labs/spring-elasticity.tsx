@@ -12,6 +12,7 @@ import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import undeformedScheme from "@/assets/spring-elasticity-undeformed.png";
 import deformedScheme from "@/assets/spring-elasticity-deformed.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const TRIALS = [
@@ -152,6 +153,10 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як виміряти видовження">
+          <p>Спершу виміряйте довжину l₀ без тягарців. Усі довжини відлічуйте від тієї самої точки кріплення.</p>
+          <p>Сила пружності дорівнює вазі підвішених тягарців: тягарець масою 100 г має вагу приблизно 1 Н.</p>
+        </Hint>
       </Section>
 
       <Section title="Опрацювання результатів експерименту">
@@ -160,9 +165,15 @@ function Content() {
         <p>1) визначте видовження шнура:</p>
         <Formula math="x = l - l_0" />
         <p>(одержані результати подайте в метрах);</p>
+        <Answer id="calc_1" rows={2} />
 
         <p>2) знайдіть відношення:</p>
         <Formula math="\dfrac{F_{\text{пруж}}}{x}" />
+        <Answer id="calc_2" rows={2} />
+        <Hint title="Як обчислити жорсткість">
+          <p>Видовження x = l − l₀. Довжини, виміряні в сантиметрах, переведіть у метри: поділіть на 100 (наприклад, 45 см = 0,45 м).</p>
+          <p>Жорсткість k = F/x вимірюється в Н/м. Якщо відношення сили до видовження в різних дослідах майже однакове — виконується закон Гука.</p>
+        </Hint>
       </Section>
 
       <Section title="Фото установки">
@@ -191,6 +202,10 @@ function Content() {
         <Formula math="k = \dfrac{F_{\text{пруж}}}{x}" />
         <p>від його видовження.</p>
         <Answer id="v2" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, як сила пружності залежить від видовження, і запишіть отримане значення жорсткості з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: ціна поділки лінійки, неточна маса тягарців, коливання тягарця під час вимірювання. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

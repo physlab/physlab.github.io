@@ -3,32 +3,30 @@ import {
   useRef,
   useState,
   type DragEvent as ReactDragEvent,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 /* ------------------------------------------------------------------ */
-/*  ImageCanvas — полотно, куди учень може перетягнути фото зі свого   */
-/*  комп'ютера (наприклад, знімки установки чи результатів досліду),   */
-/*  вільно розташувати їх і змінити розмір. Реалізовано звичайними     */
-/*  <img>, а не <canvas>, щоб html2canvas у lab-form.tsx знімав кожне  */
-/*  фото з його реальною роздільністю — це і дає достатню якість у     */
-/*  підсумковому PDF.                                                  */
+/*  ImageCanvas — блок, куди учень додає фото зі свого пристрою        */
+/*  (знімки установки, скриншоти симуляції чи відео). Кожне фото       */
+/*  автоматично розтягується на всю ширину сторінки зі збереженням      */
+/*  пропорцій, фото йдуть одне під одним — так учителю зручно їх        */
+/*  роздивитися і на сайті, і в PDF. Реалізовано звичайними <img>, а не */
+/*  <canvas>, щоб html2canvas у lab-form.tsx знімав кожне фото з його   */
+/*  реальною роздільністю.                                              */
 /* ------------------------------------------------------------------ */
 
 type PlacedImage = {
   id: string;
   src: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  /** Пропорції фото (ширина / висота). Задаються явно, щоб висота блоку
+   *  була відома ще до декодування картинки — інакше в копії сторінки для
+   *  PDF фото на мить має висоту 0 і розбиття на сторінки його розрізає. */
+  aspect: number;
 };
 
 // Довша сторона фото після оптимізації. 1600px — достатньо для чіткого
-// друку на A4 навіть у половину ширини сторінки, але не роздуває base64.
+// друку на всю ширину A4, але не роздуває base64.
 const MAX_IMAGE_SIDE = 1600;
-const DEFAULT_PLACED_WIDTH = 220;
-const MIN_PLACED_WIDTH = 60;
 
 let uidCounter = 0;
 function nextId(): string {
@@ -90,46 +88,26 @@ export function ImageCanvas({
   label = "Перетягніть сюди фото з виконання роботи",
   height = 360,
   minHeight = 180,
-  maxHeight = 900,
   maxImages = 8,
 }: {
-  /** Підпис над полотном */
+  /** Підпис над блоком */
   label?: string;
-  /** Початкова висота полотна в пікселях (учень може потім розтягнути) */
+  /** Висота порожнього блоку (зони, куди перетягують фото), px */
   height?: number;
-  /** Мінімальна висота, до якої можна стиснути полотно перетягуванням */
+  /** Мінімальна висота блоку, коли фото вже додано, px */
   minHeight?: number;
-  /** Максимальна висота, до якої можна розтягнути полотно перетягуванням */
+  /** Не використовується: блок сам росте під фото. Лишено для сумісності. */
   maxHeight?: number;
-  /** Максимальна кількість фото на одному полотні */
+  /** Максимальна кількість фото в одному блоці */
   maxImages?: number;
 }) {
   const [images, setImages] = useState<PlacedImage[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
-  // Висота полотна керована самим учнем — розтягується за нижню межу.
-  const [canvasHeight, setCanvasHeight] = useState(height);
-  const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const placedCount = useRef(0);
 
-  const dragState = useRef<{
-    id: string;
-    mode: "move" | "resize";
-    startX: number;
-    startY: number;
-    origX: number;
-    origY: number;
-    origWidth: number;
-    aspect: number;
-  } | null>(null);
-
   const addFiles = useCallback(
     async (fileList: FileList | File[]) => {
-      const container = containerRef.current;
-      const bounds = container?.getBoundingClientRect();
-      const containerWidth = bounds?.width ?? 600;
-      const containerHeight = bounds?.height ?? canvasHeight;
-
       const files = Array.from(fileList).filter((f) =>
         f.type.startsWith("image/"),
       );
@@ -140,35 +118,15 @@ export function ImageCanvas({
           const { src, naturalWidth, naturalHeight } =
             await fileToOptimizedImage(file);
           const aspect =
-            naturalWidth && naturalHeight ? naturalHeight / naturalWidth : 1;
-          const width = Math.min(DEFAULT_PLACED_WIDTH, containerWidth - 20);
-          const heightPx = width * aspect;
-          const step = placedCount.current;
-
+            naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 4 / 3;
           placedCount.current += 1;
-          setImages((prev) => [
-            ...prev,
-            {
-              id: nextId(),
-              src,
-              x: Math.min(
-                10 + step * 24,
-                Math.max(10, containerWidth - width - 10),
-              ),
-              y: Math.min(
-                10 + step * 24,
-                Math.max(10, containerHeight - heightPx - 10),
-              ),
-              width,
-              height: heightPx,
-            },
-          ]);
+          setImages((prev) => [...prev, { id: nextId(), src, aspect }]);
         } catch {
           // ігноруємо файл, який браузер не зміг прочитати як зображення
         }
       }
     },
-    [canvasHeight, maxImages],
+    [maxImages],
   );
 
   const handleDrop = useCallback(
@@ -182,101 +140,27 @@ export function ImageCanvas({
     [addFiles],
   );
 
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(Math.max(value, min), Math.max(min, max));
-
-  const handlePointerDown = (
-    e: ReactPointerEvent<HTMLDivElement>,
-    image: PlacedImage,
-    mode: "move" | "resize",
-  ) => {
-    e.stopPropagation();
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragState.current = {
-      id: image.id,
-      mode,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: image.x,
-      origY: image.y,
-      origWidth: image.width,
-      aspect: image.height / image.width,
-    };
-  };
-
-  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragState.current;
-    const container = containerRef.current;
-    if (!drag || !container) return;
-
-    const bounds = container.getBoundingClientRect();
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-
-    setImages((prev) =>
-      prev.map((img) => {
-        if (img.id !== drag.id) return img;
-
-        if (drag.mode === "move") {
-          const x = clamp(drag.origX + dx, 0, bounds.width - img.width);
-          const y = clamp(drag.origY + dy, 0, bounds.height - img.height);
-          return { ...img, x, y };
-        }
-
-        // Зміна розміру за правий нижній кут — пропорції зберігаються
-        const maxWidth = bounds.width - img.x;
-        const width = clamp(drag.origWidth + dx, MIN_PLACED_WIDTH, maxWidth);
-        return { ...img, width, height: width * drag.aspect };
-      }),
-    );
-  };
-
-  const handlePointerUp = () => {
-    dragState.current = null;
-  };
-
   const removeImage = (id: string) => {
     setImages((prev) => prev.filter((img) => img.id !== id));
     placedCount.current = Math.max(0, placedCount.current - 1);
   };
 
-  // Перетягування нижньої межі полотна мишею/пальцем — міняє canvasHeight.
-  // Слухачі вішаються на window (а не на контейнер), бо під час перетягування
-  // курсор часто виходить за межі самого полотна.
-  const handleHeightResizeStart = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const startY = e.clientY;
-    const startHeight = canvasHeight;
-    let latestHeight = startHeight;
-
-    const onMove = (moveEvent: PointerEvent) => {
-      const dy = moveEvent.clientY - startY;
-      latestHeight = clamp(startHeight + dy, minHeight, maxHeight);
-      setCanvasHeight(latestHeight);
-    };
-
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      // Якщо полотно стиснули менше, ніж потрібно якомусь фото — підтягуємо
-      // фото вгору, щоб воно лишалось повністю видимим (і не зникло в PDF).
-      setImages((prev) =>
-        prev.map((img) => ({
-          ...img,
-          y: clamp(img.y, 0, Math.max(0, latestHeight - img.height)),
-        })),
-      );
-    };
-
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+  const moveImage = (index: number, delta: -1 | 1) => {
+    setImages((prev) => {
+      const target = index + delta;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   };
 
+  const isEmpty = images.length === 0;
+  const controlBtn =
+    "flex h-8 min-w-8 items-center justify-center rounded-full border border-border bg-background/90 px-2 text-sm font-semibold text-foreground shadow-md transition hover:border-ring disabled:opacity-40";
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" data-docx="photo" data-docx-label={label}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-foreground">{label}</span>
         <button
@@ -301,74 +185,67 @@ export function ImageCanvas({
       </div>
 
       <div
-        ref={containerRef}
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragOver(true);
         }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={handleDrop}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        style={{ height: canvasHeight }}
-        className={`pdf-keep relative w-full overflow-hidden rounded-2xl border-2 border-dashed bg-card shadow-card transition-colors ${
+        style={{ minHeight: isEmpty ? height : minHeight }}
+        className={`relative flex w-full flex-col gap-3 rounded-2xl border-2 border-dashed bg-card p-2 shadow-card transition-colors ${
           isDragOver ? "border-ring bg-accent/10" : "border-border"
         }`}
       >
-        {images.length === 0 && (
-          <p className="pdf-hide pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
+        {isEmpty && (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="pdf-hide absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground"
+          >
             Перетягніть сюди фото або натисніть «Додати фото»
-          </p>
+          </button>
         )}
 
-        {images.map((img) => (
-          <div
-            key={img.id}
-            onPointerDown={(e) => handlePointerDown(e, img, "move")}
-            style={{
-              position: "absolute",
-              left: img.x,
-              top: img.y,
-              width: img.width,
-              height: img.height,
-              touchAction: "none",
-            }}
-            className="group cursor-move"
-          >
+        {images.map((img, index) => (
+          <figure key={img.id} className="relative m-0 w-full">
+            {/* Фото на всю ширину сторінки, висота — пропорційно */}
             <img
               src={img.src}
               draggable={false}
-              className="h-full w-full select-none rounded-lg border border-border object-contain shadow-md"
-              alt="Фото з виконання роботи"
+              style={{ aspectRatio: img.aspect }}
+              className="block h-auto w-full select-none rounded-lg border border-border"
+              alt={`Фото ${index + 1} з виконання роботи`}
             />
-            <button
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => removeImage(img.id)}
-              className="pdf-hide absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-xs font-bold text-destructive-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100"
-              aria-label="Видалити фото"
-            >
-              ×
-            </button>
-            <div
-              onPointerDown={(e) => handlePointerDown(e, img, "resize")}
-              className="pdf-hide absolute -right-1 -bottom-1 h-4 w-4 cursor-se-resize rounded-sm border border-border bg-background opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-            />
-          </div>
+            <div className="pdf-hide absolute right-2 top-2 flex gap-1">
+              <button
+                type="button"
+                onClick={() => moveImage(index, -1)}
+                disabled={index === 0}
+                className={controlBtn}
+                aria-label="Перемістити фото вище"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                onClick={() => moveImage(index, 1)}
+                disabled={index === images.length - 1}
+                className={controlBtn}
+                aria-label="Перемістити фото нижче"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                onClick={() => removeImage(img.id)}
+                className={`${controlBtn} bg-destructive text-destructive-foreground`}
+                aria-label="Видалити фото"
+              >
+                ×
+              </button>
+            </div>
+          </figure>
         ))}
-
-        {/* Ручка для зміни висоти полотна перетягуванням нижньої межі */}
-        <div
-          onPointerDown={handleHeightResizeStart}
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label="Змінити висоту полотна"
-          style={{ touchAction: "none" }}
-          className="pdf-hide absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-center justify-center"
-        >
-          <div className="h-1 w-12 rounded-full bg-border" />
-        </div>
       </div>
     </div>
   );

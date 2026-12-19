@@ -6,9 +6,11 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const WAVE_INTERFERENCE_URL =
@@ -191,10 +193,26 @@ function Content() {
         <p>1. Використавши результати, обчисліть:</p>
         <p>1) довжину хвилі для фіолетового та червоного світла;</p>
         <Formula math="\lambda = \dfrac{d\, a}{k\, l}" />
+        <Answer id="calc_1" rows={2} />
         <p>2) відносну похибку:</p>
         <Formula math="\varepsilon_{\lambda} = \left| 1 - \dfrac{\lambda}{\lambda_{\text{табл}}} \right| \cdot 100\%" />
+        <Answer id="calc_2" rows={2} />
 
         <p>2. Закінчіть заповнення таблиці.</p>
+        <Hint title="Період ґратки й одиниці">
+          <p>Період ґратки d = 10⁻³ м / N, де N — кількість штрихів на 1 мм.</p>
+          <p>Відстані a і l підставляйте в однакових одиницях. Довжина хвилі видимого світла — від 4 · 10⁻⁷ м (фіолетове) до 7,6 · 10⁻⁷ м (червоне).</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -217,6 +235,10 @@ function Content() {
           точність результатів.
         </p>
         <Answer id="v1" rows={7} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть довжини хвиль фіолетового і червоного світла з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: нечіткі межі кольорів спектра, неточне вимірювання відстаней. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -235,10 +257,10 @@ function Content() {
 const lab: LabDefinition = {
   slug: "wavelength-diffraction-simulation-phet",
   grade: 11,
-  badge: "7.3",
+  badge: "7.4",
   number: "№ 7",
-  title:
-    "Вимірювання довжини світлової хвилі. Варіант 3 (симуляція PhET)",
+  title: "Вимірювання довжини світлової хвилі",
+  variant: "Симуляція PhET",
   goal:
     "навчитися вимірювати довжину світлової хвилі; спостерігати дифракцію світла за допомогою симуляції PhET.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",

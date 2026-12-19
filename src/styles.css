@@ -1,8 +1,11 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./themes-extra.css";
+@import "./themes-skins.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant contrast (&:is([data-theme="contrast"] *));
 
 /*
  * PhysLabs design system — deep-ocean scientific palette.
@@ -41,8 +44,8 @@
   --color-grade-9: var(--grade-9);
   --color-grade-10: var(--grade-10);
   --color-grade-11: var(--grade-11);
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--theme-font-display, "Onest", "Manrope", ui-sans-serif, system-ui, sans-serif);
+  --font-sans: var(--theme-font-body, "Manrope", ui-sans-serif, system-ui, sans-serif);
 }
 
 :root {
@@ -72,6 +75,7 @@
   --grade-9: oklch(53.453% 0.25103 305.252);
   --grade-10: oklch(0.72 0.13 165);
   --grade-11: oklch(0.7 0.15 35);
+  --hero-foreground: oklch(0.985 0.008 210);
   --gradient-hero: linear-gradient(
     140deg,
     oklch(0.28 0.075 250) 0%,
@@ -89,29 +93,124 @@
     0 24px 48px -24px oklch(0.33 0.083 247 / 0.5);
 }
 
-.dark {
-  --background: oklch(0.19 0.03 248);
-  --foreground: oklch(0.96 0.008 220);
-  --surface: oklch(0.23 0.035 248);
-  --card: oklch(0.24 0.037 248);
-  --card-foreground: oklch(0.96 0.008 220);
-  --popover: oklch(0.24 0.037 248);
-  --popover-foreground: oklch(0.96 0.008 220);
-  --primary: oklch(0.72 0.11 200);
-  --primary-foreground: oklch(0.18 0.03 248);
-  --secondary: oklch(0.3 0.04 248);
-  --secondary-foreground: oklch(0.96 0.008 220);
-  --muted: oklch(0.29 0.035 248);
-  --muted-foreground: oklch(0.72 0.025 225);
-  --accent: oklch(0.72 0.11 200);
-  --accent-foreground: oklch(0.18 0.03 248);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.11 200);
+/* ---------------- Теми (атрибут data-theme на <html>) ---------------- */
+
+/* «Ніч» — темна тема */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.17 0.025 255);
+  --foreground: oklch(0.95 0.01 230);
+  --surface: oklch(0.215 0.03 255);
+  --card: oklch(0.225 0.032 255);
+  --card-foreground: oklch(0.95 0.01 230);
+  --popover: oklch(0.24 0.035 255);
+  --popover-foreground: oklch(0.95 0.01 230);
+  --primary: oklch(0.78 0.12 200);
+  --primary-foreground: oklch(0.17 0.03 255);
+  --secondary: oklch(0.29 0.04 255);
+  --secondary-foreground: oklch(0.95 0.01 230);
+  --muted: oklch(0.28 0.035 255);
+  --muted-foreground: oklch(0.74 0.025 235);
+  --accent: oklch(0.78 0.12 200);
+  --accent-foreground: oklch(0.17 0.03 255);
+  --destructive: oklch(0.68 0.19 25);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.78 0.12 200);
+  --hero-foreground: oklch(0.97 0.01 220);
+  --gradient-hero: linear-gradient(140deg, oklch(0.22 0.06 265) 0%, oklch(0.26 0.07 245) 50%, oklch(0.34 0.08 210) 100%);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px -18px oklch(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 6px oklch(0 0 0 / 0.4), 0 24px 48px -24px oklch(0 0 0 / 0.8);
 }
 
+/* «Тепла» — тепла паперова тема, м'якша для очей */
+[data-theme="warm"] {
+  --background: oklch(0.965 0.018 85);
+  --foreground: oklch(0.28 0.04 260);
+  --surface: oklch(0.935 0.025 85);
+  --card: oklch(0.985 0.012 90);
+  --card-foreground: oklch(0.28 0.04 260);
+  --popover: oklch(0.985 0.012 90);
+  --popover-foreground: oklch(0.28 0.04 260);
+  --primary: oklch(0.38 0.1 262);
+  --primary-foreground: oklch(0.98 0.012 90);
+  --secondary: oklch(0.92 0.03 85);
+  --secondary-foreground: oklch(0.3 0.05 260);
+  --muted: oklch(0.925 0.025 85);
+  --muted-foreground: oklch(0.5 0.035 260);
+  --accent: oklch(0.55 0.13 262);
+  --accent-foreground: oklch(0.98 0.012 90);
+  --border: oklch(0.86 0.03 85);
+  --input: oklch(0.84 0.035 85);
+  --ring: oklch(0.55 0.13 262);
+  --gradient-hero: linear-gradient(140deg, oklch(0.32 0.09 265) 0%, oklch(0.38 0.1 255) 55%, oklch(0.46 0.1 235) 100%);
+  --gradient-accent: linear-gradient(100deg, oklch(0.5 0.13 262), oklch(0.58 0.12 235));
+}
+
+/*
+ * «Контраст» — для людей з порушеннями зору: чорне тло, білий і жовтий
+ * текст, товсті рамки, підкреслені посилання, помітний фокус.
+ */
+[data-theme="contrast"] {
+  color-scheme: dark;
+  --background: #000;
+  --foreground: #fff;
+  --surface: #000;
+  --card: #000;
+  --card-foreground: #fff;
+  --popover: #000;
+  --popover-foreground: #fff;
+  --primary: #ffe600;
+  --primary-foreground: #000;
+  --secondary: #000;
+  --secondary-foreground: #fff;
+  --muted: #1a1a1a;
+  --muted-foreground: #ffe600;
+  --accent: #ffe600;
+  --accent-foreground: #000;
+  --destructive: #ff6b6b;
+  --border: #fff;
+  --input: #fff;
+  --ring: #ffe600;
+  --hero-foreground: #fff;
+  --gradient-hero: linear-gradient(#000, #000);
+  --gradient-accent: linear-gradient(#ffe600, #ffe600);
+  --shadow-card: none;
+  --shadow-lift: none;
+  --grade-7: #7dff6b;
+  --grade-8: #6bd5ff;
+  --grade-9: #e59bff;
+  --grade-10: #5fffc8;
+  --grade-11: #ffb36b;
+}
+[data-theme="contrast"] body { line-height: 1.65; }
+[data-theme="contrast"] .border,
+[data-theme="contrast"] .border-2 { border-width: 2px; }
+[data-theme="contrast"] a { text-decoration: underline; text-underline-offset: 3px; }
+[data-theme="contrast"] :focus-visible { outline: 3px solid #ffe600 !important; outline-offset: 2px; }
+[data-theme="contrast"] .text-muted-foreground { color: #ffe600; }
+[data-theme="contrast"] .bg-gradient-hero { border-bottom: 2px solid #fff; }
+[data-theme="contrast"] .bg-gradient-accent { color: #000; }
+[data-theme="contrast"] img:not(.keep-colors) { background: #fff; }
+/* Ілюстрації, графіки, симулятори лишаються на білому, щоб їх було видно */
+.dark main canvas { background: #fff; border-radius: 0.75rem; }
+
+/* Розмір шрифту (кнопка «А+» у меню теми) */
+html[data-font="lg"] { font-size: 112.5%; }
+html[data-font="xl"] { font-size: 125%; }
+
 @utility bg-gradient-hero {
-  background-image: var(--gradient-hero);
+  /* shorthand: теми можуть задавати візерунок з розміром ("… 0 0 / 12px 12px, …") */
+  background: var(--gradient-hero);
+  color: var(--hero-foreground);
+}
+
+/* Легка «міліметрівка» поверх градієнта в шапках */
+@utility bg-grid-paper {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 @utility bg-gradient-accent {
@@ -133,15 +232,104 @@
 
   body {
     background-color: var(--color-background);
+    background-image: var(--bg-pattern, none);
+    background-size: var(--bg-size, auto);
+    background-attachment: fixed;
     color: var(--color-foreground);
-    font-family: var(--font-sans);
+    font-family: var(--theme-font-body, "Manrope", ui-sans-serif, system-ui, sans-serif);
     -webkit-font-smoothing: antialiased;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-family: var(--theme-font-display, "Onest", "Manrope", ui-sans-serif, system-ui, sans-serif);
+    font-weight: var(--heading-weight, inherit);
+    text-transform: var(--heading-transform, none);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 30%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Елементи бланку лабораторної                                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Поле в тексті: компактне, в одному рядку з позначенням та одиницями */
+  .lab-cell {
+    display: inline-block;
+    width: 7.5rem;
+    max-width: 100%;
+    vertical-align: middle;
+    margin-inline: 0.15rem;
+  }
+  /* Поле в клітинці таблиці: на всю ширину клітинки */
+  td .lab-cell,
+  th .lab-cell {
+    display: block;
+    width: 100%;
+    min-width: 4.25rem;
+    margin-inline: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Адаптований варіант для учнів з ООП (?oop=3|4|5)                   */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .oop-mode .lab-section > div {
+    font-size: 1.075rem;
+    line-height: 1.8;
+  }
+  .oop-mode .lab-cell {
+    width: 8.5rem;
+    padding-block: 0.55rem;
+    font-size: 1.1rem;
+  }
+  .oop-mode textarea {
+    font-size: 1.05rem;
+  }
+  .oop-5 .lab-section > div {
+    font-size: 1.2rem;
+    line-height: 1.9;
+  }
+  .oop-5 .lab-section h2 {
+    font-size: 1.6rem;
+  }
+  /* під клавіатурою має лишатися місце, щоб поле не ховалося */
+  .oop-mode {
+    padding-bottom: 18rem;
+  }
+}
+
+/* Страховка для старих робіт: вбудовані відео/елементи не ширші за екран */
+@layer components {
+  [data-lab-content] iframe {
+    max-width: 100%;
+  }
+  [data-lab-content] iframe[width]:not([class]) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 1rem;
+  }
+  [data-lab-content] select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  [data-lab-content] label.flex {
+    flex-wrap: wrap;
   }
 }

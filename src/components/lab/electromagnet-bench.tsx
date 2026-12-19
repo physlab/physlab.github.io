@@ -404,9 +404,9 @@ export function ElectromagnetBench() {
         <button type="button" className="rounded border px-3 py-1" onClick={() => setCoreIn((c) => !c)}>
           {coreIn ? "Вийняти стрижень з обмотки" : "Вставити стрижень в обмотку"}
         </button>
-        <label className="flex items-center gap-2">
+        <label className="flex min-w-0 max-w-full items-center gap-2">
           обмотка:
-          <select value={winding} onChange={(e) => setWinding(e.target.value as Winding)} className="rounded border px-2 py-1">
+          <select value={winding} onChange={(e) => setWinding(e.target.value as Winding)} className="min-w-0 max-w-full flex-1 rounded border px-2 py-1">
             <option value="same">усі витки в одному напрямку</option>
             <option value="opposite">друга половина витків — у протилежному напрямку</option>
           </select>

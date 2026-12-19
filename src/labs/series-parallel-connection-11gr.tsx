@@ -10,6 +10,7 @@ import {
 } from "@/components/lab/lab-form";
 import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -255,6 +256,10 @@ function Content() {
             </tr>
           </tbody>
         </LabTable>
+        <Hint title="Як увімкнути прилади">
+          <p>Амперметр вмикають послідовно з тим елементом, струм у якому вимірюють, вольтметр — паралельно до нього (до його виводів).</p>
+          <p>Затискач «+» приладу з'єднуйте з тим проводом, що йде від «+» джерела. Якщо стрілка відхиляється в інший бік — поміняйте підключення проводів до приладу.</p>
+        </Hint>
       </Section>
 
       <Section title="Фото">
@@ -274,6 +279,7 @@ function Content() {
           резистора (R<sub>2</sub>), загальний опір ділянки кола (R):
         </p>
         <Formula math="R_1 = \dfrac{U_1}{I_1}, \qquad R_2 = \dfrac{U_2}{I_2}, \qquad R = \dfrac{U}{I}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           2. Користуючись співвідношеннями для послідовного і паралельного
@@ -282,6 +288,7 @@ function Content() {
         </p>
         <Formula math="R_{\text{посл}} = R_1 + R_2, \qquad U_{\text{посл}} = U_1 + U_2" />
         <Formula math="R_{\text{парал}} = \dfrac{R_1 R_2}{R_1 + R_2}, \qquad I_{\text{парал}} = I_1 + I_2" />
+        <Answer id="calc_2" rows={2} />
 
         <p>
           3. Оцініть відносну похибку експериментального підтвердження кожної з
@@ -289,8 +296,13 @@ function Content() {
         </p>
         <Formula math="\varepsilon_{R_{\text{посл}}} = \left| 1 - \dfrac{R_{\text{посл}}}{R} \right| \cdot 100\%, \qquad \varepsilon_{U_{\text{посл}}} = \left| 1 - \dfrac{U_{\text{посл}}}{U} \right| \cdot 100\%" />
         <Formula math="\varepsilon_{R_{\text{парал}}} = \left| 1 - \dfrac{R_{\text{парал}}}{R} \right| \cdot 100\%, \qquad \varepsilon_{I_{\text{парал}}} = \left| 1 - \dfrac{I_{\text{парал}}}{I} \right| \cdot 100\%" />
+        <Answer id="calc_3" rows={2} />
 
         <p>Результати обчислень занесіть до таблиць.</p>
+        <Hint title="Перевірка законів з'єднань">
+          <p>Для послідовного з'єднання загальний опір дорівнює сумі опорів, для паралельного — R₁R₂/(R₁ + R₂), і він менший за менший з опорів.</p>
+          <p>Відносна похибка ε = |1 − значення за формулою / виміряне значення| · 100 %. Похибка в кілька відсотків — нормальний результат.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -304,6 +316,10 @@ function Content() {
         <Answer id="v2" rows={4} />
         <p>3) які чинники вплинули на точність результатів експерименту.</p>
         <Answer id="v3" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, які закони з'єднань ви перевірили, і запишіть отримані похибки з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: клас точності приладів, опір проводів і контактів. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

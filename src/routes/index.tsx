@@ -1,22 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Landing } from "@/components/home/landing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PhysLabs" },
-      // Nothing to list here on purpose — see access-codes.ts.
-      { name: "robots", content: "noindex, nofollow" },
+      { title: "PhysLabs — лабораторні роботи з фізики онлайн для 7–11 класів" },
+      {
+        name: "description",
+        content:
+          "Інтерактивні лабораторні роботи з фізики: з приладами, за відео чи в симуляції. Звіт у PDF, критерії оцінювання за наказом МОН № 722, підказки, графіки. Доступ — у крамниці.",
+      },
+      { property: "og:title", content: "PhysLabs — лабораторні роботи з фізики онлайн" },
+      {
+        property: "og:description",
+        content: "Інтерактивні бланки лабораторних робіт з фізики для 7–11 класів зі звітом у PDF.",
+      },
     ],
   }),
-  component: BlankHome,
+  component: Landing,
 });
-
-function BlankHome() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <p className="font-display text-sm uppercase tracking-[0.35em] text-muted-foreground">
-        PhysLabs
-      </p>
-    </div>
-  );
-}

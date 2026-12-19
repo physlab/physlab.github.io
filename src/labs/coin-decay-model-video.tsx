@@ -11,6 +11,7 @@ import {
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import exampleGraph from "@/assets/coin-decay-model-example-graph.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/YHUBMd3EZ5g";
@@ -182,6 +183,20 @@ function Content() {
           maxHeight={700}
           maxImages={4}
         />
+        <Hint title="Закон радіоактивного розпаду">
+          <p>Один «кидок» моделює один період напіврозпаду: після кожного кидка «нерозпалих ядер» лишається приблизно половина.</p>
+          <p>Для N₀ = 128 теоретичні значення: 64, 32, 16, 8… Експериментальні точки розкидані навколо цієї кривої.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Скріншоти відео">
+        <ImageCanvas
+          label="Прикріпіть скріншоти з відео (установка, покази приладів)"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -192,6 +207,9 @@ function Content() {
           обидві причини?
         </p>
         <Answer id="v_conclusion" rows={6} />
+        <Hint title="Чому серії відрізняються">
+          <p>Розпад кожного ядра — випадкова подія, тож різні серії дають різні результати. Закон розпаду статистичний: він точніший, коли ядер більше.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -209,9 +227,10 @@ function Content() {
 const lab: LabDefinition = {
   slug: "coin-decay-model-video",
   grade: 11,
-  badge: "8.2",
+  badge: "8.3",
   number: "№ 8",
-  title: "Моделювання радіоактивного розпаду. Варіант 2 (за відео)",
+  title: "Моделювання радіоактивного розпаду",
+  variant: "За відео",
   goal:
     "змоделювавши радіоактивний розпад, перевірити на моделі закон радіоактивного розпаду.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер; міліметровий папір, кольорові олівці.",

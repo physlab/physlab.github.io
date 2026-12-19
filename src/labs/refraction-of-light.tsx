@@ -15,6 +15,7 @@ import fig1 from "@/assets/refraction-fig1-contour.png";
 import fig2 from "@/assets/refraction-fig2-pins.png";
 import fig3 from "@/assets/refraction-fig3-lengths.png";
 import waterCircle from "@/assets/refraction-water-circle.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const X_IDS = ["b1", "b2", "b3", "b4"];
@@ -234,6 +235,7 @@ function Content() {
 
         <p>3. Визначте показник заломлення скла відносно повітря:</p>
         <Formula math="n = \dfrac{\sin\alpha}{\sin\gamma}; \qquad \sin\alpha = \dfrac{a}{r}; \qquad \sin\gamma = \dfrac{b}{r} \quad \Rightarrow \quad n = \dfrac{a}{b}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>
           4. Побудуйте графік залежності a(b) і визначте середнє значення
@@ -254,6 +256,10 @@ function Content() {
           n<sub>табл</sub> = <Cell id="n_table" />
         </p>
         <p>Результати занесіть до таблиці.</p>
+        <Hint title="Як знайти n з графіка">
+          <p>Відрізки a і b вимірюйте від точок перетину променів з колом того самого радіуса — тоді n = a/b.</p>
+          <p>Графік a(b) — пряма, що проходить через початок координат. Її кутовий коефіцієнт (a/b для будь-якої точки прямої) і є середнім показником заломлення.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -269,6 +275,10 @@ function Content() {
         <Answer id="v3" rows={4} />
         <p>4) у чому причини можливої похибки експерименту.</p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть n_сер ± Δn з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне проведення променів і перпендикулярів, товщина ліній. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -301,8 +311,7 @@ const lab: LabDefinition = {
   grade: 11,
   badge: "5.1",
   number: "№ 5",
-  title:
-    "Дослідження заломлення світла",
+  title: "Дослідження заломлення світла",
   goal: "дослідити заломлення світла на межі «скло — повітря», визначити показник заломлення скла відносно повітря.",
   equipment: "скляна пластинка з паралельними гранями, аркуш гофрованого картону, олівець, 4 шпильки, косинець із міліметровою шкалою, циркуль.",
   sheetName: "Заломлення світла",

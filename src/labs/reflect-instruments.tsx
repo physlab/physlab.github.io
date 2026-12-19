@@ -6,6 +6,7 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
@@ -13,6 +14,7 @@ import equipment from "@/assets/reflect-equipment.png";
 import scheme from "@/assets/reflect-scheme.png";
 import points from "@/assets/reflect-points.png";
 import room from "@/assets/reflect-room.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 function Content() {
@@ -120,6 +122,20 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Від чого відлічувати кути">
+          <p>Кути падіння, відбивання та заломлення відлічують від перпендикуляра (нормалі), проведеного до поверхні в точці падіння променя, — а не від самої поверхні.</p>
+          <p>Якщо кут вийшов близьким до 90° там, де промінь падає майже прямо, — ймовірно, ви виміряли кут від поверхні: відніміть його від 90°.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -137,6 +153,10 @@ function Content() {
           чому причини похибки.
         </p>
         <Answer id="v2" rows={6} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, чи виконується закон відбивання світла, і запишіть порівняння кутів падіння та відбивання з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне встановлення транспортира, товщина променя, ціна поділки транспортира. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -194,8 +214,7 @@ const lab: LabDefinition = {
   grade: 9,
   badge: "6.1",
   number: "№ 6",
-  title:
-    "Дослідження відбивання світла за допомогою плоского дзеркала або іншої поверхні відбивання",
+  title: "Дослідження відбивання світла за допомогою плоского дзеркала або іншої поверхні відбивання",
   goal: "експериментально перевірити закони відбивання світла.",
   equipment: "джерело струму; ключ; лампочка на підставці; екран зі щілиною; плоске дзеркало на підставці; аркуш паперу; транспортир; лінійка; олівець; сполучні проводи.",
   sheetName: "Дослідження відбивання світла (прилади)",

@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { gradesInUse, labsByGrade } from "@/labs/registry";
 import { gradeCaption } from "@/labs/grade-labels";
+import { labCount } from "@/labs/groups";
 import { codeForGrade } from "@/labs/access-codes";
 import type { Grade } from "@/labs/types";
 import { LabsList } from "@/components/labs-list";
+import { ThemeMenu } from "@/components/site/theme-menu";
 
 const gradeStyles: Record<Grade, { dot: string; bar: string }> = {
   7: { dot: "bg-grade-7", bar: "bg-grade-7" },
@@ -22,15 +24,18 @@ export function HomeContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-gradient-hero px-4 pb-24 pt-20 text-primary-foreground">
+      <header className="bg-gradient-hero px-4 pb-24 pt-20">
         <div className="mx-auto max-w-5xl">
-          <p className="font-display text-xs uppercase tracking-[0.35em] text-primary-foreground/70">
-            PhysLabs
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="font-display text-xs uppercase tracking-[0.35em] opacity-70">
+              PhysLabs
+            </p>
+            <ThemeMenu />
+          </div>
           <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-[1.1] sm:text-5xl">
             Лабораторні роботи з фізики
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/80 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-relaxed opacity-80 sm:text-lg">
             Виберіть свій клас і роботу — вимірювання, обчислення та висновки
             заповнюються прямо у браузері, сформуйте PDF файл та надішліть
             його вчителю.
@@ -59,7 +64,7 @@ export function HomeContent() {
                     className="group flex items-center gap-4 border-b border-border pb-5"
                   >
                     <span
-                      className={`flex size-12 items-center justify-center rounded-xl font-display text-lg font-bold text-primary-foreground ${gradeStyles[grade].dot}`}
+                      className={`flex size-12 items-center justify-center rounded-xl font-display text-lg font-bold text-white ${gradeStyles[grade].dot}`}
                     >
                       {grade}
                     </span>
@@ -68,13 +73,13 @@ export function HomeContent() {
                         {grade} клас
                       </h2>
                       <p className="text-sm text-muted-foreground">
-                        {gradeCaption(grade, gradeLabs.length)}
+                        {gradeCaption(grade, labCount(gradeLabs))}
                       </p>
                     </div>
                   </Link>
 
                   <div className="mt-5">
-                    <LabsList labs={gradeLabs} />
+                    <LabsList labs={gradeLabs} grade={grade} dense />
                   </div>
                 </div>
               </section>

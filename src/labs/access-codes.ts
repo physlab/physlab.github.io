@@ -1,30 +1,51 @@
 import type { Grade } from "./types";
 
 /**
- * These pages aren't linked from anywhere guessable — a page only opens
- * if the exact code in the URL matches a value below.
+ * Налаштування доступу до сторінок.
  *
- * - Change a code any time to rotate that link (old one stops working
- *   immediately, no redeploy of routes needed).
- * - Comment out (or delete) a grade's line in GRADE_CODES to hide that
- *   grade completely: it disappears from the overview page AND its
- *   /grades/<code> URL starts returning "not found". The labs themselves
- *   stay in the registry untouched.
+ * Ці сторінки ніде не показуються публічно — сторінка відкривається, лише
+ * якщо код в адресі точно збігається з одним із наведених нижче.
+ *
+ * - Змініть код, щоб «перевипустити» посилання (старе одразу перестає працювати).
+ * - Закоментуйте (або видаліть) рядок класу в GRADE_CODES, щоб повністю
+ *   приховати клас: він зникне з оглядової сторінки, а його /grades/<код>
+ *   почне повертати «не знайдено». Самі роботи лишаються в реєстрі.
  */
 
-// /$code — reveals the "pick a grade" overview (this used to be at `/`).
+// /$code — оглядова сторінка «оберіть клас».
 export const HOME_CODE = "4342324221";
 
-// /grades/$code — reveals one grade's labs. Keys are arbitrary strings.
-export const GRADE_CODES: Record<string, Grade> = {
-  "9484393": 7,
-  "2214477": 8,
-  "3391920": 9,
-  "5566110": 10,
-  "7788234": 11,
+/** Налаштування сторінки робіт одного класу */
+export type GradeAccess = {
+  grade: Grade;
+  /**
+   * Показувати біля кожної роботи кнопку «Скачати архів» — робота
+   * зберігається на комп'ютер і відкривається без сайту (index.html).
+   */
+  download?: boolean;
 };
 
-/** Reverse lookup: grade -> its code, or undefined if that grade is hidden. */
+// /grades/$code — сторінка робіт класу. Ключ — довільний код.
+// Можна писати просто номер класу (7) або об'єкт з налаштуваннями.
+export const GRADE_CODES: Record<string, Grade | GradeAccess> = {
+  "9484393": { grade: 7, download: false },
+  "2214477": { grade: 8, download: false },
+  "3391920": { grade: 9, download: true },
+  "5566110": { grade: 10, download: false },
+  "7788234": { grade: 11, download: false },
+};
+
+function normalize(v: Grade | GradeAccess): GradeAccess {
+  return typeof v === "number" ? { grade: v } : v;
+}
+
+/** Налаштування класу за кодом з адреси, або undefined для невідомого коду */
+export function accessForCode(code: string): GradeAccess | undefined {
+  const v = GRADE_CODES[code];
+  return v === undefined ? undefined : normalize(v);
+}
+
+/** Зворотний пошук: клас → його код (або undefined, якщо клас прихований). */
 export function codeForGrade(grade: Grade): string | undefined {
-  return Object.entries(GRADE_CODES).find(([, g]) => g === grade)?.[0];
+  return Object.entries(GRADE_CODES).find(([, v]) => normalize(v).grade === grade)?.[0];
 }

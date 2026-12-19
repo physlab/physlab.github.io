@@ -1,0 +1,502 @@
+/* Згенеровано з тем «Конструктора сайту» (themes.css) скриптом; змінні
+   перекладено на токени PhysLabs. Прикраси тем — у themes-skins.css. */
+
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --background: #f6f4ef;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --surface: #efebe3;
+  --muted: #efebe3;
+  --muted-foreground: #5f5b55;
+  --primary: #161616;
+  --primary-foreground: #ffffff;
+  --secondary: #efebe3;
+  --secondary-foreground: #1a1a1a;
+  --accent: #161616;
+  --accent-foreground: #ffffff;
+  --border: #e2ded6;
+  --input: #e2ded6;
+  --ring: #161616;
+  --gradient-hero: linear-gradient(135deg, #0b0b0b, #1f1f1f);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#161616, #161616);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --theme-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='lake'] {
+  color-scheme: light;
+  --background: #f1f5f9;
+  --foreground: #1b2733;
+  --card: #ffffff;
+  --card-foreground: #1b2733;
+  --popover: #ffffff;
+  --popover-foreground: #1b2733;
+  --surface: #e3edf6;
+  --muted: #e3edf6;
+  --muted-foreground: #566573;
+  --primary: #1f4e79;
+  --primary-foreground: #ffffff;
+  --secondary: #e3edf6;
+  --secondary-foreground: #1b2733;
+  --accent: #1f4e79;
+  --accent-foreground: #ffffff;
+  --border: #d9e2ec;
+  --input: #d9e2ec;
+  --ring: #1f4e79;
+  --gradient-hero: linear-gradient(135deg, #12304d, #1f4e79);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#1f4e79, #1f4e79);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --theme-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='reed'] {
+  color-scheme: light;
+  --background: #f3f5ef;
+  --foreground: #1e2a20;
+  --card: #ffffff;
+  --card-foreground: #1e2a20;
+  --popover: #ffffff;
+  --popover-foreground: #1e2a20;
+  --surface: #e6eedf;
+  --muted: #e6eedf;
+  --muted-foreground: #5b6b5d;
+  --primary: #2f5d3a;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eedf;
+  --secondary-foreground: #1e2a20;
+  --accent: #2f5d3a;
+  --accent-foreground: #ffffff;
+  --border: #dde4d6;
+  --input: #dde4d6;
+  --ring: #2f5d3a;
+  --gradient-hero: linear-gradient(135deg, #1d3a25, #2f5d3a);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#2f5d3a, #2f5d3a);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --theme-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='dawn'] {
+  color-scheme: light;
+  --background: #fbf5f0;
+  --foreground: #2b1d16;
+  --card: #ffffff;
+  --card-foreground: #2b1d16;
+  --popover: #ffffff;
+  --popover-foreground: #2b1d16;
+  --surface: #f8e6d8;
+  --muted: #f8e6d8;
+  --muted-foreground: #76604f;
+  --primary: #b4532a;
+  --primary-foreground: #ffffff;
+  --secondary: #f8e6d8;
+  --secondary-foreground: #2b1d16;
+  --accent: #b4532a;
+  --accent-foreground: #ffffff;
+  --border: #efdfd2;
+  --input: #efdfd2;
+  --ring: #b4532a;
+  --gradient-hero: linear-gradient(135deg, #7a3417, #c2643a);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#b4532a, #b4532a);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --theme-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --background: #121212;
+  --foreground: #ece8df;
+  --card: #1c1c1c;
+  --card-foreground: #ece8df;
+  --popover: #1c1c1c;
+  --popover-foreground: #ece8df;
+  --surface: #242322;
+  --muted: #242322;
+  --muted-foreground: #a8a29a;
+  --primary: #ece8df;
+  --primary-foreground: #121212;
+  --secondary: #242322;
+  --secondary-foreground: #ece8df;
+  --accent: #ece8df;
+  --accent-foreground: #121212;
+  --border: #2e2e2e;
+  --input: #2e2e2e;
+  --ring: #ece8df;
+  --gradient-hero: linear-gradient(135deg, #1c1c1c, #2a2826);
+  --hero-foreground: #f5f2ea;
+  --gradient-accent: linear-gradient(#ece8df, #ece8df);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --theme-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='anime'] {
+  color-scheme: light;
+  --background: #fff5fb;
+  --foreground: #3a2350;
+  --card: #ffffff;
+  --card-foreground: #3a2350;
+  --popover: #ffffff;
+  --popover-foreground: #3a2350;
+  --surface: #ffe6f3;
+  --muted: #ffe6f3;
+  --muted-foreground: #8a6fa3;
+  --primary: #ff3d8f;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe6f3;
+  --secondary-foreground: #3a2350;
+  --accent: #ff3d8f;
+  --accent-foreground: #ffffff;
+  --border: #ffc9e3;
+  --input: #ffc9e3;
+  --ring: #ff3d8f;
+  --gradient-hero: linear-gradient(120deg, #ff8fc7 0%, #c8a4ff 50%, #8ec5ff 100%);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#ff3d8f, #ff3d8f);
+  --shadow-card: 0 6px 0 #ffc9e3;
+  --shadow-lift: 0 10px 0 #ff9fcb;
+  --theme-font-display: 'M PLUS Rounded 1c', 'Nunito', sans-serif;
+  --theme-font-body: 'Nunito', system-ui, sans-serif;
+  --radius: 26px;
+  --bg-pattern: radial-gradient(#ffd6ea 2px, transparent 2.5px), radial-gradient(#d9e9ff 2px, transparent 2.5px);
+  --bg-size: 36px 36px, 36px 36px;
+  --heading-weight: 800;
+}
+
+:root[data-theme='techno'] {
+  color-scheme: dark;
+  --background: #070b12;
+  --foreground: #d8f3ff;
+  --card: #0d1520;
+  --card-foreground: #d8f3ff;
+  --popover: #0d1520;
+  --popover-foreground: #d8f3ff;
+  --surface: #0b2230;
+  --muted: #0b2230;
+  --muted-foreground: #7a9bb5;
+  --primary: #00e5ff;
+  --primary-foreground: #001018;
+  --secondary: #0b2230;
+  --secondary-foreground: #d8f3ff;
+  --accent: #00e5ff;
+  --accent-foreground: #001018;
+  --border: #1d3347;
+  --input: #1d3347;
+  --ring: #00e5ff;
+  --gradient-hero: linear-gradient(160deg, #050a12 0%, #0a1f33 60%, #2a0a3a 100%);
+  --hero-foreground: #e6fbff;
+  --gradient-accent: linear-gradient(#00e5ff, #00e5ff);
+  --shadow-card: inset 0 0 0 1px rgba(0, 229, 255, 0.08);
+  --shadow-lift: 0 0 0 1px #00e5ff, 0 0 28px rgba(0, 229, 255, 0.35);
+  --theme-font-display: 'Unbounded', sans-serif;
+  --theme-font-body: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 2px;
+  --bg-pattern: linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  --bg-size: 40px 40px;
+  --heading-transform: uppercase;
+  --heading-weight: 800;
+}
+
+:root[data-theme='comic'] {
+  color-scheme: light;
+  --background: #fff6cc;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --surface: #ffe066;
+  --muted: #ffe066;
+  --muted-foreground: #3d3d3d;
+  --primary: #e63946;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe066;
+  --secondary-foreground: #111111;
+  --accent: #e63946;
+  --accent-foreground: #ffffff;
+  --border: #111111;
+  --input: #111111;
+  --ring: #e63946;
+  --gradient-hero: radial-gradient(rgba(0, 0, 0, 0.18) 1.5px, transparent 2px) 0 0 / 12px 12px, linear-gradient(135deg, #1d9bf0, #6c5ce7);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#e63946, #e63946);
+  --shadow-card: 6px 6px 0 #111111;
+  --shadow-lift: 10px 10px 0 #111111;
+  --theme-font-display: 'Rubik Mono One', 'Rubik', sans-serif;
+  --theme-font-body: 'Rubik', system-ui, sans-serif;
+  --radius: 8px;
+  --bg-pattern: radial-gradient(#f5c84c 1.6px, transparent 2px);
+  --bg-size: 14px 14px;
+  --heading-transform: uppercase;
+  --heading-weight: 400;
+}
+
+:root[data-theme='pixel'] {
+  color-scheme: dark;
+  --background: #1a1336;
+  --foreground: #f4f1ff;
+  --card: #271e52;
+  --card-foreground: #f4f1ff;
+  --popover: #271e52;
+  --popover-foreground: #f4f1ff;
+  --surface: #33296b;
+  --muted: #33296b;
+  --muted-foreground: #aaa3dc;
+  --primary: #ffcc00;
+  --primary-foreground: #1a1336;
+  --secondary: #33296b;
+  --secondary-foreground: #f4f1ff;
+  --accent: #ffcc00;
+  --accent-foreground: #1a1336;
+  --border: #f4f1ff;
+  --input: #f4f1ff;
+  --ring: #ffcc00;
+  --gradient-hero: linear-gradient(#4a2c9c, #1a1336);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#ffcc00, #ffcc00);
+  --shadow-card: 6px 6px 0 #0b0818;
+  --shadow-lift: 6px 6px 0 #ffcc00;
+  --theme-font-display: 'Press Start 2P', monospace;
+  --theme-font-body: 'Pixelify Sans', monospace;
+  --radius: 0;
+  --bg-pattern: linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%), linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%);
+  --bg-size: 16px 16px;
+  --heading-weight: 400;
+}
+
+:root[data-theme='space'] {
+  color-scheme: dark;
+  --background: #070420;
+  --foreground: #ece9ff;
+  --card: #140d38;
+  --card-foreground: #ece9ff;
+  --popover: #140d38;
+  --popover-foreground: #ece9ff;
+  --surface: #1c1450;
+  --muted: #1c1450;
+  --muted-foreground: #a59fd0;
+  --primary: #b69cff;
+  --primary-foreground: #0b0620;
+  --secondary: #1c1450;
+  --secondary-foreground: #ece9ff;
+  --accent: #b69cff;
+  --accent-foreground: #0b0620;
+  --border: #2c2266;
+  --input: #2c2266;
+  --ring: #b69cff;
+  --gradient-hero: radial-gradient(ellipse at 75% 20%, #5b2bd6 0%, transparent 55%), radial-gradient(ellipse at 10% 90%, #c2188b 0%, transparent 45%), #0b0630;
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#b69cff, #b69cff);
+  --shadow-card: 0 0 0 1px rgba(182, 156, 255, 0.05);
+  --shadow-lift: 0 0 0 1px #b69cff, 0 0 32px rgba(182, 156, 255, 0.35);
+  --theme-font-display: 'Exo 2', sans-serif;
+  --theme-font-body: 'Exo 2', system-ui, sans-serif;
+  --radius: 20px;
+  --bg-pattern: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #cfc4ff, transparent), radial-gradient(1.5px 1.5px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 230px 180px, #fff, transparent), radial-gradient(1.5px 1.5px at 60px 210px, #ffd6f5, transparent);
+  --bg-size: 260px 260px;
+  --heading-weight: 800;
+}
+
+:root[data-theme='notebook'] {
+  color-scheme: light;
+  --background: #fffef6;
+  --foreground: #22305a;
+  --card: #fffffb;
+  --card-foreground: #22305a;
+  --popover: #fffffb;
+  --popover-foreground: #22305a;
+  --surface: #fff1a8;
+  --muted: #fff1a8;
+  --muted-foreground: #5b6890;
+  --primary: #2557c7;
+  --primary-foreground: #ffffff;
+  --secondary: #fff1a8;
+  --secondary-foreground: #22305a;
+  --accent: #2557c7;
+  --accent-foreground: #ffffff;
+  --border: #22305a;
+  --input: #22305a;
+  --ring: #2557c7;
+  --gradient-hero: linear-gradient(90deg, transparent 70px, #f28b9b 70px 72px, transparent 72px), repeating-linear-gradient(#fff9d9 0 31px, #b9d4ff 31px 32px);
+  --hero-foreground: #22305a;
+  --gradient-accent: linear-gradient(#2557c7, #2557c7);
+  --shadow-card: 3px 4px 0 rgba(34, 48, 90, 0.25);
+  --shadow-lift: 3px 4px 0 rgba(34, 48, 90, 0.25);
+  --theme-font-display: 'Caveat', cursive;
+  --theme-font-body: 'Comfortaa', system-ui, sans-serif;
+  --bg-pattern: repeating-linear-gradient(transparent 0 31px, #d7e6ff 31px 32px);
+  --bg-size: auto;
+}
+
+:root[data-theme='vyshyvanka'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1b2559;
+  --card: #ffffff;
+  --card-foreground: #1b2559;
+  --popover: #ffffff;
+  --popover-foreground: #1b2559;
+  --surface: #fdf3cf;
+  --muted: #fdf3cf;
+  --muted-foreground: #5b6585;
+  --primary: #1e40af;
+  --primary-foreground: #ffffff;
+  --secondary: #fdf3cf;
+  --secondary-foreground: #1b2559;
+  --accent: #1e40af;
+  --accent-foreground: #ffffff;
+  --border: #e2e7f1;
+  --input: #e2e7f1;
+  --ring: #1e40af;
+  --gradient-hero: linear-gradient(180deg, #fbfcff 0%, #eef3fd 100%);
+  --hero-foreground: #13235e;
+  --gradient-accent: linear-gradient(#1e40af, #1e40af);
+  --shadow-card: 0 2px 6px rgba(19, 35, 94, 0.05);
+  --shadow-lift: 0 14px 30px rgba(30, 64, 175, 0.15);
+  --theme-font-display: 'Montserrat', system-ui, sans-serif;
+  --theme-font-body: 'Nunito', system-ui, sans-serif;
+  --radius: 18px;
+  --heading-weight: 800;
+}
+
+:root[data-theme='veselka'] {
+  color-scheme: light;
+  --background: #fffaf3;
+  --foreground: #1f1147;
+  --card: #ffffff;
+  --card-foreground: #1f1147;
+  --popover: #ffffff;
+  --popover-foreground: #1f1147;
+  --surface: #fff1d6;
+  --muted: #fff1d6;
+  --muted-foreground: #5b4f7d;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #fff1d6;
+  --secondary-foreground: #1f1147;
+  --accent: #7c3aed;
+  --accent-foreground: #ffffff;
+  --border: #ece3fb;
+  --input: #ece3fb;
+  --ring: #7c3aed;
+  --gradient-hero: linear-gradient(120deg, #ff5f6d 0%, #ffc371 25%, #47e891 50%, #3fa9f5 75%, #a259ff 100%);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#7c3aed, #7c3aed);
+  --shadow-card: 0 4px 0 #ece3fb;
+  --shadow-lift: 0 18px 36px rgba(124, 58, 237, 0.22);
+  --theme-font-display: 'Montserrat', system-ui, sans-serif;
+  --theme-font-body: 'Nunito', system-ui, sans-serif;
+  --radius: 22px;
+  --heading-weight: 900;
+}
+
+:root[data-theme='limonad'] {
+  color-scheme: light;
+  --background: #fbffe6;
+  --foreground: #22300a;
+  --card: #ffffff;
+  --card-foreground: #22300a;
+  --popover: #ffffff;
+  --popover-foreground: #22300a;
+  --surface: #fff3a3;
+  --muted: #fff3a3;
+  --muted-foreground: #55603a;
+  --primary: #ff2e7e;
+  --primary-foreground: #ffffff;
+  --secondary: #fff3a3;
+  --secondary-foreground: #22300a;
+  --accent: #ff2e7e;
+  --accent-foreground: #ffffff;
+  --border: #e3f0a8;
+  --input: #e3f0a8;
+  --ring: #ff2e7e;
+  --gradient-hero: radial-gradient(circle at 85% 20%, #ffffff55 0 8%, transparent 9%), radial-gradient(circle at 12% 80%, #ffffff44 0 12%, transparent 13%), linear-gradient(135deg, #d4ff3f 0%, #ffe53b 55%, #ff9f43 100%);
+  --hero-foreground: #22300a;
+  --gradient-accent: linear-gradient(#ff2e7e, #ff2e7e);
+  --shadow-card: 0 6px 0 #c6e15a;
+  --shadow-lift: 0 10px 0 #ff2e7e;
+  --theme-font-display: 'Rubik', system-ui, sans-serif;
+  --theme-font-body: 'Manrope', system-ui, sans-serif;
+  --radius: 20px;
+  --bg-pattern: radial-gradient(#f0f9b0 2px, transparent 2.5px);
+  --bg-size: 22px 22px;
+  --heading-weight: 800;
+}
+
+:root[data-theme='neonpop'] {
+  color-scheme: dark;
+  --background: #120a24;
+  --foreground: #f6f1ff;
+  --card: #1d1238;
+  --card-foreground: #f6f1ff;
+  --popover: #1d1238;
+  --popover-foreground: #f6f1ff;
+  --surface: #2a1a52;
+  --muted: #2a1a52;
+  --muted-foreground: #b9a9dd;
+  --primary: #ff3ea5;
+  --primary-foreground: #ffffff;
+  --secondary: #2a1a52;
+  --secondary-foreground: #f6f1ff;
+  --accent: #ff3ea5;
+  --accent-foreground: #ffffff;
+  --border: #3a2770;
+  --input: #3a2770;
+  --ring: #ff3ea5;
+  --gradient-hero: radial-gradient(circle at 20% 30%, #ff3ea580, transparent 45%), radial-gradient(circle at 80% 70%, #00f5d480, transparent 45%), #120a24;
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#ff3ea5, #ff3ea5);
+  --shadow-card: 0 0 0 1px #3a2770;
+  --shadow-lift: 0 0 0 2px #00f5d4, 0 0 28px rgba(0, 245, 212, 0.35);
+  --theme-font-display: 'Russo One', system-ui, sans-serif;
+  --theme-font-body: 'Manrope', system-ui, sans-serif;
+  --radius: 16px;
+  --heading-weight: 400;
+}
+
+:root[data-theme='kanikuly'] {
+  color-scheme: light;
+  --background: #fff8f0;
+  --foreground: #12324a;
+  --card: #ffffff;
+  --card-foreground: #12324a;
+  --popover: #ffffff;
+  --popover-foreground: #12324a;
+  --surface: #dff7f5;
+  --muted: #dff7f5;
+  --muted-foreground: #4f6a7d;
+  --primary: #ff6b35;
+  --primary-foreground: #ffffff;
+  --secondary: #dff7f5;
+  --secondary-foreground: #12324a;
+  --accent: #ff6b35;
+  --accent-foreground: #ffffff;
+  --border: #ffe0c7;
+  --input: #ffe0c7;
+  --ring: #ff6b35;
+  --gradient-hero: linear-gradient(180deg, #ff9a3c 0%, #ff6b6b 45%, #c94b8a 70%, #2ec4b6 100%);
+  --hero-foreground: #ffffff;
+  --gradient-accent: linear-gradient(#ff6b35, #ff6b35);
+  --shadow-card: 0 6px 18px rgba(46, 196, 182, 0.12);
+  --shadow-lift: 0 18px 34px rgba(255, 107, 53, 0.25);
+  --theme-font-display: 'Jost', system-ui, sans-serif;
+  --theme-font-body: 'Nunito', system-ui, sans-serif;
+  --radius: 24px;
+  --heading-weight: 800;
+}

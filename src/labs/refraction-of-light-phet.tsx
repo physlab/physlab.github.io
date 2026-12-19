@@ -12,6 +12,7 @@ import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { RefractionChart } from "@/components/lab/refraction-chart";
 import waterCircle from "@/assets/refraction-water-circle.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -212,6 +213,7 @@ function Content() {
       <Section title="Опрацювання результатів експерименту">
         <p>1. Визначте показник заломлення скла відносно повітря:</p>
         <Formula math="n = \dfrac{\sin\alpha}{\sin\gamma}" />
+        <Answer id="calc_1" rows={2} />
         <p>
           Значення sin α і sin γ занесіть до таблиці (їх можна визначити за
           калькулятором).
@@ -241,6 +243,10 @@ function Content() {
           n<sub>табл</sub> = <Cell id="n_table" />
         </p>
         <p>Результати занесіть до таблиці.</p>
+        <Hint title="Як знайти n з графіка">
+          <p>Відрізки a і b вимірюйте від точок перетину променів з колом того самого радіуса — тоді n = a/b.</p>
+          <p>Графік a(b) — пряма, що проходить через початок координат. Її кутовий коефіцієнт (a/b для будь-якої точки прямої) і є середнім показником заломлення.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -256,6 +262,10 @@ function Content() {
         <Answer id="v3" rows={4} />
         <p>4) у чому причини можливої похибки експерименту.</p>
         <Answer id="v4" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть n_сер ± Δn з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне проведення променів і перпендикулярів, товщина ліній. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -288,8 +298,8 @@ const lab: LabDefinition = {
   grade: 11,
   badge: "5.2",
   number: "№ 5",
-  title:
-    "Дослідження заломлення світла. Варіант 2 (симуляція PhET)",
+  title: "Дослідження заломлення світла",
+  variant: "Симуляція PhET",
   goal: "дослідити заломлення світла на межі «скло — повітря», визначити показник заломлення скла відносно повітря.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "Заломлення світла (PhET)",

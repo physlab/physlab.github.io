@@ -8,8 +8,10 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -168,6 +170,20 @@ function Content() {
         <p>
           F = <Cell id="F" /> м
         </p>
+        <Hint title="Знаки для розсіювальної лінзи">
+          <p>Розсіювальна лінза дає уявне зображення, тому у формулі перед 1/f стоїть знак «мінус».</p>
+          <p>Оптична сила і фокусна відстань розсіювальної лінзи від'ємні. Відстані підставляйте в метрах.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -192,6 +208,10 @@ function Content() {
 
         <p>3) зазначте причини можливої розбіжності результатів.</p>
         <Answer id="v3_discrepancy" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримані D і F зі знаком з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне визначення положення зображення, ціна поділки шкали. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

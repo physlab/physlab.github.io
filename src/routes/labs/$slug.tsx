@@ -1,9 +1,23 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { getLab } from "@/labs/registry";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { getLab, variantInfo } from "@/labs/registry";
 import { isAvailable } from "@/labs/types";
+import { baseTitle } from "@/labs/groups";
 import { LabShell } from "@/components/lab/lab-shell";
+import { OopProvider, parseOopLevel, type OopLevel } from "@/components/lab/oop-context";
+import {
+  GraphModeProvider,
+  parseGraphMode,
+  type GraphMode,
+} from "@/components/lab/graph-task";
 
 export const Route = createFileRoute("/labs/$slug")({
+  // ?graph=manual | photo — режим графіка, обраний учителем у списку робіт
+  // ?oop=3|4|5 — адаптований варіант для учня з ООП
+  validateSearch: (search: Record<string, unknown>): { graph?: GraphMode; oop?: OopLevel } => {
+    const graph = parseGraphMode(search.graph);
+    const oop = parseOopLevel(search.oop);
+    return { ...(graph === "auto" ? {} : { graph }), ...(oop ? { oop } : {}) };
+  },
   loader: ({ params }) => {
     const lab = getLab(params.slug);
     if (!lab || !isAvailable(lab)) {
@@ -11,36 +25,39 @@ export const Route = createFileRoute("/labs/$slug")({
     }
     return lab;
   },
-  head: ({ loaderData }) =>
-    loaderData?.meta
-      ? {
-          meta: [
-            { title: loaderData.meta.title },
-            { name: "description", content: loaderData.meta.description },
-            { property: "og:title", content: loaderData.meta.title },
-            {
-              property: "og:description",
-              content: loaderData.meta.description,
-            },
-          ],
-        }
-      : {},
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const v = variantInfo(loaderData);
+    const title =
+      loaderData.meta?.title ??
+      `${baseTitle(loaderData)}${v.total > 1 ? ` — ${v.kind.toLowerCase()}` : ""} · PhysLabs`;
+    const description = loaderData.meta?.description ?? baseTitle(loaderData);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { name: "robots", content: "noindex, nofollow" },
+      ],
+    };
+  },
   component: LabPage,
   notFoundComponent: LabNotFound,
 });
 
 function LabPage() {
   const lab = Route.useLoaderData();
+  const { graph, oop } = Route.useSearch();
   const Content = lab.Content;
   return (
-    <LabShell
-      number={lab.number}
-      title={lab.title}
-      goal={lab.goal}
-      equipment={lab.equipment}
-    >
-      <Content />
-    </LabShell>
+    <OopProvider value={oop ?? 0}>
+      <GraphModeProvider value={graph ?? "auto"}>
+        <LabShell lab={lab} variant={variantInfo(lab)}>
+          <Content />
+        </LabShell>
+      </GraphModeProvider>
+    </OopProvider>
   );
 }
 
@@ -53,12 +70,6 @@ function LabNotFound() {
       <p className="text-muted-foreground">
         Можливо, її ще не перенесено в онлайн-формат, або посилання застаріле.
       </p>
-      {/* <Link
-        to="/"
-        className="rounded-full bg-gradient-accent px-6 py-2.5 font-medium text-accent-foreground"
-      >
-        ← До списку робіт
-      </Link> */}
     </div>
   );
 }

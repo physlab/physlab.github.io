@@ -11,6 +11,7 @@ import {
 import { Figure, Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import exampleGraph from "@/assets/coin-decay-model-example-graph.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -189,6 +190,20 @@ function Content() {
           maxHeight={700}
           maxImages={4}
         />
+        <Hint title="Закон радіоактивного розпаду">
+          <p>Один «кидок» моделює один період напіврозпаду: після кожного кидка «нерозпалих ядер» лишається приблизно половина.</p>
+          <p>Для N₀ = 128 теоретичні значення: 64, 32, 16, 8… Експериментальні точки розкидані навколо цієї кривої.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Фото установки">
+        <ImageCanvas
+          label="Прикріпіть фото установки"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -199,6 +214,9 @@ function Content() {
           обидві причини?
         </p>
         <Answer id="v_conclusion" rows={6} />
+        <Hint title="Чому серії відрізняються">
+          <p>Розпад кожного ядра — випадкова подія, тож різні серії дають різні результати. Закон розпаду статистичний: він точніший, коли ядер більше.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

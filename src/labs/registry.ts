@@ -1,4 +1,5 @@
 import type { Grade, LabDefinition } from "./types";
+import { groupLabs, type LabVariant } from "./groups";
 
 /**
  * Автоматичне підключення всіх лабораторних робіт.
@@ -54,3 +55,15 @@ export function labsByGrade(grade: Grade): LabDefinition[] {
 export const gradesInUse: Grade[] = Array.from(
   new Set(labs.map((lab) => lab.grade)),
 ).sort((a, b) => a - b);
+
+/** Місце роботи серед варіантів: номер, загальна кількість, спосіб виконання */
+export function variantInfo(lab: LabDefinition): LabVariant & { total: number } {
+  const group = groupLabs(labsByGrade(lab.grade)).find((g) =>
+    g.variants.some((v) => v.lab.slug === lab.slug),
+  );
+  const variant = group?.variants.find((v) => v.lab.slug === lab.slug);
+  if (!group || !variant) {
+    return { lab, index: 1, kind: "", label: "", total: 1 };
+  }
+  return { ...variant, total: group.variants.length };
+}

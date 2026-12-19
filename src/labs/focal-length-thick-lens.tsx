@@ -8,8 +8,10 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -158,6 +160,20 @@ function Content() {
         <p>
           F = <Cell id="F" /> м
         </p>
+        <Hint title="Одиниці оптичної сили">
+          <p>Відстані d і f підставляйте в метрах — тоді оптична сила вийде в діоптріях (дптр).</p>
+          <p>Для збиральної лінзи оптична сила і фокусна відстань додатні. F = 1/D, результат — у метрах.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -182,6 +198,10 @@ function Content() {
 
         <p>3) зазначте причини можливої розбіжності результатів.</p>
         <Answer id="v3_discrepancy" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, яку величину ви визначали, і запишіть отримані D і F з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне визначення положення чіткого зображення, ціна поділки лінійки. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

@@ -8,9 +8,11 @@ import {
   HeaderCell,
   LabTable,
   Td,
+  ImageCanvas,
 } from "@/components/lab/lab-form";
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import rayDiagram from "@/assets/microscope-ray-diagram.png";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
@@ -194,6 +196,20 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як отримати чітке зображення">
+          <p>Об'єктив дає збільшене дійсне зображення предмета, а окуляр розглядає це зображення як лупа.</p>
+          <p>Спершу добийтеся чіткого зображення від об'єктива, потім пересувайте окуляр, доки зображення не стане чітким і збільшеним.</p>
+        </Hint>
+      </Section>
+
+      <Section title="Знімок симуляції">
+        <ImageCanvas
+          label="Прикріпіть знімок екрана симуляції"
+          height={400}
+          minHeight={250}
+          maxHeight={700}
+          maxImages={6}
+        />
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -213,6 +229,10 @@ function Content() {
 
         <p>4) у чому причини можливої похибки.</p>
         <Answer id="v4_error_reasons" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, як влаштовано модель мікроскопа, і запишіть отримане збільшення з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: неточне вимірювання розмірів зображення, нечіткість зображення. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">

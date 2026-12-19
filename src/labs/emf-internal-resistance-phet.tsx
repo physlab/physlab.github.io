@@ -11,6 +11,7 @@ import {
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { EmfIVChart } from "@/components/lab/emf-iv-chart";
+import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 
 const TRIALS = [1, 2, 3, 4, 5];
@@ -148,6 +149,9 @@ function Content() {
             ))}
           </tbody>
         </LabTable>
+        <Hint title="Як виміряти ЕРС">
+          <p>ЕРС вимірюють вольтметром, приєднаним безпосередньо до полюсів джерела при розімкненому колі, коли струм майже не тече.</p>
+        </Hint>
       </Section>
 
       <Section title="Фото">
@@ -168,6 +172,7 @@ function Content() {
         </p>
         <Formula math="r = \dfrac{\varepsilon_{\text{вим}} - U}{I}" />
         <Formula math="r_{\text{сер}} = \dfrac{r_1 + r_2 + r_3 + r_4 + r_5}{5}" />
+        <Answer id="calc_1" rows={2} />
 
         <p>2. Оцініть абсолютну похибку вимірювання ЕРС джерела струму:</p>
         <Formula math="\Delta\varepsilon = \Delta\varepsilon_{\text{прил}} + \Delta\varepsilon_{\text{вип}}" />
@@ -205,6 +210,10 @@ function Content() {
           r = <Cell id="r_final" /> Ом&nbsp;&nbsp;&nbsp; ε ={" "}
           <Cell id="eps_final" /> В
         </p>
+        <Hint title="Внутрішній опір">
+          <p>r = (ε − U)/I: напруга під навантаженням менша за ЕРС саме через спад напруги на внутрішньому опорі.</p>
+          <p>Сила струму короткого замикання I = ε/r — дуже велика, тому джерело ніколи не замикають без навантаження.</p>
+        </Hint>
       </Section>
 
       <Section title="Аналіз експерименту та його результатів">
@@ -224,6 +233,10 @@ function Content() {
           найбільшу похибку.
         </p>
         <Answer id="v3" rows={4} />
+        <Hint title="Про що написати у висновку">
+          <p>Висновок відповідає на мету роботи. Назвіть, які характеристики джерела ви визначили, і запишіть ε і r з похибками з одиницями вимірювання.</p>
+          <p>Причини похибки шукайте в самому експерименті: клас точності приладів, зміна ЕРС під час досліду, опір проводів. Загальні слова на кшталт «прилади неточні» без пояснення — слабкий висновок.</p>
+        </Hint>
       </Section>
 
       <Section title="Творче завдання">
@@ -275,8 +288,8 @@ const lab: LabDefinition = {
   grade: 11,
   badge: "2.2",
   number: "№ 2",
-  title:
-    "Вимірювання ЕРС і внутрішнього опору джерела струму. Варіант 2 (симуляція PhET)",
+  title: "Вимірювання ЕРС і внутрішнього опору джерела струму",
+  variant: "Симуляція PhET",
   goal: "визначити ЕРС і внутрішній опір батареї на основі результатів вимірювань сили струму в колі та напруги на зовнішній ділянці кола в симуляції.",
   equipment: "комп'ютер або смартфон з доступом до інтернету, браузер.",
   sheetName: "ЕРС і внутрішній опір (PhET)",
