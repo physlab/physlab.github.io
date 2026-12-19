@@ -1,9 +1,10 @@
 # Автоматичний деплой PhysLabs на GitHub Pages.
 #
-# Як увімкнути (один раз):
-#   Settings → Pages → Build and deployment → Source: «GitHub Actions».
+# Кожен push у гілку main: GitHub збирає сайт і кладе готові файли в гілку
+# gh-pages. GitHub Pages публікує сайт саме з гілки gh-pages (так налаштовано
+# в репозиторії), тож змінювати Settings → Pages не потрібно — достатньо
+# права на запис у репозиторій (collaborator).
 #
-# Далі кожен push у гілку main збирає сайт і публікує його.
 # Запустити вручну: вкладка Actions → «Deploy to GitHub Pages» → Run workflow.
 
 name: Deploy to GitHub Pages
@@ -13,10 +14,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Дозвіл записувати в гілку gh-pages
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 # Одночасно йде лише один деплой; новий push скасовує застарілий.
 concurrency:
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -45,22 +45,17 @@ jobs:
       - name: Build
         env:
           # Репозиторій <user>.github.io публікується з кореня домену → "/".
-          # Для репозиторію з іншою назвою сайт живе в /<repo>/.
           BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
         run: npm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          # Без історії: у гілці лише остання збірка (менший розмір репозиторію)
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
+          commit_message: "Deploy ${{ github.sha }}"
