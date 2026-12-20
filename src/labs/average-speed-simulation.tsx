@@ -10,12 +10,17 @@ import {
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Hint } from "@/components/lab/hint";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopAverageSpeed } from "@/components/lab/oop-average-speed";
 import type { LabDefinition } from "./types";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/cheerpj/motion-series/latest/motion-series.html?simulation=ramp-forces-and-motion&locale=uk";
 
 function Content() {
+  // Адаптований варіант для учнів з ООП (?oop=3|4|5) — див. oop-average-speed.tsx
+  const oop = useOopLevel();
+  if (oop) return <OopAverageSpeed variant="simulation" />;
   return (
     <LabForm sheetName="Середня швидкість (симуляція)">
       <StudentBlock />

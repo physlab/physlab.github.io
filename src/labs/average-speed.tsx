@@ -11,12 +11,17 @@ import {
 import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import setupScheme from "@/assets/average-speed-setup-scheme.png";
 import { Hint } from "@/components/lab/hint";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopAverageSpeed } from "@/components/lab/oop-average-speed";
 import type { LabDefinition } from "./types";
 
 const SCHEME_VIDEO = "https://www.youtube.com/embed/WLStaT3cTtI";
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/yZGDF5CEYR8";
 
 function Content() {
+  // Адаптований варіант для учнів з ООП (?oop=3|4|5) — див. oop-average-speed.tsx
+  const oop = useOopLevel();
+  if (oop) return <OopAverageSpeed variant="instruments" />;
   return (
     <LabForm sheetName="Середня швидкість">
       <StudentBlock />

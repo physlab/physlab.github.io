@@ -1,0 +1,961 @@
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Camera,
+  Copy,
+  Eye,
+  EyeOff,
+  Pencil,
+  Puzzle,
+  RotateCcw,
+  RotateCw,
+  Trash2,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { ImageCanvas, useLabField } from "./lab-form";
+
+/* ================================================================== */
+/*  Конструктор схеми з готових блоків (замість вільного малювання)    */
+/*                                                                    */
+/*    <BlockBuilder                                                    */
+/*      id="scheme"                                                    */
+/*      label="Складіть схему установки"                               */
+/*      blocks={["table","stand","ramp","ball"]}                       */
+/*      labels={["жолоб","кулька","шлях l"]}                           */
+/*      ghost={SCHEME_GHOST}          // зразок-підказка (необов'язково)*/
+/*    />                                                               */
+/*                                                                    */
+/*  Учень натискає блок у наборі → блок з'являється на полотні; його   */
+/*  можна перетягнути, повернути, збільшити, скопіювати, видалити.     */
+/*  Друга вкладка — «Додати фото» (ImageCanvas). Схема зберігається у  */
+/*  полі форми (JSON) і потрапляє в PDF, як і графік.                  */
+/* ================================================================== */
+
+const W = 600;
+const H = 340;
+
+type Item = {
+  id: string;
+  /** Ключ блока з BLOCKS, "text" (підпис) або "stroke" (лінія олівцем) */
+  t: string;
+  x: number;
+  y: number;
+  /** Кут повороту, градуси */
+  r: number;
+  /** Масштаб */
+  s: number;
+  text?: string;
+  pts?: [number, number][];
+};
+
+export type GhostItem = Omit<Item, "id">;
+
+type BlockDef = {
+  label: string;
+  /** Положення, у яке блок потрапляє за замовчуванням */
+  at: { x: number; y: number; r?: number; s?: number };
+  /** Розмір області захоплення (для перетягування й рамки виділення) */
+  w: number;
+  h: number;
+  draw: () => ReactNode;
+};
+
+const STROKE = "#1f2937";
+
+/** Клітинки 20×20 одним контуром (візерунок <pattern> у знімку PDF малюється не повністю) */
+const GRID_PATH = [
+  ...Array.from({ length: W / 20 + 1 }, (_, i) => `M${i * 20} 0V${H}`),
+  ...Array.from(
+    { length: Math.floor(H / 20) + 1 },
+    (_, i) => `M0 ${i * 20}H${W}`,
+  ),
+].join("");
+
+export const BLOCKS: Record<string, BlockDef> = {
+  table: {
+    label: "Стіл",
+    at: { x: 300, y: 285 },
+    w: 440,
+    h: 60,
+    draw: () => (
+      <>
+        <rect
+          x={-220}
+          y={-8}
+          width={440}
+          height={14}
+          rx={3}
+          fill="#b08a5a"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect
+          x={-200}
+          y={6}
+          width={12}
+          height={46}
+          fill="#b08a5a"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect
+          x={188}
+          y={6}
+          width={12}
+          height={46}
+          fill="#b08a5a"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+      </>
+    ),
+  },
+  stand: {
+    label: "Штатив",
+    at: { x: 130, y: 215 },
+    w: 70,
+    h: 150,
+    draw: () => (
+      <>
+        <rect
+          x={-32}
+          y={60}
+          width={64}
+          height={9}
+          rx={2}
+          fill="#6b7280"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect
+          x={-4}
+          y={-70}
+          width={8}
+          height={132}
+          fill="#9ca3af"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect
+          x={-6}
+          y={-48}
+          width={34}
+          height={9}
+          rx={2}
+          fill="#4b5563"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+      </>
+    ),
+  },
+  ramp: {
+    label: "Жолоб",
+    at: { x: 270, y: 195, r: 12 },
+    w: 280,
+    h: 26,
+    draw: () => (
+      <>
+        <rect
+          x={-140}
+          y={-8}
+          width={280}
+          height={16}
+          rx={4}
+          fill="#c9954f"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect x={-136} y={-3} width={272} height={5} rx={2} fill="#8a5d22" />
+      </>
+    ),
+  },
+  ball: {
+    label: "Кулька",
+    at: { x: 175, y: 160 },
+    w: 30,
+    h: 30,
+    draw: () => (
+      <>
+        <circle r={11} fill="#2563eb" stroke={STROKE} strokeWidth={2} />
+        <circle cx={-4} cy={-4} r={3} fill="#bfdbfe" />
+      </>
+    ),
+  },
+  cylinder: {
+    label: "Циліндр",
+    at: { x: 395, y: 232 },
+    w: 30,
+    h: 46,
+    draw: () => (
+      <>
+        <rect
+          x={-9}
+          y={-18}
+          width={18}
+          height={36}
+          fill="#9ca3af"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <ellipse
+          cy={-18}
+          rx={9}
+          ry={4}
+          fill="#d1d5db"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+      </>
+    ),
+  },
+  stopwatch: {
+    label: "Секундомір",
+    at: { x: 490, y: 235 },
+    w: 44,
+    h: 54,
+    draw: () => (
+      <>
+        <rect
+          x={-4}
+          y={-27}
+          width={8}
+          height={7}
+          fill="#6b7280"
+          stroke={STROKE}
+          strokeWidth={1.5}
+        />
+        <circle r={18} fill="#ffffff" stroke={STROKE} strokeWidth={2.5} />
+        <line
+          x1={0}
+          y1={0}
+          x2={0}
+          y2={-12}
+          stroke="#dc2626"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
+        <line
+          x1={0}
+          y1={0}
+          x2={8}
+          y2={4}
+          stroke={STROKE}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        <circle r={2} fill={STROKE} />
+      </>
+    ),
+  },
+  tape: {
+    label: "Стрічка",
+    at: { x: 300, y: 250 },
+    w: 240,
+    h: 22,
+    draw: () => (
+      <>
+        <rect
+          x={-120}
+          y={-9}
+          width={240}
+          height={18}
+          rx={2}
+          fill="#fde68a"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        {Array.from({ length: 25 }, (_, i) => (
+          <line
+            key={i}
+            x1={-120 + i * 10}
+            y1={9}
+            x2={-120 + i * 10}
+            y2={i % 5 === 0 ? -1 : 3}
+            stroke={STROKE}
+            strokeWidth={1.2}
+          />
+        ))}
+      </>
+    ),
+  },
+  mark: {
+    label: "Позначка",
+    at: { x: 150, y: 182 },
+    w: 24,
+    h: 24,
+    draw: () => (
+      <>
+        <line
+          x1={-9}
+          y1={-9}
+          x2={9}
+          y2={9}
+          stroke="#dc2626"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+        <line
+          x1={9}
+          y1={-9}
+          x2={-9}
+          y2={9}
+          stroke="#dc2626"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  arrow: {
+    label: "Шлях l",
+    at: { x: 270, y: 150, r: 12 },
+    w: 260,
+    h: 22,
+    draw: () => (
+      <>
+        <line
+          x1={-125}
+          y1={0}
+          x2={125}
+          y2={0}
+          stroke="#dc2626"
+          strokeWidth={3}
+        />
+        <polygon points="125,0 110,-7 110,7" fill="#dc2626" />
+        <polygon points="-125,0 -110,-7 -110,7" fill="#dc2626" />
+      </>
+    ),
+  },
+};
+
+export const BLOCK_ORDER = [
+  "table",
+  "stand",
+  "ramp",
+  "ball",
+  "cylinder",
+  "stopwatch",
+  "tape",
+  "mark",
+  "arrow",
+] as const;
+
+function itemBox(it: Item): { w: number; h: number } {
+  if (it.t === "text")
+    return { w: Math.max(40, (it.text?.length ?? 4) * 9.5), h: 26 };
+  if (it.t === "stroke") return { w: 0, h: 0 };
+  const b = BLOCKS[it.t];
+  return b ? { w: b.w, h: b.h } : { w: 40, h: 40 };
+}
+
+function Glyph({ it }: { it: Item }) {
+  if (it.t === "text") {
+    return (
+      <text
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={17}
+        fontWeight={700}
+        fontFamily="Manrope, system-ui, sans-serif"
+        fill="#111827"
+        stroke="#ffffff"
+        strokeWidth={4}
+        paintOrder="stroke"
+      >
+        {it.text}
+      </text>
+    );
+  }
+  const def = BLOCKS[it.t];
+  return def ? <>{def.draw()}</> : null;
+}
+
+const uid = () =>
+  `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const tf = (it: Pick<Item, "x" | "y" | "r" | "s">) =>
+  `translate(${it.x} ${it.y}) rotate(${it.r}) scale(${it.s})`;
+
+type Tab = "build" | "photo";
+
+export function BlockBuilder({
+  id,
+  label = "Складіть схему з блоків",
+  photoLabel = "Фото схеми або установки",
+  blocks = [...BLOCK_ORDER],
+  labels = [],
+  ghost,
+  ghostDefault = false,
+  pencil = false,
+  customText = false,
+}: {
+  /** Унікальний id поля, де зберігається схема */
+  id: string;
+  label?: string;
+  photoLabel?: string;
+  /** Які блоки є в наборі (ключі BLOCKS) */
+  blocks?: string[];
+  /** Готові підписи, які можна поставити на схему одним дотиком */
+  labels?: string[];
+  /** Зразок-підказка: напівпрозорі блоки, які видно лише на екрані (не в PDF) */
+  ghost?: GhostItem[];
+  ghostDefault?: boolean;
+  /** Дозволити малювати лінії олівцем (рівень 3) */
+  pencil?: boolean;
+  /** Дозволити свій текст підпису (рівень 3) */
+  customText?: boolean;
+}) {
+  const [raw, setRaw] = useLabField(id);
+  const items: Item[] = useMemo(() => {
+    try {
+      const v = JSON.parse(raw) as Item[];
+      if (Array.isArray(v)) return v;
+    } catch {
+      /* порожнє поле */
+    }
+    return [];
+  }, [raw]);
+
+  const [tab, setTab] = useState<Tab>("build");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [history, setHistory] = useState<Item[][]>([]);
+  const [showGhost, setShowGhost] = useState(ghostDefault);
+  const [penOn, setPenOn] = useState(false);
+  const [custom, setCustom] = useState("");
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drag = useRef<
+    | { id: string; dx: number; dy: number }
+    | { pen: true; pts: [number, number][] }
+    | null
+  >(null);
+  const [draft, setDraft] = useState<[number, number][] | null>(null);
+
+  const save = useCallback(
+    (next: Item[]) => setRaw(JSON.stringify(next)),
+    [setRaw],
+  );
+  const commit = useCallback(
+    (next: Item[]) => {
+      setHistory((h) => [...h.slice(-40), items]);
+      save(next);
+    },
+    [items, save],
+  );
+  const undo = () => {
+    const prev = history[history.length - 1];
+    if (!prev) return;
+    setHistory((h) => h.slice(0, -1));
+    save(prev);
+    setSelected(null);
+  };
+
+  const add = (t: string, text?: string) => {
+    const def = BLOCKS[t];
+    const n = items.filter((i) => i.t === t).length;
+    const base =
+      t === "text"
+        ? { x: 300, y: 60, r: 0, s: 1 }
+        : { x: def.at.x, y: def.at.y, r: def.at.r ?? 0, s: def.at.s ?? 1 };
+    const it: Item = {
+      id: uid(),
+      t,
+      x: clamp(base.x + (n % 4) * 14, 20, W - 20),
+      y: clamp(base.y + (n % 4) * 14, 20, H - 20),
+      r: base.r,
+      s: base.s,
+      ...(text ? { text } : {}),
+    };
+    commit([...items, it]);
+    setSelected(it.id);
+    setPenOn(false);
+  };
+  const addLabel = (text: string) => {
+    const n = items.filter((i) => i.t === "text").length;
+    const it: Item = {
+      id: uid(),
+      t: "text",
+      x: 110 + (n % 5) * 95,
+      y: 40 + Math.floor(n / 5) * 30,
+      r: 0,
+      s: 1,
+      text,
+    };
+    commit([...items, it]);
+    setSelected(it.id);
+    setPenOn(false);
+  };
+
+  const sel = items.find((i) => i.id === selected) ?? null;
+  const patchSel = (p: Partial<Item>) =>
+    sel && commit(items.map((i) => (i.id === sel.id ? { ...i, ...p } : i)));
+  const remove = () => {
+    if (!sel) return;
+    commit(items.filter((i) => i.id !== sel.id));
+    setSelected(null);
+  };
+  const duplicate = () => {
+    if (!sel) return;
+    const it = {
+      ...sel,
+      id: uid(),
+      x: clamp(sel.x + 18, 10, W - 10),
+      y: clamp(sel.y + 18, 10, H - 10),
+    };
+    commit([...items, it]);
+    setSelected(it.id);
+  };
+
+  /* ---------- перетягування ---------- */
+  const toSvg = (e: React.PointerEvent): [number, number] => {
+    const r = svgRef.current!.getBoundingClientRect();
+    return [
+      ((e.clientX - r.left) / r.width) * W,
+      ((e.clientY - r.top) / r.height) * H,
+    ];
+  };
+
+  const onItemDown = (e: React.PointerEvent, it: Item) => {
+    if (penOn) return;
+    e.stopPropagation();
+    setSelected(it.id);
+    const [px, py] = toSvg(e);
+    svgRef.current!.setPointerCapture(e.pointerId);
+    setHistory((h) => [...h.slice(-40), items]);
+    drag.current = { id: it.id, dx: it.x - px, dy: it.y - py };
+  };
+  const onSvgDown = (e: React.PointerEvent) => {
+    if (penOn) {
+      svgRef.current!.setPointerCapture(e.pointerId);
+      const p = toSvg(e);
+      drag.current = { pen: true, pts: [p] };
+      setDraft([p]);
+    } else {
+      setSelected(null);
+    }
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const [px, py] = toSvg(e);
+    if ("pen" in d) {
+      const last = d.pts[d.pts.length - 1];
+      if (Math.hypot(last[0] - px, last[1] - py) > 3) {
+        d.pts.push([px, py]);
+        setDraft([...d.pts]);
+      }
+      return;
+    }
+    save(
+      items.map((i) =>
+        i.id === d.id
+          ? { ...i, x: clamp(px + d.dx, 0, W), y: clamp(py + d.dy, 0, H) }
+          : i,
+      ),
+    );
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d && "pen" in d && d.pts.length > 2) {
+      const it: Item = {
+        id: uid(),
+        t: "stroke",
+        x: 0,
+        y: 0,
+        r: 0,
+        s: 1,
+        pts: d.pts.map(([x, y]) => [Math.round(x), Math.round(y)]),
+      };
+      commit([...items, it]);
+    }
+    setDraft(null);
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (!sel) return;
+    const step = e.shiftKey ? 15 : 5;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    if (moves[e.key]) {
+      e.preventDefault();
+      const [dx, dy] = moves[e.key];
+      save(
+        items.map((i) =>
+          i.id === sel.id
+            ? { ...i, x: clamp(i.x + dx, 0, W), y: clamp(i.y + dy, 0, H) }
+            : i,
+        ),
+      );
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      remove();
+    }
+  };
+
+  const btn =
+    "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-40";
+  const tabBtn = (t: Tab, icon: ReactNode, text: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === t}
+      onClick={() => setTab(t)}
+      className={`inline-flex items-center gap-2 rounded-full border-2 px-4 py-2.5 text-base font-semibold transition ${
+        tab === t
+          ? "border-accent bg-accent/10"
+          : "border-border bg-card hover:bg-muted"
+      }`}
+    >
+      {icon}
+      {text}
+    </button>
+  );
+
+  return (
+    <div className="space-y-3" data-docx="photo" data-docx-label={label}>
+      <div
+        data-html2canvas-ignore
+        className="flex flex-wrap gap-2"
+        role="tablist"
+      >
+        {tabBtn("build", <Puzzle className="size-5" />, "Скласти з блоків")}
+        {tabBtn("photo", <Camera className="size-5" />, "Додати фото")}
+      </div>
+      <p data-html2canvas-ignore className="text-sm text-muted-foreground">
+        Можна скласти схему з блоків, додати фото або зробити і те, й інше.
+        У PDF потраплять обидва, якщо вони є.
+      </p>
+
+      <div
+        data-scheme-panel="build"
+        data-scheme-empty={items.length ? undefined : ""}
+        className={tab === "build" ? "space-y-3" : "hidden"}
+      >
+        <p data-pdf-keep-next className="text-sm font-semibold text-foreground">{label}</p>
+
+        <div
+          data-html2canvas-ignore
+          className="space-y-2 rounded-2xl border border-border bg-surface p-3"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Блоки (торкніться, щоб додати)
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {blocks.map((b) => (
+              <button
+                key={b}
+                type="button"
+                onClick={() => add(b)}
+                className="flex flex-col items-center gap-1 rounded-xl border-2 border-border bg-card px-2 pb-1.5 pt-1 text-sm font-medium transition hover:border-accent"
+              >
+                <svg
+                  viewBox="-60 -40 120 80"
+                  width={72}
+                  height={48}
+                  aria-hidden
+                >
+                  <g
+                    transform={`scale(${Math.min(1, 100 / Math.max(BLOCKS[b].w, 1), 60 / Math.max(BLOCKS[b].h, 1))}) rotate(${BLOCKS[b].at.r ?? 0})`}
+                  >
+                    {BLOCKS[b].draw()}
+                  </g>
+                </svg>
+                {BLOCKS[b].label}
+              </button>
+            ))}
+          </div>
+          {labels.length > 0 && (
+            <>
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Підписи
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {labels.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => addLabel(l)}
+                    className="rounded-full border-2 border-border bg-card px-4 py-1.5 text-base font-medium transition hover:border-accent"
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {customText && (
+            <form
+              className="flex gap-2 pt-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (custom.trim()) {
+                  addLabel(custom.trim().slice(0, 24));
+                  setCustom("");
+                }
+              }}
+            >
+              <input
+                value={custom}
+                onChange={(e) => setCustom(e.target.value)}
+                maxLength={24}
+                placeholder="Свій підпис"
+                aria-label="Свій підпис"
+                className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-base"
+              />
+              <button type="submit" className={btn}>
+                Додати
+              </button>
+            </form>
+          )}
+        </div>
+
+        <div
+          data-html2canvas-ignore
+          className="flex flex-wrap items-center gap-2"
+          role="toolbar"
+          aria-label="Дії з вибраним блоком"
+        >
+          <button
+            type="button"
+            className={btn}
+            disabled={!sel || sel.t === "stroke"}
+            onClick={() => patchSel({ r: (sel!.r - 15) % 360 })}
+            aria-label="Повернути проти годинникової"
+          >
+            <RotateCcw className="size-4" /> Повернути
+          </button>
+          <button
+            type="button"
+            className={btn}
+            disabled={!sel || sel.t === "stroke"}
+            onClick={() => patchSel({ r: (sel!.r + 15) % 360 })}
+            aria-label="Повернути за годинниковою"
+          >
+            <RotateCw className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={btn}
+            disabled={!sel || sel.t === "stroke"}
+            onClick={() =>
+              patchSel({ s: Math.min(2.5, +(sel!.s * 1.15).toFixed(3)) })
+            }
+            aria-label="Збільшити"
+          >
+            <ZoomIn className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={btn}
+            disabled={!sel || sel.t === "stroke"}
+            onClick={() =>
+              patchSel({ s: Math.max(0.4, +(sel!.s / 1.15).toFixed(3)) })
+            }
+            aria-label="Зменшити"
+          >
+            <ZoomOut className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={btn}
+            disabled={!sel || sel.t === "stroke"}
+            onClick={duplicate}
+          >
+            <Copy className="size-4" /> Копія
+          </button>
+          <button
+            type="button"
+            className={`${btn} text-destructive`}
+            disabled={!sel}
+            onClick={remove}
+          >
+            <Trash2 className="size-4" /> Видалити
+          </button>
+          <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
+          <button
+            type="button"
+            className={btn}
+            disabled={!history.length}
+            onClick={undo}
+          >
+            <Undo2 className="size-4" /> Скасувати
+          </button>
+          {pencil && (
+            <button
+              type="button"
+              className={`${btn} ${penOn ? "border-accent bg-accent/10" : ""}`}
+              aria-pressed={penOn}
+              onClick={() => setPenOn((v) => !v)}
+            >
+              <Pencil className="size-4" /> Олівець
+            </button>
+          )}
+          {ghost && (
+            <button
+              type="button"
+              className={btn}
+              aria-pressed={showGhost}
+              onClick={() => setShowGhost((v) => !v)}
+            >
+              {showGhost ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}{" "}
+              Зразок
+            </button>
+          )}
+          <button
+            type="button"
+            className={btn}
+            disabled={!items.length}
+            onClick={() => {
+              commit([]);
+              setSelected(null);
+            }}
+          >
+            Очистити
+          </button>
+        </div>
+
+        <div
+          tabIndex={0}
+          onKeyDown={onKey}
+          className="pdf-keep relative overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Полотно схеми. Стрілками можна пересувати вибраний блок, Delete — видалити."
+        >
+          <svg
+            ref={svgRef}
+            data-pdf-svg
+            viewBox={`0 0 ${W} ${H}`}
+            width="100%"
+            style={{
+              aspectRatio: `${W} / ${H}`,
+              touchAction: "none",
+              display: "block",
+            }}
+            onPointerDown={onSvgDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            role="img"
+            aria-label="Схема установки з блоків"
+          >
+            <rect width={W} height={H} fill="#ffffff" />
+            <path d={GRID_PATH} fill="none" stroke="#dbeafe" strokeWidth={1} />
+            {items.map((it) =>
+              it.t === "stroke" && it.pts ? (
+                <polyline
+                  key={it.id}
+                  points={it.pts.map((p) => p.join(",")).join(" ")}
+                  fill="none"
+                  stroke="#047857"
+                  strokeWidth={3.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  onPointerDown={(e) => {
+                    if (penOn) return;
+                    e.stopPropagation();
+                    setSelected(it.id);
+                  }}
+                />
+              ) : (
+                <g
+                  key={it.id}
+                  transform={tf(it)}
+                  onPointerDown={(e) => onItemDown(e, it)}
+                  style={{ cursor: penOn ? "crosshair" : "grab" }}
+                >
+                  <Glyph it={it} />
+                  {/* невидима область захоплення — зручно влучати пальцем */}
+                  <rect
+                    x={-itemBox(it).w / 2 - 6}
+                    y={-itemBox(it).h / 2 - 6}
+                    width={itemBox(it).w + 12}
+                    height={itemBox(it).h + 12}
+                    fill="transparent"
+                  />
+                </g>
+              ),
+            )}
+            {draft && (
+              <polyline
+                points={draft.map((p) => p.join(",")).join(" ")}
+                fill="none"
+                stroke="#047857"
+                strokeWidth={3.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
+          </svg>
+
+          {/* Шар підказок: лише на екрані, у PDF прибирається (.pdf-hide) */}
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            width="100%"
+            style={{ aspectRatio: `${W} / ${H}` }}
+            className="pdf-hide pointer-events-none absolute inset-0"
+            aria-hidden
+          >
+            {showGhost &&
+              ghost?.map((g, i) => (
+                <g
+                  key={i}
+                  transform={tf(g)}
+                  opacity={0.28}
+                  style={{ filter: "grayscale(0.4)" }}
+                >
+                  <Glyph it={{ ...g, id: `g${i}` }} />
+                </g>
+              ))}
+            {sel && sel.t !== "stroke" && (
+              <g transform={tf(sel)}>
+                <rect
+                  x={-itemBox(sel).w / 2 - 5}
+                  y={-itemBox(sel).h / 2 - 5}
+                  width={itemBox(sel).w + 10}
+                  height={itemBox(sel).h + 10}
+                  rx={6}
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth={2}
+                  strokeDasharray="6 4"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            )}
+            {!items.length && (
+              <text
+                x={W / 2}
+                y={H / 2}
+                textAnchor="middle"
+                fontSize={18}
+                fill="#6b7280"
+              >
+                Торкніться блока в наборі, щоб додати його сюди
+              </text>
+            )}
+          </svg>
+        </div>
+      </div>
+
+      <div
+        data-scheme-panel="photo"
+        className={tab === "photo" ? "block" : "hidden"}
+      >
+        <ImageCanvas
+          label={photoLabel}
+          height={260}
+          minHeight={200}
+          maxImages={2}
+        />
+      </div>
+    </div>
+  );
+}

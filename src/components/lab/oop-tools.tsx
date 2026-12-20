@@ -5,37 +5,124 @@ import { Delete, Square, Volume2, X } from "lucide-react";
 /*  Автоматичні засоби підтримки                                       */
 /* ================================================================== */
 
+/* ---------------- озвучення з паузами між абзацами ---------------- */
+
+/** Пауза між абзацами / пунктами / заголовками, мс */
+const PARAGRAPH_PAUSE = 800;
+/** Пауза між реченнями всередині довгого абзацу, мс */
+const SENTENCE_PAUSE = 250;
+/** Абзаци довші за це ділимо на речення (довгі репліки браузер обриває) */
+const LONG_PARAGRAPH = 220;
+
+type Chunk = { text: string; pause: number };
+
+let speechToken = 0;
+
+const canSpeak = () =>
+  typeof window !== "undefined" && "speechSynthesis" in window;
+
+/** Ділить абзаци на репліки: кожен абзац окремо, довгі — ще й по реченнях */
+function toChunks(paragraphs: string[]): Chunk[] {
+  const out: Chunk[] = [];
+  for (const raw of paragraphs) {
+    const para = raw.replace(/\s+/g, " ").trim();
+    if (!para) continue;
+    const parts =
+      para.length > LONG_PARAGRAPH
+        ? para.split(/(?<=[.!?…])\s+/).filter(Boolean)
+        : [para];
+    parts.forEach((t, k) =>
+      out.push({
+        text: t,
+        pause: k === parts.length - 1 ? PARAGRAPH_PAUSE : SENTENCE_PAUSE,
+      }),
+    );
+  }
+  return out;
+}
+
+/**
+ * Озвучує абзаци по черзі з паузою між ними. Новий виклик перериває
+ * попередній. onEnd викликається, коли все прочитано (не при перериванні).
+ */
+export function speakParagraphs(paragraphs: string[], onEnd?: () => void) {
+  if (!canSpeak()) return;
+  const synth = window.speechSynthesis;
+  const chunks = toChunks(paragraphs);
+  const mine = ++speechToken;
+  synth.cancel();
+  const voice = synth.getVoices().find((v) => v.lang.startsWith("uk"));
+  let i = 0;
+  const next = () => {
+    if (mine !== speechToken) return;
+    if (i >= chunks.length) {
+      onEnd?.();
+      return;
+    }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.text);
+    u.lang = "uk-UA";
+    u.rate = 0.9;
+    if (voice) u.voice = voice;
+    u.onend = () => {
+      if (mine === speechToken) globalThis.setTimeout(next, i >= chunks.length ? 0 : c.pause);
+    };
+    u.onerror = () => {
+      if (mine === speechToken) onEnd?.();
+    };
+    synth.speak(u);
+  };
+  next();
+}
+
+/** Озвучити короткий текст (або кілька абзаців із паузами) українською */
+export function speakText(text: string | string[]) {
+  speakParagraphs(Array.isArray(text) ? text : [text]);
+}
+
+export function stopSpeaking() {
+  speechToken++;
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+/** Абзаци елемента для озвучення: один абзац, пункт списку чи заголовок — окремо */
+function paragraphsOf(el: HTMLElement): string[] {
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone
+    .querySelectorAll(
+      ".katex-html, button, .pdf-hide, [aria-hidden='true'], [hidden], script, style, iframe, video, audio, svg, canvas, table",
+    )
+    .forEach((n) => n.remove());
+  // посилання-адреси (запасні посилання під відео тощо) не читаємо
+  clone.querySelectorAll("a").forEach((a) => {
+    if (/^https?:\/\//i.test((a.textContent ?? "").trim())) a.remove();
+  });
+  const BLOCKS = "p, li, h1, h2, h3, h4, h5, h6, legend, tr, figcaption, dt, dd, blockquote";
+  clone.querySelectorAll(BLOCKS).forEach((b) => {
+    b.append(clone.ownerDocument.createTextNode("\n"));
+  });
+  return (clone.textContent ?? "").split(/\n+/).map((t) => t.trim()).filter(Boolean);
+}
+
 /** Кнопка «Прочитати вголос» (озвучення браузера, українською) */
 export function ReadAloud({ targetRef }: { targetRef: React.RefObject<HTMLElement | null> }) {
   const [speaking, setSpeaking] = useState(false);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
   useEffect(() => () => {
-    if (supported) window.speechSynthesis.cancel();
+    if (supported) stopSpeaking();
   }, [supported]);
   if (!supported) return null;
 
   const toggle = () => {
-    const synth = window.speechSynthesis;
     if (speaking) {
-      synth.cancel();
+      stopSpeaking();
       setSpeaking(false);
       return;
     }
     const el = targetRef.current;
     if (!el) return;
-    const clone = el.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll(".katex-html, button, .pdf-hide, [aria-hidden='true']").forEach((n) => n.remove());
-    const text = (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "uk-UA";
-    u.rate = 0.9;
-    const voice = synth.getVoices().find((v) => v.lang.startsWith("uk"));
-    if (voice) u.voice = voice;
-    u.onend = () => setSpeaking(false);
-    u.onerror = () => setSpeaking(false);
-    synth.cancel();
-    synth.speak(u);
     setSpeaking(true);
+    speakParagraphs(paragraphsOf(el), () => setSpeaking(false));
   };
 
   return (

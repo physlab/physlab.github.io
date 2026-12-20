@@ -10,11 +10,16 @@ import {
 } from "@/components/lab/lab-form";
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Hint } from "@/components/lab/hint";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopAverageSpeed } from "@/components/lab/oop-average-speed";
 import type { LabDefinition } from "./types";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/9VOG92DTD58";
 
 function Content() {
+  // Адаптований варіант для учнів з ООП (?oop=3|4|5) — див. oop-average-speed.tsx
+  const oop = useOopLevel();
+  if (oop) return <OopAverageSpeed variant="video" />;
   return (
     <LabForm sheetName="Середня швидкість (відео)">
       <StudentBlock />

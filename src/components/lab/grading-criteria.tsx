@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, Scale } from "lucide-react";
 import {
+  OOP_ASSESSED,
+  OOP_GRADING,
+  OOP_GRADING_SOURCES,
+  OOP_NOT_LOWERING,
+  OOP_NOTES,
   GRADING_INDICATORS,
   GRADING_LEVELS,
   GRADING_NOTES,
@@ -84,6 +89,117 @@ export function GradingCriteria() {
           <p className="text-xs text-muted-foreground">
             Рівні та їх загальні описи — відповідно до: {GRADING_SOURCE}. Розподіл
             балів усередині рівнів — деталізація для лабораторних робіт.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Критерії для адаптованого варіанта (учні з ООП): замість загальних
+ * критеріїв показується таблиця «частина роботи — бали» для рівня підтримки
+ * і перелік того, що оцінку не знижує. Тексти — у src/labs/grading.ts.
+ */
+export function OopGradingCriteria({ level }: { level: 3 | 4 | 5 }) {
+  const [open, setOpen] = useState(false);
+  const g = OOP_GRADING[level];
+  const total = g.parts.reduce((s, p) => s + p.max, 0);
+  return (
+    <div data-html2canvas-ignore data-docx-skip className="rounded-3xl border border-accent/40 bg-card shadow-card">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left sm:px-6"
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface text-accent">
+          <Scale className="size-5" aria-hidden />
+        </span>
+        <span className="flex-1">
+          <span className="block font-display text-base font-semibold text-foreground">
+            Як оцінюється ця робота
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            {g.title} · разом {total} балів · за що які бали
+          </span>
+        </span>
+        <ChevronDown
+          className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+
+      {open && (
+        <div className="space-y-4 border-t border-border px-4 pb-5 pt-4 text-sm leading-relaxed text-foreground sm:px-6">
+          <p className="rounded-2xl bg-surface p-3.5">
+            <strong>Твій обсяг роботи:</strong> {g.scope} За виконання цього обсягу можна
+            отримати <strong>всі {total} балів</strong>.
+          </p>
+
+          <div className="overflow-x-auto rounded-2xl border border-border">
+            <table className="w-full border-collapse text-left">
+              <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2">Частина роботи</th>
+                  <th className="px-3 py-2">Що перевіряє вчитель</th>
+                  <th className="px-3 py-2 text-center">Бали</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.parts.map((p) => (
+                  <tr key={p.id} className="border-t border-border">
+                    <td className="px-3 py-2 font-medium">{p.name}</td>
+                    <td className="px-3 py-2">{p.what}</td>
+                    <td className="px-3 py-2 text-center font-bold tabular-nums">до {p.max}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <strong>Тест:</strong> {g.testScale}
+          </p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-surface p-3.5">
+              <p className="font-semibold">Що оцінюється</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {OOP_ASSESSED.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-border bg-surface p-3.5">
+              <p className="font-semibold">Що оцінку НЕ знижує</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {OOP_NOT_LOWERING.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <ul className="space-y-1 rounded-2xl bg-surface p-3.5 text-xs text-muted-foreground">
+            {OOP_NOTES.map((t) => (
+              <li key={t}>• {t}</li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Підстави:{" "}
+            {OOP_GRADING_SOURCES.map((s, i) => (
+              <span key={s.title}>
+                {i > 0 && "; "}
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    {s.title}
+                  </a>
+                ) : (
+                  s.title
+                )}
+              </span>
+            ))}
+            . Розподіл балів рекомендований — вчитель може змінити його відповідно до ІПР.
           </p>
         </div>
       )}

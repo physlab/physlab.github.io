@@ -266,6 +266,9 @@ const skip = (el: Element) => el.matches(SKIP);
 const BLOCK_TAGS = ["TABLE", "UL", "OL", "LI", "P", "H1", "H2", "H3", "H4", "SECTION", "TEXTAREA", "IFRAME", "FIGURE", "CANVAS", "svg"];
 
 function isBlock(el: Element): boolean {
+  // квадратик варіанта відповіді (ООП, тест) — частина рядка, а не окремий абзац
+  // (і текст варіанта в кнопці-радіо: flex робить span «блоком», а це один рядок)
+  if (el.hasAttribute("data-docx-box") || el.parentElement?.getAttribute("role") === "radio") return false;
   if (el.tagName === "IMG") {
     const im = el as HTMLImageElement;
     return !(getComputedStyle(im).display.startsWith("inline") && im.getBoundingClientRect().height < 40);

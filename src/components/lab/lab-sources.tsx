@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronDown } from "lucide-react";
+import { useOopLevel } from "./oop-context";
 import type { LabDefinition, LabSource } from "@/labs/types";
 import { GRADE_SOURCES, describeEmbed } from "@/labs/sources";
 
@@ -15,6 +16,9 @@ import { GRADE_SOURCES, describeEmbed } from "@/labs/sources";
  */
 export function LabSources({ lab }: { lab: LabDefinition }) {
   const [auto, setAuto] = useState<LabSource[]>([]);
+  // Для учнів з ООП джерела згорнуті в спойлер (у PDF друкуються повністю)
+  const oop = useOopLevel();
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     // Чекаємо, поки відрендеряться iframe-и всередині роботи
@@ -50,12 +54,9 @@ export function LabSources({ lab }: { lab: LabDefinition }) {
   const all = dedupe([...(GRADE_SOURCES[lab.grade] ?? []), ...(lab.sources ?? []), ...auto]);
   if (!all.length) return null;
 
-  return (
-    <section className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-8">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground sm:text-xl">
-        <BookOpen className="size-5 text-accent" aria-hidden />
-        Джерела
-      </h2>
+  const collapsed = oop > 0 && !open;
+  const list = (
+    <>
       <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground marker:text-muted-foreground">
         {all.map((s, i) => (
           <li key={`${s.url ?? s.title}-${i}`} className="break-words">
@@ -76,6 +77,48 @@ export function LabSources({ lab }: { lab: LabDefinition }) {
       <p className="mt-4 text-xs text-muted-foreground">
         Матеріали сторонніх авторів використано з навчальною метою з покликанням на джерело.
       </p>
+    </>
+  );
+
+  if (oop > 0) {
+    return (
+      <section className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
+        <h2 className="text-lg font-semibold text-foreground sm:text-xl">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="lab-sources-body"
+            className="flex w-full items-center gap-2 text-left"
+          >
+            <BookOpen className="size-5 shrink-0 text-accent" aria-hidden />
+            <span className="flex-1">
+              Джерела
+              <span className="pdf-hide block text-xs font-normal text-muted-foreground">
+                {open ? "Натисніть, щоб згорнути" : `Натисніть, щоб відкрити (${all.length})`}
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden
+              className={`pdf-hide size-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+        </h2>
+        {/* У PDF спойлер розкривається (див. lab-form.tsx, data-spoiler-body) */}
+        <div id="lab-sources-body" data-spoiler-body className={collapsed ? "hidden" : ""}>
+          {list}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-8">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground sm:text-xl">
+        <BookOpen className="size-5 text-accent" aria-hidden />
+        Джерела
+      </h2>
+      {list}
     </section>
   );
 }

@@ -19,9 +19,11 @@ import { ImageCanvas } from "./image-canvas";
 import { useCurrentLab } from "./lab-shell";
 import { useOopLevel } from "./oop-context";
 import { NumericKeypad } from "./oop-tools";
+import { OopPopup, type PopupSpec } from "./oop-popup";
 import { LabSources } from "./lab-sources";
-import { GradingCriteria } from "./grading-criteria";
+import { GradingCriteria, OopGradingCriteria } from "./grading-criteria";
 import { INSTRUCTION_PATH, sitePath } from "@/lib/site";
+import { applySvgSnapshots, snapshotPdfSvgs } from "@/lib/svg-snapshot";
 
 // Полотно для перетягування фото учнями. Реекспортуємо тут, щоб лабораторні
 // роботи підключали його так само, як інші елементи форми — одним імпортом
@@ -39,6 +41,11 @@ type LabFormContextValue = {
   markHintUsed: (id: string, title: string) => void;
   /** Варіант ООП: поле, для якого відкрито екранну клавіатуру */
   openKeypad: (id: string) => void;
+  /**
+   * Варіант ООП: перевірка перед переходом на інший крок. Повертає true,
+   * якщо можна йти далі; інакше показує спливаючу підказку.
+   */
+  guardStep: (root: Element | null, key: string, proceed: () => void) => boolean;
 };
 
 /** Обов'язкові поля шапки роботи: без них PDF не формується */
@@ -46,6 +53,86 @@ const REQUIRED_FIELDS: { id: string; message: string }[] = [
   { id: "klas", message: "Вкажіть свій клас, наприклад 9-А" },
   { id: "name", message: "Вкажіть своє прізвище та ім'я" },
 ];
+
+/** Текст повідомлення, якщо не вказано клас або прізвище */
+function missingMessage(stepMode: boolean): string {
+  return stepMode
+    ? "Вкажіть клас і прізвище на першому кроці."
+    : "Вкажіть клас і прізвище вгорі сторінки.";
+}
+
+/** Порожнє значення поля: рядок, "[]" або масив із порожнім елементом (пропуск) */
+function isEmptyVal(v: string | undefined): boolean {
+  if (!v || !v.trim()) return true;
+  try {
+    const j: unknown = JSON.parse(v);
+    if (Array.isArray(j)) return j.length === 0 || j.some((x) => x === "");
+  } catch {
+    /* звичайний текст */
+  }
+  return false;
+}
+
+type Missing = { ids: string[]; text: string; el: HTMLElement };
+
+/**
+ * Знаходить у root вимоги <Need>, які ще не виконані. Вимога виконана, якщо
+ * всі її поля непорожні або (за потреби) у батьківському блоці є елемент `or`
+ * (наприклад, додане фото замість схеми).
+ */
+function findMissing(root: ParentNode, values: Record<string, string>): Missing[] {
+  const out: Missing[] = [];
+  root.querySelectorAll<HTMLElement>("[data-need]").forEach((m) => {
+    const or = m.dataset.needOr;
+    if (or && m.parentElement?.querySelector(or)) return;
+    const ids = (m.dataset.need ?? "").split(",").filter(Boolean);
+    const empty = ids.filter((id) => isEmptyVal(values[id]));
+    if (empty.length) out.push({ ids: empty, text: m.dataset.needText ?? "", el: m });
+  });
+  return out;
+}
+
+/** Обов'язкові поля шапки, які є в root, але ще порожні */
+function hardMissing(root: ParentNode, values: Record<string, string>) {
+  return REQUIRED_FIELDS.filter(
+    (f) => root.querySelector(`#${f.id}`) && !values[f.id]?.trim(),
+  );
+}
+
+function hardText(fields: { id: string }[]): string {
+  const names = fields.map((f) => (f.id === "klas" ? "свій клас" : "прізвище та ім’я"));
+  return `Впишіть ${names.join(" і ")}. Без цього не можна йти далі.`;
+}
+
+/**
+ * Позначка вимоги до заповнення в розділі (для учнів з ООП): якщо поля
+ * порожні, при переході далі / перед PDF спливає підказка з цим текстом.
+ *   <Need ids={["l","t1","t2"]} text="Впишіть у таблицю шлях і час." />
+ *   or — CSS-селектор елемента в тому ж блоці, що теж задовольняє вимогу
+ *        (напр. "figure img" — додане фото).
+ * Нічого не показує й не потрапляє в PDF / DOCX.
+ */
+export function Need({
+  ids,
+  text,
+  or,
+}: {
+  ids: string[];
+  text: string;
+  or?: string;
+}) {
+  return (
+    <span
+      hidden
+      aria-hidden
+      data-docx-skip
+      data-html2canvas-ignore
+      data-need={ids.join(",")}
+      data-need-text={text}
+      data-need-or={or}
+    />
+  );
+}
 
 const LabFormContext = createContext<LabFormContextValue | null>(null);
 
@@ -540,6 +627,9 @@ function collectUnbreakableIntervals(doc: Document): Interval[] {
     const tag = parent.tagName;
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") continue;
     if (!(node as Text).data.trim()) continue;
+    // Невидимий текст (кнопки, сховані на час знімка) вмістом не вважаємо:
+    // інакше після останнього блока з'являється порожній аркуш
+    if (doc.defaultView?.getComputedStyle(parent).visibility === "hidden") continue;
     range.selectNodeContents(node);
     for (const r of Array.from(range.getClientRects())) {
       push(r.top - 1, r.bottom + 1);
@@ -550,14 +640,29 @@ function collectUnbreakableIntervals(doc: Document): Interval[] {
   root
     .querySelectorAll("img, canvas, svg, tr, .pdf-keep")
     .forEach((el) => {
+      if (doc.defaultView?.getComputedStyle(el).visibility === "hidden") return;
       const r = el.getBoundingClientRect();
       push(r.top, r.bottom);
     });
+
+  // Підпис, який не можна відривати від наступного елемента (data-pdf-keep-next)
+  root.querySelectorAll("[data-pdf-keep-next]").forEach((el) => {
+    const next = el.nextElementSibling;
+    if (!next) return;
+    const r = el.getBoundingClientRect();
+    const n = next.getBoundingClientRect();
+    push(r.top, n.bottom + 4);
+  });
 
   // Заголовки не повинні лишатися самі внизу сторінки
   root.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((el) => {
     const r = el.getBoundingClientRect();
     push(r.top, r.bottom + 28);
+    // Якщо під заголовком короткий вступний абзац — тримаємо їх разом
+    const next = el.nextElementSibling;
+    if (next?.tagName === "P") {
+      push(r.top, next.getBoundingClientRect().bottom + 28);
+    }
   });
 
   return result.sort((a, b) => a[0] - b[0]);
@@ -631,6 +736,15 @@ export function LabForm({
   // Оточення, яке потрапляє у знімок PDF (форма + кнопки, без сторонньої обв'язки сторінки)
   const containerRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  // Керування покроковим режимом ООП (рівні 4–5): дозволяє повернути учня
+  // на перший крок, де лежать поля «клас» і «прізвище»
+  const stepApi = useRef<{
+    goFirst: () => void;
+    goToEl: (el: Element) => void;
+  } | null>(null);
+  const [popup, setPopup] = useState<PopupSpec | null>(null);
+  // Кроки, де учень свідомо пішов далі без заповнення — повторно не питаємо
+  const skippedSteps = useRef<Set<string>>(new Set());
 
   const setValue = useCallback((id: string, value: string) => {
     setValues((prev) => ({ ...prev, [id]: value }));
@@ -638,12 +752,121 @@ export function LabForm({
     setMessage(null);
     // Як тільки учень почав заповнювати поле — прибираємо червону рамку
     setErrors((prev) => {
-      if (!prev[id] || !value.trim()) return prev;
+      if (!prev[id] || isEmptyVal(value)) return prev;
       const next = { ...prev };
       delete next[id];
       return next;
     });
   }, []);
+
+  const ask = useCallback((spec: PopupSpec) => {
+    setKeypadId(null);
+    setPopup(spec);
+  }, []);
+
+  /** Підсвічує поля (червона рамка) повідомленням msg */
+  const flag = useCallback((ids: string[], msg: string) => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      for (const id of ids) next[id] = msg;
+      return next;
+    });
+  }, []);
+
+  /** Підводить учня до першого незаповненого місця */
+  const reveal = useCallback((m: Missing) => {
+    stepApi.current?.goToEl(m.el);
+    globalThis.setTimeout(() => {
+      const target = document.getElementById(m.ids[0]) ?? m.el.parentElement;
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (target instanceof HTMLInputElement) {
+        target.focus({ preventScroll: true });
+      }
+    }, 120);
+  }, []);
+
+  /** Спливаюча підказка: не вписано клас / прізвище */
+  function showHard(fields: typeof REQUIRED_FIELDS) {
+    ask({
+      title: "Спершу впишіть дані",
+      text: hardText(fields),
+      tone: "block",
+      primary: "Добре, впишу",
+      onPrimary: () => {
+        globalThis.setTimeout(() => {
+          document
+            .getElementById(fields[0].id)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (window.matchMedia?.("(pointer: fine)").matches) {
+            document.getElementById(fields[0].id)?.focus({ preventScroll: true });
+          }
+        }, 120);
+      },
+    });
+  }
+
+  /**
+   * Перевірка перед переходом на інший крок (ООП, рівні 4–5): клас і
+   * прізвище блокують перехід, решта порожніх частин — лише підказка.
+   */
+  const guardStep = useCallback(
+    (root: Element | null, key: string, proceed: () => void): boolean => {
+      if (!root) return true;
+      const hard = hardMissing(root, values);
+      if (hard.length) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          for (const f of hard) next[f.id] = f.message;
+          return next;
+        });
+        showHard(hard);
+        return false;
+      }
+      const soft = findMissing(root, values);
+      if (soft.length && !skippedSteps.current.has(key)) {
+        for (const m of soft) flag(m.ids, "Тут ще порожньо");
+        ask({
+          title: "Тут ще не все заповнено",
+          text: soft.map((m) => m.text).join(" "),
+          tone: "soft",
+          primary: "Заповню",
+          onPrimary: () => reveal(soft[0]),
+          secondary: "Далі без цього",
+          onSecondary: () => {
+            skippedSteps.current.add(key);
+            proceed();
+          },
+        });
+        return false;
+      }
+      return true;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [values, ask, flag, reveal],
+  );
+
+  /**
+   * Перед PDF / відправленням (ООП): якщо ще є порожні частини — підказка
+   * зі списком і вибором «Заповню» / «Все одно».
+   */
+  const guardAll = (proceed: () => void, skipLabel: string): boolean => {
+    if (!oop || !containerRef.current) return true;
+    const soft = findMissing(containerRef.current, values);
+    if (!soft.length) return true;
+    for (const m of soft) flag(m.ids, "Тут ще порожньо");
+    const shown = soft.slice(0, 3).map((m) => m.text);
+    if (soft.length > 3) shown.push(`І ще ${soft.length - 3}.`);
+    ask({
+      title: "Є незаповнені частини",
+      text: shown.join(" "),
+      tone: "soft",
+      primary: "Заповню",
+      onPrimary: () => reveal(soft[0]),
+      secondary: skipLabel,
+      onSecondary: proceed,
+    });
+    return false;
+  };
 
   /**
    * Перевіряє обов'язкові поля (клас, прізвище). Якщо щось не заповнено —
@@ -658,6 +881,12 @@ export function LabForm({
     setErrors(next);
     const firstMissing = REQUIRED_FIELDS.find((f) => next[f.id]);
     if (!firstMissing) return true;
+    // Покроковий режим: поля шапки лежать на першому кроці, а поточний
+    // крок їх приховує — повертаємо учня на початок
+    stepApi.current?.goFirst();
+    if (oop) {
+      showHard(REQUIRED_FIELDS.filter((f) => next[f.id]));
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
     // На комп'ютері ставимо курсор у порожнє поле. На телефоні — ні, бо
     // відкрита клавіатура перекриє сторінку посеред прокрутки.
@@ -671,7 +900,7 @@ export function LabForm({
       }
     }
     return false;
-  }, [values]);
+  }, [values, oop]);
 
   const registerHeader = useCallback((id: string, text: string) => {
     headers.current[id] = text;
@@ -686,12 +915,14 @@ export function LabForm({
       usedHints,
       markHintUsed,
       openKeypad: (id: string) => oop && setKeypadId(id),
+      guardStep,
     }),
-    [values, setValue, registerHeader, errors, usedHints, markHintUsed, oop],
+    [values, setValue, registerHeader, errors, usedHints, markHintUsed, oop, guardStep],
   );
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (confirmed = false) => {
     if (!validateRequired()) return;
+    if (!confirmed && !guardAll(() => void handleSubmit(true), "Відправити все одно")) return;
 
     setStatus("sending");
     setMessage(null);
@@ -711,8 +942,13 @@ export function LabForm({
     }
   };
 
-  const generatePDF = async () => {
+  // Видиме повідомлення біля кнопок, поки обов'язкові поля порожні.
+  // Зникає саме, коли учень заповнив обидва поля (див. setValue).
+  const missingFields = REQUIRED_FIELDS.some((f) => errors[f.id]);
+
+  const generatePDF = async (confirmed = false) => {
     if (!validateRequired()) return;
+    if (!confirmed && !guardAll(() => void generatePDF(true), "Скачати все одно")) return;
     // Знімаємо всю сторінку (document.body), а не лише контейнер форми,
     // щоб у PDF потрапила й шапка сторінки, яка рендериться над <LabForm>.
     const element = document.body;
@@ -774,6 +1010,11 @@ export function LabForm({
       }
       await waitForImages(element);
 
+      // Схеми з блоків (SVG) малюємо на canvas ще в живій сторінці: у копії
+      // для html2canvas вони можуть бути прихованими (інший крок, інша
+      // вкладка) або відрендеритися порожніми
+      const svgSnaps = await snapshotPdfSvgs(element);
+
       // Сторінка для PDF завжди «знімається» так, ніби вікно браузера має
       // ширину PDF_CAPTURE_WIDTH: з телефона PDF виглядає так само, як з
       // комп'ютера (а не вузька колонка з величезним шрифтом).
@@ -826,6 +1067,32 @@ export function LabForm({
             clonedDoc
               .querySelectorAll<HTMLElement>("[data-step-hidden]")
               .forEach((el) => el.removeAttribute("data-step-hidden"));
+            // 0.16) схема з блоків і фото: у PDF потрапляють обидві частини,
+            //       незалежно від того, яка вкладка відкрита
+            applySvgSnapshots(clonedDoc, svgSnaps);
+            clonedDoc
+              .querySelectorAll<HTMLElement>("[data-scheme-panel]")
+              .forEach((panel) => {
+                const kind = panel.getAttribute("data-scheme-panel");
+                const hasPhoto = Boolean(panel.querySelector("figure img"));
+                const root = panel.parentElement;
+                const rootHasPhoto = Boolean(root?.querySelector("figure img"));
+                const buildEmpty = root
+                  ?.querySelector("[data-scheme-panel='build']")
+                  ?.hasAttribute("data-scheme-empty");
+                if (kind === "photo") {
+                  panel.classList.remove("hidden");
+                  if (!hasPhoto) panel.style.display = "none";
+                } else if (kind === "build") {
+                  panel.classList.remove("hidden");
+                  // порожню схему не друкуємо, якщо є фото
+                  if (buildEmpty && rootHasPhoto) panel.style.display = "none";
+                }
+              });
+            // 0.17) спойлери (напр. «Джерела» в ООП) у PDF розкриті
+            clonedDoc
+              .querySelectorAll<HTMLElement>("[data-spoiler-body]")
+              .forEach((el) => el.classList.remove("hidden"));
             // 0.2) тексти підказок у PDF не показуємо — лише позначку
             clonedDoc
               .querySelectorAll<HTMLElement>("[data-hint-body]")
@@ -877,6 +1144,14 @@ export function LabForm({
       const breaks = computePageBreaks(intervals, contentEnd, pageHeightCss);
 
       for (let i = 0; i < breaks.length - 1; i++) {
+        // Сторінку без жодного рядка/картинки (смужка фону після останнього
+        // блока) не додаємо — інакше в кінці виходить порожній аркуш
+        if (
+          i > 0 &&
+          !intervals.some(([a, b]) => b > breaks[i] && a < breaks[i + 1])
+        ) {
+          continue;
+        }
         const srcY = Math.round(breaks[i] * scale);
         const srcH = Math.min(
           canvas.height - srcY,
@@ -956,10 +1231,11 @@ export function LabForm({
     <LabFormContext.Provider value={ctx}>
       <div ref={containerRef} className={`space-y-5 sm:space-y-8 ${oop ? `oop-mode oop-${oop}` : ""}`}>
         {oop > 0 && <OopBadge level={oop} />}
-        <GradingCriteria />
-        {oop >= 4 ? <StepMode>{children}</StepMode> : children}
+        {oop > 0 ? <OopGradingCriteria level={oop as 3 | 4 | 5} /> : <GradingCriteria />}
+        {oop >= 4 ? <StepMode apiRef={stepApi}>{children}</StepMode> : children}
         {!oop && <HintsSummary usedHints={usedHints} />}
         {lab && <LabSources lab={lab} />}
+        {popup && <OopPopup spec={popup} onClose={() => setPopup(null)} />}
         <NumericKeypad
           activeId={keypadId}
           value={keypadId ? (values[keypadId] ?? "") : ""}
@@ -971,6 +1247,14 @@ export function LabForm({
           ref={actionsRef}
           className="flex flex-col items-center gap-3 pt-4"
         >
+          {missingFields && (
+            <p
+              role="alert"
+              className="max-w-xl rounded-xl border-2 border-destructive/60 bg-destructive/10 px-4 py-2.5 text-center text-base font-semibold text-destructive"
+            >
+              {missingMessage(oop >= 4)}
+            </p>
+          )}
           {message && (
             <p
               className={`text-sm font-medium ${
@@ -986,7 +1270,7 @@ export function LabForm({
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={() => void handleSubmit()}
               disabled={status === "sending" || status === "sent"}
               className="rounded-full bg-gradient-accent px-10 py-3 font-display text-base font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               hidden={sendEnabled}
@@ -999,7 +1283,7 @@ export function LabForm({
             </button>
             <button
               type="button"
-              onClick={generatePDF}
+              onClick={() => void generatePDF()}
               disabled={status === "sending" || status === "sent" || pdfLoading}
               className="rounded-full bg-gradient-accent px-10 py-3 font-display text-base font-semibold text-accent-foreground shadow-lift transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -1036,7 +1320,15 @@ function OopBadge({ level }: { level: number }) {
  * прогрес і кнопки «Назад / Далі». Інші розділи лише приховані (дані
  * зберігаються), а в PDF потрапляють усі.
  */
-function StepMode({ children }: { children: ReactNode }) {
+function StepMode({
+  children,
+  apiRef,
+}: {
+  children: ReactNode;
+  apiRef?: {
+    current: { goFirst: () => void; goToEl: (el: Element) => void } | null;
+  };
+}) {
   const steps = Children.toArray(children).filter(isValidElement);
   const boxes = useRef<(HTMLDivElement | null)[]>([]);
   // Розділи, які в цьому варіанті нічого не показують (напр. творче
@@ -1049,12 +1341,31 @@ function StepMode({ children }: { children: ReactNode }) {
   const [pos, setPos] = useState(0);
   const step = visible[Math.min(pos, visible.length - 1)] ?? 0;
   const total = visible.length;
+  const { guardStep } = useLabForm();
+  const next = () => {
+    const proceed = () => go(pos + 1);
+    if (guardStep(boxes.current[step] ?? null, String(step), proceed)) proceed();
+  };
   const go = (n: number) => {
     setPos(Math.max(0, Math.min(total - 1, n)));
     window.setTimeout(() => {
       document.querySelector("[data-step-current]")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 30);
   };
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = {
+      goFirst: () => go(0),
+      goToEl: (el) => {
+        const i = boxes.current.findIndex((b) => b?.contains(el));
+        const vi = visible.indexOf(i);
+        if (vi >= 0) setPos(vi);
+      },
+    };
+    return () => {
+      apiRef.current = null;
+    };
+  });
   return (
     <>
       {steps.map((child, i) => (
@@ -1088,7 +1399,7 @@ function StepMode({ children }: { children: ReactNode }) {
           </span>
           <button
             type="button"
-            onClick={() => go(pos + 1)}
+            onClick={next}
             disabled={pos >= total - 1}
             className="rounded-full bg-gradient-accent px-5 py-2.5 text-base font-semibold text-accent-foreground disabled:opacity-40"
           >
@@ -1223,18 +1534,24 @@ export function Cell({
   id: string;
   type?: "text" | "number";
 }) {
-  const { values, setValue, openKeypad } = useLabForm();
+  const { values, setValue, openKeypad, errors } = useLabForm();
   const oop = useOopLevel();
+  const invalid = Boolean(errors[id]);
   return (
     <input
       id={id}
       type={type}
+      aria-invalid={invalid || undefined}
       // ООП: замість системної клавіатури — велика екранна цифрова
       inputMode={oop ? "none" : type === "number" ? "decimal" : undefined}
       onFocus={() => openKeypad(id)}
       value={values[id] ?? ""}
       onChange={(e) => setValue(id, e.target.value)}
-      className="lab-cell rounded-md border border-input bg-background px-2 py-1.5 text-center text-base text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30 sm:text-sm"
+      className={`lab-cell rounded-md border bg-background px-2 py-1.5 text-center text-base text-foreground outline-none transition focus:ring-2 sm:text-sm ${
+        invalid
+          ? "border-destructive ring-2 ring-destructive/25 focus:border-destructive focus:ring-destructive/30"
+          : "border-input focus:border-ring focus:ring-ring/30"
+      }`}
     />
   );
 }
