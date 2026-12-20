@@ -99,7 +99,24 @@ type Item =
 class Atlas {
   private canvas: HTMLCanvasElement | null = null;
   private scale = 2;
-  async capture() {
+  /** Положення позначених елементів саме в тій копії сторінки, яку знято */
+  private rects = new Map<string, { x: number; y: number; w: number; h: number }>();
+
+  /**
+   * Знімає сторінку один раз. Копія, яку малює html2canvas, може верстатися
+   * трохи інакше за живу сторінку (шрифти, картинки), тому координати для
+   * вирізання формул і малюнків беремо з самої копії: перед зйомкою елементи
+   * позначаються data-docx-cap, а в onclone міряються їхні положення.
+   */
+  async capture(root: Element) {
+    const targets = Array.from(
+      root.querySelectorAll(".katex, .katex-html, .katex-display, .formula-box, svg, canvas"),
+    );
+    targets.forEach((el, i) => {
+      el.setAttribute("data-docx-cap", String(i));
+      targetsIndex.set(el, String(i));
+    });
+
     const body = document.body;
     const w = Math.max(document.documentElement.scrollWidth, body.scrollWidth);
     const h = Math.max(document.documentElement.scrollHeight, body.scrollHeight);
@@ -114,19 +131,37 @@ class Atlas {
         logging: false,
         useCORS: true,
         ignoreElements: (el) => el.tagName === "IFRAME",
+        onclone: (clonedDoc) => {
+          const win = clonedDoc.defaultView;
+          const sx = win?.scrollX ?? 0;
+          const sy = win?.scrollY ?? 0;
+          clonedDoc.querySelectorAll<HTMLElement>("[data-docx-cap]").forEach((el) => {
+            const r = tightRect(el);
+            this.rects.set(el.dataset.docxCap!, { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height });
+          });
+        },
       });
     } finally {
+      targets.forEach((el) => el.removeAttribute("data-docx-cap"));
       window.scrollTo(prevX, prevY);
     }
   }
+
   async crop(el: Element): Promise<Img | null> {
     if (!this.canvas) return null;
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return null;
-    const x = (r.left + window.scrollX) * this.scale;
-    const y = (r.top + window.scrollY) * this.scale;
-    const cw = Math.ceil(r.width * this.scale);
-    const ch = Math.ceil(r.height * this.scale);
+    const idx = targetsIndex.get(el);
+    let r = idx !== undefined ? this.rects.get(idx) : undefined;
+    if (!r) {
+      // запасний шлях: координати живої сторінки
+      const live = tightRect(el);
+      r = { x: live.left + window.scrollX, y: live.top + window.scrollY, w: live.width, h: live.height };
+    }
+    if (r.w < 2 || r.h < 2) return null;
+    const pad = 2;
+    const x = Math.max(0, (r.x - pad) * this.scale);
+    const y = Math.max(0, (r.y - pad) * this.scale);
+    const cw = Math.ceil((r.w + pad * 2) * this.scale);
+    const ch = Math.ceil((r.h + pad * 2) * this.scale);
     const c = document.createElement("canvas");
     c.width = cw;
     c.height = ch;
@@ -134,9 +169,31 @@ class Atlas {
     g.fillStyle = "#fff";
     g.fillRect(0, 0, cw, ch);
     g.drawImage(this.canvas, x, y, cw, ch, 0, 0, cw, ch);
-    return { data: await toPng(c), w: r.width, h: r.height };
+    return { data: await toPng(c), w: r.w + pad * 2, h: r.h + pad * 2 };
   }
 }
+
+/**
+ * Межі елемента. Для формул KaTeX — щільна рамка навколо самих символів
+ * (об'єднання найглибших елементів): блоки формули розтягнуті на всю ширину
+ * рядка, і вирізана картинка інакше виходила б вузькою смугою.
+ */
+function tightRect(el: Element): { left: number; top: number; width: number; height: number } {
+  const own = el.getBoundingClientRect();
+  if (!el.matches(".katex, .katex-html, .katex-display, .formula-box")) return own;
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  el.querySelectorAll(".katex-html *").forEach((n) => {
+    if (n.children.length) return;
+    const q = n.getBoundingClientRect();
+    if (q.width === 0 || q.height === 0) return;
+    l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+  });
+  if (!Number.isFinite(l)) return own;
+  return { left: l, top: Math.min(t, own.top + own.height), width: r - l, height: b - t };
+}
+
+/** Номери позначених елементів (живий DOM → індекс у копії) */
+const targetsIndex = new WeakMap<Element, string>();
 
 async function toPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
@@ -227,13 +284,55 @@ function isPhotoOnlySection(section: HTMLElement): boolean {
   return !(clone.textContent ?? "").trim() && !clone.querySelector("input, textarea, img, table, .formula-box");
 }
 
+/** Елементи, які в бланк не потрапляють (і не мають впливати на розпізнавання) */
+function inSkipZone(node: Element, root: Element): boolean {
+  for (let p: Element | null = node; p && p !== root.parentElement; p = p.parentElement) {
+    if (p.matches("[data-docx-skip], [data-html2canvas-ignore], .pdf-hide, [aria-hidden='true']")) return true;
+  }
+  return false;
+}
+
+/** Помітні (не в підказках, критеріях тощо) нащадки елемента за селектором */
+function visibleAll(el: Element, sel: string): Element[] {
+  return Array.from(el.querySelectorAll(sel)).filter((n) => !inSkipZone(n, el));
+}
+
+/** Великі малюнки (svg/canvas поза кнопками) — від 120×80 px */
+function bigGraphics(el: Element): Element[] {
+  return visibleAll(el, "svg, canvas").filter((g) => {
+    if (g.closest("button")) return false; // іконки на кнопках
+    const r = g.getBoundingClientRect();
+    return r.width >= 120 && r.height >= 80;
+  });
+}
+
+/**
+ * Інтерактивна модель (лабораторний стіл, прилад): блок з кнопками й великим
+ * малюнком, без заголовків, таблиць, полів, формул і довгих абзаців.
+ * Кнопки підказок і критеріїв не враховуються — інакше цілий розділ
+ * «Опрацювання результатів» з підказкою вважався б моделлю і зникав з бланка.
+ */
 function looksLikeModel(el: Element): boolean {
-  return (
-    !el.classList.contains("lab-section") &&
-    el.querySelector("button") !== null &&
-    el.querySelector("svg, canvas") !== null &&
-    el.querySelector("h2, table, textarea, [data-docx]") === null
-  );
+  if (el.classList.contains("lab-section")) return false;
+  if (visibleAll(el, "button, input[type='range'], select").length === 0) return false;
+  if (bigGraphics(el).length === 0) return false;
+  if (visibleAll(el, "h2, h3, table, textarea, .lab-cell, .formula-box, [data-docx]").length) return false;
+  const longText = visibleAll(el, "p, li").some((p) => (p.textContent ?? "").trim().length > 120);
+  return !longText;
+}
+
+/** Найбільший малюнок моделі */
+function mainGraphic(el: Element): Element | null {
+  let best: Element | null = null;
+  let area = 0;
+  for (const g of bigGraphics(el)) {
+    const r = g.getBoundingClientRect();
+    if (r.width * r.height > area) {
+      area = r.width * r.height;
+      best = g;
+    }
+  }
+  return best;
 }
 
 class Collector {
@@ -260,8 +359,10 @@ class Collector {
       return img ? [{ t: "img", img }] : [];
     }
     if (node.classList.contains("katex")) {
-      const img = await this.atlas.crop(node);
-      return img ? [{ t: "img", img }] : [{ t: "text", text: node.textContent ?? "" }];
+      const img = await this.atlas.crop(node.querySelector(".katex-html") ?? node);
+      // Запасний шлях — лише видимий текст формули (без прихованої розмітки MathML/LaTeX)
+      const visible = (node.querySelector(".katex-html")?.textContent ?? "").replace(/\s+/g, " ").trim();
+      return img ? [{ t: "img", img }] : visible ? [{ t: "text", text: visible }] : [];
     }
     if (tag === "svg" || tag === "CANVAS") return [];
     const next = {
@@ -295,7 +396,9 @@ class Collector {
     if (docx === "photo") return;
     if (h.classList?.contains("lab-section") && isPhotoOnlySection(h)) return;
     if (h.classList?.contains("formula-box")) {
-      const img = await this.atlas.crop(h.querySelector(".katex-display") ?? h);
+      // лише сама формула, без порожніх полів рядка по боках
+      // .katex у формулі окремим рядком — на всю ширину; сама формула — .katex-html
+      const img = await this.atlas.crop(h.querySelector(".katex-display .katex-html") ?? h.querySelector(".katex-html") ?? h);
       if (img) this.items.push({ k: "image", img, figure: false });
       return;
     }
@@ -327,16 +430,24 @@ class Collector {
       return;
     }
     const model = looksLikeModel(el);
+    if ((tag === "CANVAS" || tag === "svg") && !model) {
+      // дрібні іконки та іконки на кнопках у бланк не беремо
+      const r = el.getBoundingClientRect();
+      if (el.closest("button") || r.width < 40 || r.height < 40) return;
+    }
     if (tag === "CANVAS" || tag === "svg" || model) {
-      const target = model ? el.querySelector("svg, canvas")! : el;
-      const img = await this.atlas.crop(target);
+      const target = model ? mainGraphic(el) : el;
+      const img = target ? await this.atlas.crop(target) : null;
       if (img) this.items.push({ k: "image", img, figure: true });
       if (model)
         this.items.push({ k: "para", center: true, small: true, runs: [{ t: "text", text: "(Інтерактивна модель — в онлайн-версії роботи.)", i: true }] });
       return;
     }
     if (tag === "H1" || tag === "H2" || tag === "H3") {
-      this.items.push({ k: "heading", text: (el.textContent ?? "").trim() });
+      // без тексту кнопок у заголовку (наприклад, «Прочитати» в ООП-варіанті)
+      const clone = el.cloneNode(true) as Element;
+      clone.querySelectorAll(SKIP).forEach((n) => n.remove());
+      this.items.push({ k: "heading", text: (clone.textContent ?? "").replace(/\s+/g, " ").trim() });
       return;
     }
     if (tag === "UL" || tag === "OL") {
@@ -803,12 +914,18 @@ export async function exportLabDocx(lab: LabDefinition, variantLabel: string): P
   const hadDark = html.classList.contains("dark");
   html.setAttribute("data-theme", "light");
   html.classList.remove("dark");
+  // Покроковий режим ООП: приховані кроки на час формування бланка показуємо,
+  // інакше їхні формули й рисунки мають нульовий розмір і не знімаються
+  const hiddenSteps = Array.from(document.querySelectorAll<HTMLElement>("[data-step-hidden]"));
+  hiddenSteps.forEach((el) => el.removeAttribute("data-step-hidden"));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // формули, що були в прихованих кроках, підганяються під ширину після показу
+  await new Promise((r) => setTimeout(r, 150));
 
   try {
     await loadAllImages(document);
     const atlas = new Atlas();
-    await atlas.capture();
+    await atlas.capture(root);
     const col = new Collector(atlas);
 
     const kicker = document.querySelector("header [data-docx-kicker]")?.textContent?.trim() ?? "";
@@ -859,6 +976,7 @@ export async function exportLabDocx(lab: LabDefinition, variantLabel: string): P
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return { pages };
   } finally {
+    hiddenSteps.forEach((el) => el.setAttribute("data-step-hidden", ""));
     if (prevTheme) html.setAttribute("data-theme", prevTheme);
     if (hadDark) html.classList.add("dark");
   }
