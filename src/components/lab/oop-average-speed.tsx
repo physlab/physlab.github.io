@@ -155,6 +155,162 @@ const TESTS: Record<3 | 4 | 5, TestQuestion[]> = {
   ],
 };
 
+/**
+ * Питання, які для відео й симуляції формулюються інакше (там немає жолоба,
+ * штатива, стрічки). Ключ — номер питання в TESTS[рівень].
+ */
+const TEST_OVERRIDES: Partial<
+  Record<AverageSpeedVariant, Partial<Record<3 | 4 | 5, Record<number, TestQuestion>>>>
+> = {
+  video: {
+    3: {
+      4: {
+        q: "Що допомагає точніше записати час із відео?",
+        options: [
+          "поставити відео на паузу в момент старту й у момент кінця руху",
+          "дивитися відео лише один раз",
+          "швидко перемотувати відео",
+          "вимкнути звук у відео",
+        ],
+        correct: 0,
+        hint: "Подумайте, як зупинити кадр, щоб нічого не пропустити.",
+        explain:
+          "На паузі добре видно початок і кінець руху — запис буде точнішим.",
+      },
+    },
+    4: {
+      3: {
+        q: "Що робити, якщо не встигли записати дані з відео?",
+        options: [
+          "переглянути відео ще раз",
+          "придумати число",
+          "пропустити таблицю",
+        ],
+        correct: 0,
+        hint: "Відео можна дивитися стільки разів, скільки потрібно.",
+        explain: "Відео можна дивитися ще раз і ставити на паузу.",
+      },
+    },
+    5: {
+      0: {
+        q: "Скільки разів можна дивитися відео?",
+        options: [
+          { text: "стільки, скільки треба", emoji: "🔁" },
+          { text: "лише один раз", emoji: "1️⃣" },
+        ],
+        correct: 0,
+        hint: "Відео можна ставити на паузу й дивитися знову.",
+        explain: "Дивіться, поки не запишете всі дані.",
+      },
+      1: {
+        q: "Що ви записуєте з відео в таблицю?",
+        options: [
+          { text: "шлях l і час t", emoji: "✍️" },
+          { text: "колір кульки", emoji: "🎨" },
+        ],
+        correct: 0,
+        hint: "У таблиці є стовпці «шлях» і «час».",
+        explain: "З відео записуємо шлях l і час t.",
+      },
+    },
+  },
+  simulation: {
+    3: {
+      0: {
+        q: "Який рух називають нерівномірним?",
+        options: [
+          "тіло за однакові проміжки часу проходить однакові шляхи",
+          "тіло за однакові проміжки часу проходить різні шляхи",
+          "тіло весь час стоїть на місці",
+          "тіло рухається лише по колу",
+        ],
+        correct: 1,
+        hint: "Згадайте, як предмет з’їжджає площиною: швидше чи повільніше з часом?",
+        explain: "Предмет на площині набирає швидкість — рух нерівномірний.",
+      },
+      3: {
+        q: "Предмет з’їхав похилою площиною завдовжки 1,2 м за 3 с. Яка середня швидкість?",
+        options: ["0,4 м/с", "3,6 м/с", "2,5 м/с", "4 м/с"],
+        correct: 0,
+        hint: "Шлях поділіть на час: 1,2 : 3.",
+        explain: "1,2 м : 3 с = 0,4 м/с.",
+      },
+      4: {
+        q: "Що найбільше впливає на точність часу, який ви міряєте секундоміром на телефоні?",
+        options: [
+          "колір предмета",
+          "запізнення в момент увімкнення й вимкнення секундоміра",
+          "те, що шлях вимірюють у метрах",
+          "те, що дослід повторили двічі",
+        ],
+        correct: 1,
+        hint: "Подумайте про людину, яка натискає кнопку на телефоні.",
+        explain:
+          "Людина натискає кнопку із запізненням — це дає похибку.",
+      },
+    },
+    4: {
+      0: {
+        q: "Який рух називають нерівномірним?",
+        options: [
+          "тіло за однакові проміжки часу проходить різні шляхи",
+          "тіло за однакові проміжки часу проходить однакові шляхи",
+          "тіло стоїть на місці",
+        ],
+        correct: 0,
+        hint: "Предмет на площині їде все швидше. Який це рух?",
+        explain: "Так, швидкість предмета змінюється.",
+      },
+      2: {
+        q: "Предмет пройшов 0,6 м за 2 с. Яка середня швидкість?",
+        options: ["1,2 м/с", "0,3 м/с", "3 м/с"],
+        correct: 1,
+        hint: "Поділіть 0,6 на 2.",
+        explain: "0,6 : 2 = 0,3 м/с.",
+      },
+      3: {
+        q: "Що не можна змінювати між дослідами в симуляції?",
+        options: [
+          "кут нахилу й предмет",
+          "гучність звуку",
+          "мову симуляції",
+        ],
+        correct: 0,
+        hint: "Умови всіх дослідів мають бути однакові.",
+        explain: "Кут і предмет не змінюємо — тоді досліди можна порівнювати.",
+      },
+    },
+    5: {
+      0: {
+        q: "Чим на телефоні міряють час?",
+        options: [
+          { text: "секундомір", emoji: "⏱️" },
+          { text: "лінійка", emoji: "📏" },
+          { text: "терези", emoji: "⚖️" },
+        ],
+        correct: 0,
+        hint: "Подивіться на малюнки: чим рахують секунди?",
+        explain: "Час міряють секундоміром.",
+      },
+      1: {
+        q: "Що вимірюють лінійкою в симуляції?",
+        options: [
+          { text: "шлях l", emoji: "↔️" },
+          { text: "час t", emoji: "⏳" },
+        ],
+        correct: 0,
+        hint: "Лінійка має сантиметри та метри.",
+        explain: "Лінійкою вимірюють довжину шляху.",
+      },
+    },
+  },
+};
+
+function getTests(variant: AverageSpeedVariant, lv: 3 | 4 | 5): TestQuestion[] {
+  const over = TEST_OVERRIDES[variant]?.[lv];
+  return TESTS[lv].map((q, i) => over?.[i] ?? q);
+}
+
 /* ---------------- зразок схеми (підказка на полотні) ---------------- */
 
 const GHOST: GhostItem[] = [
@@ -163,6 +319,13 @@ const GHOST: GhostItem[] = [
   { t: "ramp", x: 270, y: 195, r: 12, s: 1 },
   { t: "ball", x: 175, y: 160, r: 0, s: 1 },
   { t: "cylinder", x: 395, y: 232, r: 0, s: 1 },
+];
+
+/** Симуляція: похила площина, предмет угорі, кут нахилу (стола й штатива немає) */
+const GHOST_SIM: GhostItem[] = [
+  { t: "ramp", x: 300, y: 200, r: 12, s: 1 },
+  { t: "box", x: 197, y: 156, r: 12, s: 1 },
+  { t: "angle", x: 437, y: 229, r: 0, s: 1 },
 ];
 
 /* ---------------- налаштування за рівнями ---------------- */
@@ -174,6 +337,31 @@ type Cfg = {
   ghost: boolean;
   pencil: boolean;
   customText: boolean;
+};
+
+/** Набір блоків для симуляції PhET (інші назви й інші предмети) */
+const SIM_CFG: Record<3 | 4 | 5, Pick<Cfg, "blocks" | "labels">> = {
+  3: {
+    blocks: ["ramp", "box", "angle", "arrow", "phone", "mark"],
+    labels: ["площина", "предмет", "шлях l", "кут α", "початок", "кінець"],
+  },
+  4: {
+    blocks: ["ramp", "box", "angle", "arrow"],
+    labels: ["площина", "предмет", "шлях l", "кут α"],
+  },
+  5: {
+    blocks: ["ramp", "box", "arrow"],
+    labels: ["шлях l"],
+  },
+};
+
+const SIM_BLOCK_NAMES: Record<string, string> = {
+  ramp: "Площина",
+  box: "Предмет",
+  angle: "Кут α",
+  phone: "Секундомір (телефон)",
+  arrow: "Шлях l",
+  mark: "Позначка",
 };
 
 const CFG: Record<3 | 4 | 5, Cfg> = {
@@ -240,7 +428,14 @@ function Sub({ children }: { children: ReactNode }) {
 export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
   const level = useOopLevel();
   const lv: 3 | 4 | 5 = level === 5 ? 5 : level === 4 ? 4 : 3;
-  const cfg = CFG[lv];
+  const sim = variant === "simulation";
+  const cfg: Cfg = sim ? { ...CFG[lv], ...SIM_CFG[lv] } : CFG[lv];
+  const tests = getTests(variant, lv);
+  const err = sim
+    ? { time: "запізнення секундоміра на телефоні", noise: "колір предмета", noise3: "розмір вікна симуляції" }
+    : variant === "video"
+      ? { time: "зупинка відео не в той момент", noise: "колір кульки", noise3: "гучність у відео" }
+      : { time: "запізнення секундоміра", noise: "колір кульки", noise3: "яскраве світло" };
   const body =
     variant === "instruments"
       ? "кульки"
@@ -297,13 +492,45 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
         )}
 
         {variant === "video" && (
-          <p>
-            Дивіться відео стільки разів, скільки потрібно. Можна ставити на
-            паузу.
-          </p>
+          <>
+            <p>
+              Дивіться відео стільки разів, скільки потрібно. Можна ставити на
+              паузу.
+            </p>
+            {lv === 5 && (
+              <>
+                <p>Розставте кроки в правильному порядку:</p>
+                <OrderSteps
+                  id="oop_steps"
+                  steps={[
+                    "Увімкнути відео",
+                    "Поставити відео на паузу в кінці руху",
+                    "Записати шлях l і час t",
+                    "Повторити для другого досліду",
+                  ]}
+                />
+              </>
+            )}
+          </>
         )}
 
-        {variant === "simulation" && (
+        {variant === "simulation" && lv === 5 && (
+          <>
+            <p>Розставте кроки в правильному порядку:</p>
+            <OrderSteps
+              id="oop_steps"
+              steps={[
+                "Відкрити симуляцію",
+                "Обрати предмет і малий кут",
+                "Виміряти шлях l лінійкою",
+                "Відпустити предмет і увімкнути секундомір",
+                "Записати час t",
+              ]}
+            />
+          </>
+        )}
+
+        {variant === "simulation" && lv < 5 && (
           <ol className="list-decimal space-y-1 pl-6">
             <li>
               Відкрийте симуляцію (вкладка <strong>Introduction</strong>).
@@ -496,8 +723,9 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
         <p>Перепишіть відповіді в таблицю.</p>
         <Hint title="Перевірте себе">
           <p>
-            Кулька на жолобі рухається повільніше за людину, що йде пішки (≈ 1,5
-            м/с). Якщо вийшли сотні м/с — перевірте одиниці.
+            {sim ? "Предмет на площині" : "Кулька на жолобі"} рухається
+            повільніше за людину, що йде пішки (≈ 1,5 м/с). Якщо вийшли сотні
+            м/с — перевірте одиниці.
           </p>
         </Hint>
       </Section>
@@ -508,14 +736,22 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
           {variant === "instruments" &&
             "Складіть схему вашої установки з блоків. "}
           {variant === "video" && "Складіть схему досліду з відео з блоків. "}
-          {variant === "simulation" && "Складіть схему досліду з блоків. "}
+          {variant === "simulation" &&
+            "Складіть схему досліду з симуляції з блоків: площина, предмет і кут. "}
           {lv >= 4 && "Світлі блоки на полотні — це зразок. "}
-          Позначте шлях <strong>l</strong>. Замість схеми можна додати фото.
+          Позначте шлях <strong>l</strong>.{" "}
+          {variant === "simulation"
+            ? "Замість схеми можна додати знімок екрана симуляції."
+            : "Замість схеми можна додати фото."}
         </p>
         <Need
           ids={["oop_scheme"]}
           or="figure img"
-          text="Складіть схему з блоків або додайте фото установки."
+          text={
+            sim
+              ? "Складіть схему з блоків або додайте знімок екрана симуляції."
+              : "Складіть схему з блоків або додайте фото установки."
+          }
         />
         <BlockBuilder
           id="oop_scheme"
@@ -524,8 +760,13 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             variant === "instruments" ? "Фото вашої установки" : "Знімок екрана"
           }
           blocks={cfg.blocks}
+          blockNames={sim ? SIM_BLOCK_NAMES : undefined}
           labels={cfg.labels}
-          ghost={cfg.ghost ? GHOST : undefined}
+          ghost={
+            cfg.ghost
+              ? (sim ? GHOST_SIM : GHOST).filter((g) => cfg.blocks.includes(g.t))
+              : undefined
+          }
           ghostDefault={cfg.ghost}
           pencil={cfg.pencil}
           customText={cfg.customText}
@@ -542,7 +783,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
           ids={["oop_test_result"]}
           text="Дайте відповіді на тест і натисніть «Перевірити тест»."
         />
-        <OopTest id="oop_test" questions={TESTS[lv]} />
+        <OopTest id="oop_test" questions={tests} />
       </Section>
 
       {/* 6. Висновок */}
@@ -569,11 +810,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             <WordBank
               id="oop_c3"
               text="На точність вплинуло [___]."
-              words={[
-                "запізнення під час вмикання секундоміра",
-                "колір кульки",
-                "яскраве світло",
-              ]}
+              words={[err.time, err.noise, err.noise3]}
             />
             <p>Своїми словами (за бажанням):</p>
             <Answer id="oop_c_free" rows={3} />
@@ -597,7 +834,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             <WordBank
               id="oop_c3"
               text="На точність вплинуло [___]."
-              words={["запізнення секундоміра", "колір кульки"]}
+              words={[err.time, err.noise]}
             />
           </>
         )}
@@ -611,7 +848,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             <Choice
               id="oop_c2"
               question="Я визначав(ла):"
-              options={["середню швидкість", "масу кульки"]}
+              options={["середню швидкість", `масу ${body}`]}
             />
             <p>
               Моя швидкість: v<Sub>сер</Sub> = <Cell id="oop_c_v" /> м/с.
@@ -619,7 +856,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             <Choice
               id="oop_c3"
               question="Що могло зробити результат неточним?"
-              options={["запізнення секундоміра", "колір кульки"]}
+              options={[err.time, err.noise]}
             />
           </>
         )}

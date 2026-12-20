@@ -328,6 +328,71 @@ export const BLOCKS: Record<string, BlockDef> = {
       </>
     ),
   },
+  box: {
+    label: "Предмет",
+    at: { x: 197, y: 156, r: 12 },
+    w: 40,
+    h: 34,
+    draw: () => (
+      <>
+        <rect
+          x={-17}
+          y={-14}
+          width={34}
+          height={28}
+          rx={3}
+          fill="#f59e0b"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <line x1={-17} y1={-14} x2={17} y2={14} stroke={STROKE} strokeWidth={1.5} />
+        <line x1={17} y1={-14} x2={-17} y2={14} stroke={STROKE} strokeWidth={1.5} />
+      </>
+    ),
+  },
+  angle: {
+    label: "Кут α",
+    at: { x: 437, y: 229 },
+    w: 130,
+    h: 50,
+    draw: () => (
+      <>
+        {/* вершина кута — (0, 0): горизонталь (пунктир), нахилена лінія й дуга α */}
+        <line x1={-120} y1={0} x2={0} y2={0} stroke="#6b7280" strokeWidth={2.5} strokeDasharray="7 5" />
+        <line x1={0} y1={0} x2={-117} y2={-25} stroke={STROKE} strokeWidth={1.5} strokeDasharray="3 3" />
+        <path d="M -80 0 A 80 80 0 0 1 -78.3 -16.6" fill="none" stroke="#dc2626" strokeWidth={3} />
+        <text x={-100} y={22} fontSize={20} fontWeight={700} fontStyle="italic" fill="#dc2626" fontFamily="serif">
+          α
+        </text>
+        <line x1={-92} y1={14} x2={-82} y2={3} stroke="#dc2626" strokeWidth={1.5} />
+      </>
+    ),
+  },
+  phone: {
+    label: "Смартфон",
+    at: { x: 500, y: 232 },
+    w: 34,
+    h: 56,
+    draw: () => (
+      <>
+        <rect
+          x={-14}
+          y={-26}
+          width={28}
+          height={52}
+          rx={5}
+          fill="#374151"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <rect x={-11} y={-21} width={22} height={38} rx={2} fill="#ffffff" />
+        <circle cy={-4} r={8} fill="#ffffff" stroke={STROKE} strokeWidth={1.5} />
+        <line x1={0} y1={-4} x2={0} y2={-9} stroke="#dc2626" strokeWidth={1.8} strokeLinecap="round" />
+        <line x1={0} y1={-4} x2={4} y2={-2} stroke={STROKE} strokeWidth={1.5} strokeLinecap="round" />
+        <circle cy={21} r={1.8} fill="#9ca3af" />
+      </>
+    ),
+  },
 };
 
 export const BLOCK_ORDER = [
@@ -340,6 +405,9 @@ export const BLOCK_ORDER = [
   "tape",
   "mark",
   "arrow",
+  "box",
+  "angle",
+  "phone",
 ] as const;
 
 function itemBox(it: Item): { w: number; h: number } {
@@ -385,6 +453,7 @@ export function BlockBuilder({
   label = "Складіть схему з блоків",
   photoLabel = "Фото схеми або установки",
   blocks = [...BLOCK_ORDER],
+  blockNames,
   labels = [],
   ghost,
   ghostDefault = false,
@@ -397,6 +466,8 @@ export function BlockBuilder({
   photoLabel?: string;
   /** Які блоки є в наборі (ключі BLOCKS) */
   blocks?: string[];
+  /** Назви блоків у наборі замість стандартних (напр. ramp → «Площина») */
+  blockNames?: Record<string, string>;
   /** Готові підписи, які можна поставити на схему одним дотиком */
   labels?: string[];
   /** Зразок-підказка: напівпрозорі блоки, які видно лише на екрані (не в PDF) */
@@ -665,7 +736,7 @@ export function BlockBuilder({
                     {BLOCKS[b].draw()}
                   </g>
                 </svg>
-                {BLOCKS[b].label}
+                {blockNames?.[b] ?? BLOCKS[b].label}
               </button>
             ))}
           </div>
