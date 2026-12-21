@@ -101,9 +101,15 @@ export function GradingCriteria() {
  * критеріїв показується таблиця «частина роботи — бали» для рівня підтримки
  * і перелік того, що оцінку не знижує. Тексти — у src/labs/grading.ts.
  */
-export function OopGradingCriteria({ level }: { level: 3 | 4 | 5 }) {
+export function OopGradingCriteria({
+  level,
+  grading = OOP_GRADING,
+}: {
+  level: 3 | 4 | 5;
+  grading?: typeof OOP_GRADING;
+}) {
   const [open, setOpen] = useState(false);
-  const g = OOP_GRADING[level];
+  const g = grading[level];
   const total = g.parts.reduce((s, p) => s + p.max, 0);
   return (
     <div data-html2canvas-ignore data-docx-skip className="rounded-3xl border border-accent/40 bg-card shadow-card">

@@ -722,9 +722,11 @@ function computePageBreaks(
 export function LabForm({
   sheetName,
   children,
+  oopGrading,
 }: {
   sheetName: string;
   children: ReactNode;
+  oopGrading?: typeof import("@/labs/grading").OOP_GRADING;
 }) {
   const lab = useCurrentLab();
   const oop = useOopLevel();
@@ -1254,7 +1256,7 @@ export function LabForm({
     <LabFormContext.Provider value={ctx}>
       <div ref={containerRef} className={`space-y-5 sm:space-y-8 ${oop ? `oop-mode oop-${oop}` : ""}`}>
         {oop > 0 && <OopBadge level={oop} />}
-        {oop > 0 ? <OopGradingCriteria level={oop as 3 | 4 | 5} /> : <GradingCriteria />}
+        {oop > 0 ? <OopGradingCriteria level={oop as 3 | 4 | 5} grading={oopGrading} /> : <GradingCriteria />}
         {oop >= 4 ? <StepMode apiRef={stepApi}>{children}</StepMode> : children}
         {!oop && <HintsSummary usedHints={usedHints} />}
         {lab && <LabSources lab={lab} />}

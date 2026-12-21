@@ -393,6 +393,19 @@ export const BLOCKS: Record<string, BlockDef> = {
       </>
     ),
   },
+  cord: {
+    label: "Гумовий шнур",
+    at: { x: 152, y: 218 },
+    w: 28,
+    h: 90,
+    draw: () => (
+      <>
+        <path d="M 0 -42 C -5 -20, 5 15, 0 40" fill="none" stroke="#7c2d12" strokeWidth={5} strokeLinecap="round" />
+        <circle cy={-42} r={5} fill="#431407" />
+        <circle cy={40} r={5} fill="#431407" />
+      </>
+    ),
+  },
   spring: {
     label: "Пружина",
     at: { x: 152, y: 218 },
@@ -479,6 +492,7 @@ export const BLOCK_ORDER = [
   "angle",
   "phone",
   "spring",
+  "cord",
   "body",
   "beaker",
 ] as const;
