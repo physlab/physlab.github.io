@@ -12,11 +12,18 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHeatCapacity } from "@/components/lab/oop-thermal";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_all.html?locale=uk&screens=1";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHeatCapacity variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Energy Forms and Changes — Intro"
+        />} />;
   return (
     <LabForm sheetName="Питома теплоємність речовини (симуляція)">
       <StudentBlock />

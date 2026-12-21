@@ -15,6 +15,8 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopIce } from "@/components/lab/oop-thermal";
 
 // Real physical constants, used internally by the simulator but never
 // shown to the student before they've done the calculation themselves.
@@ -149,6 +151,8 @@ function IceCalorimeterSimulator() {
 }
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopIce variant="simulation" media={<IceCalorimeterSimulator />} />;
   return (
     <LabForm sheetName="Питома теплота плавлення льоду (симуляція)">
       <StudentBlock />

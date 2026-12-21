@@ -13,8 +13,16 @@ import { Formula } from "@/components/formula";
 import circuitScheme from "@/assets/power-measurement-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPower } from "@/components/lab/oop-circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPower variant="instruments" media={<Figure
+          src={circuitScheme}
+          alt="Схема кола: джерело струму, ключ, реостат і лампа з’єднані послідовно, амперметр вимірює струм у колі, вольтметр підключено паралельно до лампи"
+          className="w-72 mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Потужність споживача електроенергії">
       <StudentBlock />

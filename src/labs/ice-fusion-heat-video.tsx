@@ -13,10 +13,14 @@ import { Formula } from "@/components/formula";
 import thermometerReadings from "@/assets/ice-fusion-heat-thermometer-readings.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopIce } from "@/components/lab/oop-thermal";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/tRxoZ5Vue7g";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopIce variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Питома теплота плавлення льоду (відео)">
       <StudentBlock />

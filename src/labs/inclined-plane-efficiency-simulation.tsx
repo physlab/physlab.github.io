@@ -12,11 +12,18 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopIncline } from "@/components/lab/oop-mech8";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/cheerpj/motion-series/latest/motion-series.html?simulation=ramp-forces-and-motion&locale=uk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopIncline variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Ramp — Forces and Motion"
+        />} />;
   return (
     <LabForm sheetName="ККД похилої площини (симуляція)">
       <StudentBlock />

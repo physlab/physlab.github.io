@@ -18,6 +18,8 @@ import circuitScheme from "@/assets/resistor-av-method-circuit-scheme.png";
 import graphExample from "@/assets/resistor-av-method-graph-example.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopResistance } from "@/components/lab/oop-circuits";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/HXPsQsO2_BY";
 
@@ -151,6 +153,8 @@ function ResistorIVChart() {
 }
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopResistance variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Опір провідника (А та V, відео)">
       <StudentBlock />

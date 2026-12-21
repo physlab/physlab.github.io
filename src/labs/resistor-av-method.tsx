@@ -18,6 +18,8 @@ import circuitScheme from "@/assets/resistor-av-method-circuit-scheme.png";
 import graphExample from "@/assets/resistor-av-method-graph-example.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopResistance } from "@/components/lab/oop-circuits";
 
 Chart.register(...registerables);
 
@@ -149,6 +151,12 @@ function ResistorIVChart() {
 }
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopResistance variant="instruments" media={<Figure
+          src={circuitScheme}
+          alt="Схема кола: джерело струму, ключ, резистор із паралельно під'єднаним вольтметром, амперметр послідовно, повзунковий реостат"
+          className="w-full max-w-md mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Опір провідника (А та V)">
       <StudentBlock />

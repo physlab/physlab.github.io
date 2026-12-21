@@ -15,8 +15,16 @@ import ammeterLamp1 from "@/assets/parallel-circuit-ammeter-lamp1.png";
 import ammeterLamp2 from "@/assets/parallel-circuit-ammeter-lamp2.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopParallel } from "@/components/lab/oop-circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopParallel variant="instruments" media={<Figure
+          src={ammeterTotal}
+          alt="Амперметр підключено в нерозгалуженій частині кола для вимірювання загальної сили струму I"
+          className="w-64 mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Паралельне з’єднання провідників">
       <StudentBlock />

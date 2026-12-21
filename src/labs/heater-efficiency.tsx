@@ -13,8 +13,16 @@ import { Formula } from "@/components/formula";
 import circuitScheme from "@/assets/heater-efficiency-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHeater } from "@/components/lab/oop-circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHeater variant="instruments" media={<Figure
+          src={circuitScheme}
+          alt="Схема кола: джерело струму, ключ, амперметр і нагрівник з’єднані послідовно, вольтметр підключено паралельно до нагрівника"
+          className="w-72 mx-auto"
+        />} />;
   return (
     <LabForm sheetName="ККД електричного нагрівника">
       <StudentBlock />

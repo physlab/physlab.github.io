@@ -12,11 +12,18 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHeater } from "@/components/lab/oop-circuits";
 
 const SIMULATION_URL =
   "https://www.thephysicsaviary.com/Physics/Programs/Labs/ElectricalEquivalentOfHeatLab/";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHeater variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="Electrical Equivalent of Heat Lab"
+        />} />;
   return (
     <LabForm sheetName="ККД електричного нагрівника (симуляція, інший ресурс)">
       <StudentBlock />

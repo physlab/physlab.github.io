@@ -617,6 +617,153 @@ export const BLOCKS: Record<string, BlockDef> = {
       <rect x={-205} y={-8} width={410} height={16} rx={2} fill="#d6a76c" stroke={STROKE} strokeWidth={2} />
     ),
   },
+  /* ---- 8 клас: важіль, калориметр, електричні кола ---- */
+  lever: {
+    label: "Важіль",
+    at: { x: 300, y: 150 },
+    w: 420,
+    h: 30,
+    draw: () => (
+      <>
+        <rect x={-205} y={-7} width={410} height={14} rx={4} fill="#e2e8f0" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 21 }, (_, i) => (
+          <circle key={i} cx={-200 + i * 20} cy={0} r={2.6} fill={STROKE} />
+        ))}
+        <circle r={6} fill="#dc2626" />
+      </>
+    ),
+  },
+  calorimeter: {
+    label: "Калориметр",
+    at: { x: 300, y: 230 },
+    w: 110,
+    h: 120,
+    draw: () => (
+      <>
+        <rect x={-52} y={-56} width={104} height={112} rx={6} fill="#e2e8f0" stroke={STROKE} strokeWidth={2} />
+        <rect x={-40} y={-46} width={80} height={96} fill="#f8fafc" stroke="#64748b" strokeWidth={1.5} />
+        <rect x={-39} y={-10} width={78} height={59} fill="#bae6fd" />
+      </>
+    ),
+  },
+  thermometer: {
+    label: "Термометр",
+    at: { x: 330, y: 190 },
+    w: 24,
+    h: 150,
+    draw: () => (
+      <>
+        <rect x={-5} y={-70} width={10} height={130} rx={5} fill="#ffffff" stroke={STROKE} strokeWidth={1.5} />
+        <rect x={-2} y={-10} width={4} height={70} fill="#dc2626" />
+        <circle cy={64} r={8} fill="#dc2626" stroke={STROKE} strokeWidth={1.5} />
+      </>
+    ),
+  },
+  battery: {
+    label: "Джерело струму",
+    at: { x: 80, y: 170, r: 90 },
+    w: 50,
+    h: 40,
+    draw: () => (
+      <>
+        <line x1={-22} y1={0} x2={-4} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={4} y1={0} x2={22} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={-4} y1={-16} x2={-4} y2={16} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={4} y1={-8} x2={4} y2={8} stroke={STROKE} strokeWidth={5} />
+      </>
+    ),
+  },
+  key: {
+    label: "Ключ",
+    at: { x: 170, y: 80 },
+    w: 60,
+    h: 30,
+    draw: () => (
+      <>
+        <line x1={-28} y1={0} x2={-14} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={14} y1={0} x2={28} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <circle cx={-14} r={3} fill={STROKE} />
+        <circle cx={14} r={3} fill={STROKE} />
+        <line x1={-14} y1={0} x2={12} y2={-14} stroke={STROKE} strokeWidth={2.5} />
+      </>
+    ),
+  },
+  resistor: {
+    label: "Резистор",
+    at: { x: 380, y: 80 },
+    w: 80,
+    h: 26,
+    draw: () => (
+      <>
+        <line x1={-38} y1={0} x2={-24} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={24} y1={0} x2={38} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <rect x={-24} y={-9} width={48} height={18} fill="#ffffff" stroke={STROKE} strokeWidth={2.5} />
+      </>
+    ),
+  },
+  rheostat: {
+    label: "Реостат",
+    at: { x: 520, y: 170, r: 90 },
+    w: 80,
+    h: 44,
+    draw: () => (
+      <>
+        <line x1={-38} y1={0} x2={-24} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={24} y1={0} x2={38} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <rect x={-24} y={-9} width={48} height={18} fill="#ffffff" stroke={STROKE} strokeWidth={2.5} />
+        <path d="M -26 18 L 26 -18 M 26 -18 l -10 1 M 26 -18 l -2 9" fill="none" stroke={STROKE} strokeWidth={2} />
+      </>
+    ),
+  },
+  lamp: {
+    label: "Лампа",
+    at: { x: 380, y: 80 },
+    w: 70,
+    h: 34,
+    draw: () => (
+      <>
+        <line x1={-32} y1={0} x2={-15} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={15} y1={0} x2={32} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <circle r={15} fill="#fef9c3" stroke={STROKE} strokeWidth={2.5} />
+        <path d="M -10.6 -10.6 L 10.6 10.6 M 10.6 -10.6 L -10.6 10.6" stroke={STROKE} strokeWidth={2} />
+      </>
+    ),
+  },
+  ammeter: {
+    label: "Амперметр",
+    at: { x: 260, y: 80 },
+    w: 70,
+    h: 36,
+    draw: () => (
+      <>
+        <line x1={-32} y1={0} x2={-16} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={16} y1={0} x2={32} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <circle r={16} fill="#dbeafe" stroke={STROKE} strokeWidth={2.5} />
+        <text y={6} fontSize={17} fontWeight={700} textAnchor="middle" fontFamily="Arial, sans-serif" fill={STROKE}>A</text>
+      </>
+    ),
+  },
+  voltmeter: {
+    label: "Вольтметр",
+    at: { x: 380, y: 30 },
+    w: 70,
+    h: 36,
+    draw: () => (
+      <>
+        <line x1={-32} y1={0} x2={-16} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={16} y1={0} x2={32} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <circle r={16} fill="#dcfce7" stroke={STROKE} strokeWidth={2.5} />
+        <text y={6} fontSize={17} fontWeight={700} textAnchor="middle" fontFamily="Arial, sans-serif" fill={STROKE}>V</text>
+      </>
+    ),
+  },
+  wire: {
+    label: "Провід",
+    at: { x: 300, y: 260 },
+    w: 120,
+    h: 14,
+    draw: () => <line x1={-60} y1={0} x2={60} y2={0} stroke={STROKE} strokeWidth={2.5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />,
+  },
 };
 
 export const BLOCK_ORDER = [
@@ -646,6 +793,17 @@ export const BLOCK_ORDER = [
   "hand",
   "beads",
   "board",
+  "lever",
+  "calorimeter",
+  "thermometer",
+  "battery",
+  "key",
+  "resistor",
+  "rheostat",
+  "lamp",
+  "ammeter",
+  "voltmeter",
+  "wire",
 ] as const;
 
 function itemBox(it: Item): { w: number; h: number } {

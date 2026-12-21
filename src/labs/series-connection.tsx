@@ -12,8 +12,12 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSeries } from "@/components/lab/oop-circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSeries variant="instruments" />;
   return (
     <LabForm sheetName="Послідовне з'єднання провідників">
       <StudentBlock />

@@ -12,11 +12,15 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopLever } from "@/components/lab/oop-mech8";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/balancing-act/latest/balancing-act_all.html";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopLever variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Balancing Act" />} />;
   return (
     <LabForm sheetName="Рівновага важеля (симуляція)">
       <StudentBlock />

@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHeater } from "@/components/lab/oop-circuits";
 
 const CIRCUIT_SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html?locale=uk";
@@ -19,6 +21,11 @@ const ENERGY_SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_all.html?locale=uk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHeater variant="simulation" media={<Simulation
+          src={CIRCUIT_SIMULATION_URL}
+          title="PhET: Circuit Construction Kit — DC"
+        />} />;
   return (
     <LabForm sheetName="ККД електричного нагрівника (симуляція PhET)">
       <StudentBlock />

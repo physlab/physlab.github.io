@@ -17,6 +17,8 @@ import { Formula } from "@/components/formula";
 import graphExample from "@/assets/resistor-av-method-graph-example.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopResistance } from "@/components/lab/oop-circuits";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html";
@@ -151,6 +153,11 @@ function ResistorIVChart() {
 }
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopResistance variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Circuit Construction Kit — DC"
+        />} />;
   return (
     <LabForm sheetName="Опір провідника (А та V, PhET)">
       <StudentBlock />

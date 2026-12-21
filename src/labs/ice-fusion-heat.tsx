@@ -13,8 +13,16 @@ import { Formula } from "@/components/formula";
 import thermometerReadings from "@/assets/ice-fusion-heat-thermometer-readings.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopIce } from "@/components/lab/oop-thermal";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopIce variant="instruments" media={<Figure
+          src={thermometerReadings}
+          alt="Показ термометра до додавання льоду (t0 води) і після повного танення льоду (t), маса води до і після (mводи та mводи+mльоду)"
+          className="w-full max-w-md mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Питома теплота плавлення льоду">
       <StudentBlock />

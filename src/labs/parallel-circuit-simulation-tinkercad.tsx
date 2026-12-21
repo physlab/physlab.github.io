@@ -12,10 +12,14 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopParallel } from "@/components/lab/oop-circuits";
 
 const SIMULATION_URL = "https://www.tinkercad.com/circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopParallel variant="simulation" media={<p><a href={SIMULATION_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Відкрити симуляцію ↗</a></p>} />;
   return (
     <LabForm sheetName="Паралельне з’єднання провідників (симуляція Tinkercad)">
       <StudentBlock />

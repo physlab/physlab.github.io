@@ -13,10 +13,14 @@ import { Formula } from "@/components/formula";
 import circuitScheme from "@/assets/power-measurement-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPower } from "@/components/lab/oop-circuits";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/sTgvVE14fbk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPower variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Потужність споживача електроенергії (відео)">
       <StudentBlock />

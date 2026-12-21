@@ -348,3 +348,24 @@ function Content() {
 - критерії: `makeOopGrading({ data, calc }, { 3, 4, 5 })` у `src/labs/grading.ts` (бали частин на кожному рівні дають 12).
 
 Нові блоки конструктора схем (`block-builder.tsx`): `balance` (терези), `weight` (гиря), `glass` (склянка), `dynamometer`, `ruler` (лінійка), `circle` (коло на аркуші), `thread` (нитка з кулькою), `hand` (рука), `beads` (малі тіла в ряд), `board` (дошка).
+
+## 15. 8 клас: віртуальні моделі й ООП-бланки
+
+Кожна робота 8 класу отримала варіант «Симуляція (модель)» (останній номер варіанта) і ООП-бланк для всіх варіантів.
+
+| Робота | Модель (файл роботи → компонент) | ООП-бланк |
+| --- | --- | --- |
+| № 1 Важіль | `lever-equilibrium-model.tsx` → `LeverBench` (отвори через 2 см, тягарці по 1 Н, режим із динамометром) | `OopLever` (`oop-mech8.tsx`) |
+| № 2 Похила площина | `inclined-plane-efficiency-model.tsx` → `InclineBench` (l = 0,6 м, h 0,10–0,30 м, тертя μ ≈ 0,3) | `OopIncline` (`oop-mech8.tsx`) |
+| № 3 Змішування води | `thermal-balance-mixing-model.tsx` → `CalorimeterBench mode="mixing"` | `OopMixing` (`oop-thermal.tsx`) |
+| № 4 Питома теплоємність | `specific-heat-capacity-model.tsx` → `CalorimeterBench mode="heat"` (3 тіла: алюміній, сталь, латунь — під назвами «Тіло 1–3») | `OopHeatCapacity` |
+| № 5 Плавлення льоду | `ice-fusion-heat-model.tsx` → `CalorimeterBench mode="ice"` (25 г льоду) | `OopIce` |
+| № 6 Опір | `resistor-av-method-model.tsx` → `CircuitBench mode="av"` (R = 5 Ом, реостат 0–20 Ом) | `OopResistance` (`oop-circuits.tsx`) |
+| № 7 Послідовне | `series-connection-model.tsx` → `CircuitBench mode="series"` (4 і 6 Ом) | `OopSeries` |
+| № 8 Паралельне | `parallel-circuit-model.tsx` → `CircuitBench mode="parallel"` (лампи 10 і 15 Ом) | `OopParallel` |
+| № 9 Потужність | `power-measurement-model.tsx` → `CircuitBench mode="power"` (лампа 3,5 В; 0,28 А) | `OopPower` |
+| № 10 ККД нагрівника | `heater-efficiency-model.tsx` → `CircuitBench mode="heater"` (1 с моделі = 1 хв) | `OopHeater` |
+
+Джерело в усіх колах — 4,5 В з внутрішнім опором 0,5 Ом. Моделі мають проп `simple` (великі кнопки, менше налаштувань) — його передає ООП-бланк. Нові блоки схем: `lever`, `calorimeter`, `thermometer`, `battery`, `key`, `resistor`, `rheostat`, `lamp`, `ammeter`, `voltmeter`, `wire`; зразки електричних схем будує функція `loop()` у `oop-circuits.tsx`.
+
+Варіант-модель створено зі звичайного бланка роботи: таблиці й запитання ті самі, лише в «Експерименті» додано модель, а «Фото установки» замінено на «Знімок екрана моделі».

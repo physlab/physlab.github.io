@@ -18,6 +18,8 @@ import circuitScheme from "@/assets/resistor-av-method-circuit-scheme.png";
 import graphExample from "@/assets/resistor-av-method-graph-example.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopResistance } from "@/components/lab/oop-circuits";
 
 Chart.register(...registerables);
 
@@ -149,6 +151,8 @@ function ResistorIVChart() {
 }
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopResistance variant="simulation" media={<p><a href="https://www.tinkercad.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Відкрити Tinkercad ↗</a> — складіть коло з резисторів, амперметра й вольтметра й натисніть Start Simulation.</p>} />;
   return (
     <LabForm sheetName="Опір провідника (А та V, Tinkercad)">
       <StudentBlock />

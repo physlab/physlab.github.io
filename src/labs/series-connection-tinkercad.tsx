@@ -12,8 +12,12 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSeries } from "@/components/lab/oop-circuits";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSeries variant="simulation" media={<p><a href="https://www.tinkercad.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Відкрити Tinkercad ↗</a> — складіть коло з резисторів, амперметра й вольтметра й натисніть Start Simulation.</p>} />;
   return (
     <LabForm sheetName="Послідовне з'єднання провідників (Tinkercad)">
       <StudentBlock />

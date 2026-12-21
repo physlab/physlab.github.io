@@ -16,10 +16,14 @@ import trial3Scheme from "@/assets/lever-equilibrium-trial3-dynamometer.png";
 import creativeScheme from "@/assets/lever-equilibrium-creative-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopLever } from "@/components/lab/oop-mech8";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/x0DZKXoop9g";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopLever variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Рівновага важеля (відео)">
       <StudentBlock />

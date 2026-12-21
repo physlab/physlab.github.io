@@ -13,10 +13,14 @@ import { Formula } from "@/components/formula";
 import calorimeterScheme from "@/assets/calorimeter-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopMixing } from "@/components/lab/oop-thermal";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/wexd6eK0GQ0";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopMixing variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Тепловий баланс при змішуванні води (відео)">
       <StudentBlock />

@@ -16,8 +16,16 @@ import trial3Scheme from "@/assets/lever-equilibrium-trial3-dynamometer.png";
 import creativeScheme from "@/assets/lever-equilibrium-creative-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopLever } from "@/components/lab/oop-mech8";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopLever variant="instruments" media={<Figure
+          src={genericScheme}
+          alt="Схема важеля з силами F1 і F2, прикладеними по обидва боки від осі обертання"
+          className="w-48 mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Рівновага важеля">
       <StudentBlock />

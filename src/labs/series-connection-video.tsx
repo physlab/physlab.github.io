@@ -12,10 +12,14 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSeries } from "@/components/lab/oop-circuits";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/1k7e-3j9U6o";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSeries variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Послідовне з'єднання провідників (відео)">
       <StudentBlock />

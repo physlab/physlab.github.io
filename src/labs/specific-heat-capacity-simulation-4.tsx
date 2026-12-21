@@ -12,11 +12,15 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHeatCapacity } from "@/components/lab/oop-thermal";
 
 const SIMULATION_URL =
   "https://media.pearsoncmg.com/bc/bc_0media_chem/chem_sim/calorimetry/Calor.php";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHeatCapacity variant="simulation" media={<p><a href={SIMULATION_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Відкрити симуляцію ↗</a></p>} />;
   return (
     <LabForm sheetName="Питома теплоємність речовини (симуляція)">
       <StudentBlock />

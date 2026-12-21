@@ -13,8 +13,12 @@ import { Formula } from "@/components/formula";
 import calorimeterScheme from "@/assets/calorimeter-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopMixing } from "@/components/lab/oop-thermal";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopMixing variant="instruments" />;
   return (
     <LabForm sheetName="Тепловий баланс при змішуванні води">
       <StudentBlock />

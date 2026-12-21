@@ -12,11 +12,18 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPower } from "@/components/lab/oop-circuits";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html?locale=uk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPower variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Circuit Construction Kit — DC"
+        />} />;
   return (
     <LabForm sheetName="Потужність споживача електроенергії (симуляція PhET)">
       <StudentBlock />

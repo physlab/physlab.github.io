@@ -13,8 +13,12 @@ import { Formula } from "@/components/formula";
 import setupScheme from "@/assets/inclined-plane-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopIncline } from "@/components/lab/oop-mech8";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopIncline variant="instruments" />;
   return (
     <LabForm sheetName="ККД похилої площини">
       <StudentBlock />
