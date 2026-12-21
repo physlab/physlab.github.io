@@ -59,25 +59,33 @@ export async function svgToPng(
   return { dataUrl: canvas.toDataURL("image/png"), aspect: size.w / size.h };
 }
 
-/** Знімки всіх <svg data-pdf-svg> сторінки, у порядку появи в документі */
+/**
+ * Знімки всіх <svg data-pdf-svg> сторінки. Кожному SVG ставиться номер у
+ * атрибуті data-pdf-svg (копія для html2canvas його успадковує), тож
+ * зіставлення з копією йде за номером, а не за порядком: частина SVG
+ * (напр., сама модель в ООП) лежить у блоці data-html2canvas-ignore і в копію
+ * не потрапляє.
+ */
 export async function snapshotPdfSvgs(
   root: ParentNode,
-): Promise<(SvgSnapshot | null)[]> {
+): Promise<Map<string, SvgSnapshot | null>> {
   const list = Array.from(
     root.querySelectorAll<SVGSVGElement>("svg[data-pdf-svg]"),
   );
-  return Promise.all(list.map((s) => svgToPng(s)));
+  list.forEach((s, i) => s.setAttribute("data-pdf-svg", String(i)));
+  const snaps = await Promise.all(list.map((s) => svgToPng(s)));
+  return new Map(list.map((_, i) => [String(i), snaps[i] ?? null]));
 }
 
-/** У копії сторінки заміняє кожен <svg data-pdf-svg> на <img> зі знімка */
+/** У копії сторінки заміняє кожен <svg data-pdf-svg="N"> на <img> зі знімка N */
 export function applySvgSnapshots(
   clonedDoc: Document,
-  snaps: (SvgSnapshot | null)[],
+  snaps: Map<string, SvgSnapshot | null>,
 ): void {
   clonedDoc
     .querySelectorAll<SVGSVGElement>("svg[data-pdf-svg]")
-    .forEach((svg, i) => {
-      const snap = snaps[i];
+    .forEach((svg) => {
+      const snap = snaps.get(svg.getAttribute("data-pdf-svg") ?? "");
       if (!snap) return;
       const img = clonedDoc.createElement("img");
       img.src = snap.dataUrl;

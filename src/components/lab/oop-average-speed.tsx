@@ -13,6 +13,7 @@ import { Figure, Section, Simulation } from "./lab-shell";
 import { Hint } from "./hint";
 import { Choice, OrderSteps, WordBank } from "./oop";
 import { OopTest, type TestQuestion } from "./oop-test";
+import { RampBench } from "./ramp-bench";
 import { BlockBuilder, type GhostItem } from "./block-builder";
 import { useOopLevel } from "./oop-context";
 import setupScheme from "@/assets/average-speed-setup-scheme.png";
@@ -30,7 +31,7 @@ import setupScheme from "@/assets/average-speed-setup-scheme.png";
 /*  на рівнях 4–5 кожен із них стає окремим кроком.                   */
 /* ================================================================== */
 
-export type AverageSpeedVariant = "instruments" | "video" | "simulation";
+export type AverageSpeedVariant = "instruments" | "video" | "simulation" | "model";
 
 /* ---------------- тести за рівнями ---------------- */
 
@@ -214,6 +215,79 @@ const TEST_OVERRIDES: Partial<
       },
     },
   },
+  model: {
+    3: {
+      0: {
+        q: "Який рух називають нерівномірним?",
+        options: [
+          "тіло за однакові проміжки часу проходить однакові шляхи",
+          "тіло за однакові проміжки часу проходить різні шляхи",
+          "тіло весь час стоїть на місці",
+          "тіло рухається лише по колу",
+        ],
+        correct: 1,
+        hint: "Згадайте, як кулька скочується площиною: швидше чи повільніше з часом?",
+        explain: "Кулька на площині набирає швидкість — рух нерівномірний.",
+      },
+      3: {
+        q: "Кулька скотилася похилою площиною завдовжки 1,2 м за 3 с. Яка середня швидкість?",
+        options: ["0,4 м/с", "3,6 м/с", "2,5 м/с", "4 м/с"],
+        correct: 0,
+        hint: "Шлях поділіть на час: 1,2 : 3.",
+        explain: "1,2 м : 3 с = 0,4 м/с.",
+      },
+      4: {
+        q: "Чому секундомір у моделі показує час точніше, ніж у руці?",
+        options: [
+          "він вмикається й вимикається сам, без запізнення",
+          "він показує більше секунд",
+          "кулька котиться швидше",
+          "лінійка в моделі точніша",
+        ],
+        correct: 0,
+        hint: "Подумайте, хто натискає кнопки секундоміра.",
+        explain:
+          "У моделі секундомір вмикається з початком руху й вимикається в кінці без запізнення.",
+      },
+    },
+    4: {
+      0: {
+        q: "Який рух називають нерівномірним?",
+        options: [
+          "тіло за однакові проміжки часу проходить різні шляхи",
+          "тіло за однакові проміжки часу проходить однакові шляхи",
+          "тіло стоїть на місці",
+        ],
+        correct: 0,
+        hint: "Кулька на площині котиться все швидше. Який це рух?",
+        explain: "Так, швидкість кульки змінюється.",
+      },
+      3: {
+        q: "Коли вмикається секундомір у моделі?",
+        options: [
+          "коли кулька починає рух",
+          "коли кулька зупинилась",
+          "коли ви обираєте шлях",
+        ],
+        correct: 0,
+        hint: "Подивіться на секундомір після кнопки «Пуск».",
+        explain:
+          "Секундомір вмикається з початком руху й вимикається, коли кулька дійшла до кінця шляху.",
+      },
+    },
+    5: {
+      1: {
+        q: "Що вимірюють лінійкою в моделі?",
+        options: [
+          { text: "шлях l", emoji: "↔️" },
+          { text: "час t", emoji: "⏳" },
+        ],
+        correct: 0,
+        hint: "Лінійка має сантиметри.",
+        explain: "Лінійкою вимірюють довжину шляху.",
+      },
+    },
+  },
   simulation: {
     3: {
       0: {
@@ -328,6 +402,13 @@ const GHOST_SIM: GhostItem[] = [
   { t: "angle", x: 437, y: 229, r: 0, s: 1 },
 ];
 
+/** Модель: площина, кулька вгорі, кут нахилу */
+const GHOST_MODEL: GhostItem[] = [
+  { t: "ramp", x: 300, y: 200, r: 12, s: 1 },
+  { t: "ball", x: 196, y: 160, r: 0, s: 1 },
+  { t: "angle", x: 437, y: 229, r: 0, s: 1 },
+];
+
 /* ---------------- налаштування за рівнями ---------------- */
 
 type Cfg = {
@@ -353,6 +434,31 @@ const SIM_CFG: Record<3 | 4 | 5, Pick<Cfg, "blocks" | "labels">> = {
     blocks: ["ramp", "box", "arrow"],
     labels: ["шлях l"],
   },
+};
+
+/** Набір блоків для власної моделі (кулька на похилій площині із секундоміром) */
+const MODEL_CFG: Record<3 | 4 | 5, Pick<Cfg, "blocks" | "labels">> = {
+  3: {
+    blocks: ["ramp", "ball", "angle", "arrow", "stopwatch", "mark"],
+    labels: ["площина", "кулька", "шлях l", "кут α", "секундомір", "початок", "кінець"],
+  },
+  4: {
+    blocks: ["ramp", "ball", "angle", "arrow"],
+    labels: ["площина", "кулька", "шлях l", "кут α"],
+  },
+  5: {
+    blocks: ["ramp", "ball", "arrow"],
+    labels: ["шлях l"],
+  },
+};
+
+const MODEL_BLOCK_NAMES: Record<string, string> = {
+  ramp: "Площина",
+  ball: "Кулька",
+  angle: "Кут α",
+  stopwatch: "Секундомір",
+  arrow: "Шлях l",
+  mark: "Позначка",
 };
 
 const SIM_BLOCK_NAMES: Record<string, string> = {
@@ -418,7 +524,9 @@ function sheetName(v: AverageSpeedVariant): string {
     ? "Середня швидкість (ООП)"
     : v === "video"
       ? "Середня швидкість (відео, ООП)"
-      : "Середня швидкість (симуляція, ООП)";
+      : v === "model"
+        ? "Середня швидкість (модель, ООП)"
+        : "Середня швидкість (симуляція, ООП)";
 }
 
 function Sub({ children }: { children: ReactNode }) {
@@ -429,19 +537,25 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
   const level = useOopLevel();
   const lv: 3 | 4 | 5 = level === 5 ? 5 : level === 4 ? 4 : 3;
   const sim = variant === "simulation";
-  const cfg: Cfg = sim ? { ...CFG[lv], ...SIM_CFG[lv] } : CFG[lv];
+  const model = variant === "model";
+  const cfg: Cfg = sim
+    ? { ...CFG[lv], ...SIM_CFG[lv] }
+    : model
+      ? { ...CFG[lv], ...MODEL_CFG[lv] }
+      : CFG[lv];
   const tests = getTests(variant, lv);
-  const err = sim
+  const err = model
+    ? {
+        time: "кулька щоразу котиться трохи по-різному",
+        noise: "колір кульки",
+        noise3: "гучність звуку",
+      }
+    : sim
     ? { time: "запізнення секундоміра на телефоні", noise: "колір предмета", noise3: "розмір вікна симуляції" }
     : variant === "video"
       ? { time: "зупинка відео не в той момент", noise: "колір кульки", noise3: "гучність у відео" }
       : { time: "запізнення секундоміра", noise: "колір кульки", noise3: "яскраве світло" };
-  const body =
-    variant === "instruments"
-      ? "кульки"
-      : variant === "video"
-        ? "кульки"
-        : "предмета";
+  const body = sim ? "предмета" : "кульки";
 
   return (
     <LabForm sheetName={sheetName(variant)}>
@@ -455,6 +569,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             "Ви дивитесь відео, де кулька скочується жолобом. "}
           {variant === "simulation" &&
             "У симуляції предмет з’їжджає похилою площиною. "}
+          {model && "У моделі кулька скочується похилою площиною. "}
           Ми вимірюємо <strong>шлях l</strong> і <strong>час t</strong>. Потім
           знаходимо <strong>середню швидкість</strong>.
         </p>
@@ -507,6 +622,36 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
                     "Поставити відео на паузу в кінці руху",
                     "Записати шлях l і час t",
                     "Повторити для другого досліду",
+                  ]}
+                />
+              </>
+            )}
+          </>
+        )}
+
+        {model && (
+          <>
+            {lv < 5 ? (
+              <ol className="list-decimal space-y-1 pl-6">
+                <li>Оберіть шлях кнопкою: 60, 80 або 100 см.</li>
+                <li>Прочитайте шлях l за лінійкою. Лінійка показує сантиметри.</li>
+                <li>
+                  Натисніть «Пуск». Секундомір сам увімкнеться, коли кулька
+                  рушить, і сам вимкнеться в кінці.
+                </li>
+                <li>Не змінюйте шлях під час усіх дослідів.</li>
+              </ol>
+            ) : (
+              <>
+                <p>Розставте кроки досліду в правильному порядку:</p>
+                <OrderSteps
+                  id="oop_steps"
+                  steps={[
+                    "Обрати шлях l",
+                    "Прочитати шлях l за лінійкою",
+                    "Натиснути «Пуск»",
+                    "Записати час із секундоміра",
+                    "Повторити дослід",
                   ]}
                 />
               </>
@@ -578,6 +723,20 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
               <Sub>2</Sub>).
             </p>
             <Simulation src={VIDEO_VARIANT_VIDEO} title="Відеоексперимент" />
+          </>
+        )}
+        {model && (
+          <>
+            <ol className="list-decimal space-y-1 pl-6">
+              <li>Оберіть шлях і прочитайте l за лінійкою (в метрах).</li>
+              <li>
+                Натисніть «Пуск». Запишіть час t<Sub>1</Sub> із секундоміра.
+              </li>
+              <li>
+                Натисніть «Пуск» ще раз. Це час t<Sub>2</Sub>.
+              </li>
+            </ol>
+            <RampBench stopwatch simple printable={false} />
           </>
         )}
         {variant === "simulation" && (
@@ -723,7 +882,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
         <p>Перепишіть відповіді в таблицю.</p>
         <Hint title="Перевірте себе">
           <p>
-            {sim ? "Предмет на площині" : "Кулька на жолобі"} рухається
+            {sim ? "Предмет на площині" : model ? "Кулька на площині" : "Кулька на жолобі"} рухається
             повільніше за людину, що йде пішки (≈ 1,5 м/с). Якщо вийшли сотні
             м/с — перевірте одиниці.
           </p>
@@ -738,18 +897,20 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
           {variant === "video" && "Складіть схему досліду з відео з блоків. "}
           {variant === "simulation" &&
             "Складіть схему досліду з симуляції з блоків: площина, предмет і кут. "}
+          {model &&
+            "Складіть схему досліду з моделі з блоків: площина, кулька і кут. "}
           {lv >= 4 && "Світлі блоки на полотні — це зразок. "}
           Позначте шлях <strong>l</strong>.{" "}
-          {variant === "simulation"
-            ? "Замість схеми можна додати знімок екрана симуляції."
+          {variant === "simulation" || model
+            ? `Замість схеми можна додати знімок екрана ${model ? "моделі" : "симуляції"}.`
             : "Замість схеми можна додати фото."}
         </p>
         <Need
           ids={["oop_scheme"]}
           or="figure img"
           text={
-            sim
-              ? "Складіть схему з блоків або додайте знімок екрана симуляції."
+            sim || model
+              ? `Складіть схему з блоків або додайте знімок екрана ${model ? "моделі" : "симуляції"}.`
               : "Складіть схему з блоків або додайте фото установки."
           }
         />
@@ -760,11 +921,13 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
             variant === "instruments" ? "Фото вашої установки" : "Знімок екрана"
           }
           blocks={cfg.blocks}
-          blockNames={sim ? SIM_BLOCK_NAMES : undefined}
+          blockNames={sim ? SIM_BLOCK_NAMES : model ? MODEL_BLOCK_NAMES : undefined}
           labels={cfg.labels}
           ghost={
             cfg.ghost
-              ? (sim ? GHOST_SIM : GHOST).filter((g) => cfg.blocks.includes(g.t))
+              ? (sim ? GHOST_SIM : model ? GHOST_MODEL : GHOST).filter((g) =>
+                  cfg.blocks.includes(g.t),
+                )
               : undefined
           }
           ghostDefault={cfg.ghost}

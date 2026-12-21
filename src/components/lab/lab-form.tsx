@@ -467,27 +467,47 @@ const COPIED_STYLE_PROPS = [
 ] as const;
 
 /**
+ * Позначає всі <input>/<textarea> сторінки унікальним номером перед
+ * знімком (копія для html2canvas успадковує атрибути). Повертає функцію,
+ * що прибирає позначки.
+ */
+function tagPdfFields(root: HTMLElement): () => void {
+  const fields = Array.from(
+    root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input, textarea",
+    ),
+  );
+  fields.forEach((el, i) => el.setAttribute("data-pdf-fi", String(i)));
+  return () => fields.forEach((el) => el.removeAttribute("data-pdf-fi"));
+}
+
+/**
  * Замінює в переданому документі (клоні для знімку) усі текстові
  * <input> та <textarea> на <div>, у який вписано значення з живої сторінки.
  * Символи переносу рядків перетворюються на <br>, висота блоку росте
  * разом з текстом — тож нічого не ховається за межами поля.
  */
 function replaceFieldsWithDivs(liveRoot: HTMLElement, clonedDoc: Document) {
+  // Поля зіставляємо за позначкою data-pdf-fi (див. tagPdfFields), а не за
+  // порядком: частина полів (повзунки моделі, підпис у конструкторі схеми)
+  // лежить в блоках data-html2canvas-ignore і в копію не потрапляє — за
+  // порядком значення з'їжджали б у чужі поля.
   const liveFields = Array.from(
     liveRoot.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      "input, textarea",
+      "input[data-pdf-fi], textarea[data-pdf-fi]",
     ),
   );
-  const clonedFields = Array.from(
-    clonedDoc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      "input, textarea",
-    ),
-  );
+  const clonedByIndex = new Map<string, HTMLInputElement | HTMLTextAreaElement>();
+  clonedDoc
+    .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input[data-pdf-fi], textarea[data-pdf-fi]",
+    )
+    .forEach((el) => clonedByIndex.set(el.getAttribute("data-pdf-fi") ?? "", el));
   const view = clonedDoc.defaultView;
   if (!view) return;
 
-  liveFields.forEach((liveEl, i) => {
-    const clonedEl = clonedFields[i];
+  liveFields.forEach((liveEl) => {
+    const clonedEl = clonedByIndex.get(liveEl.getAttribute("data-pdf-fi") ?? "");
     if (!clonedEl) return;
     const isTextarea = liveEl.tagName === "TEXTAREA";
     if (
@@ -991,6 +1011,8 @@ export function LabForm({
     const prevScrollX = window.scrollX;
     const prevScrollY = window.scrollY;
     window.scrollTo(0, 0);
+    // Позначки полів для зіставлення «жива сторінка ↔ копія» в onclone
+    const untagFields = tagPdfFields(element);
 
     try {
       const pdf = new jsPDF({
@@ -1214,6 +1236,7 @@ export function LabForm({
       );
       window.print();
     } finally {
+      untagFields();
       if (actionsRef.current)
         actionsRef.current.style.visibility = prevVisibility ?? "visible";
       pdfHideEls.forEach((el, i) => {
