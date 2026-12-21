@@ -736,7 +736,7 @@ export function OopAverageSpeed({ variant }: { variant: AverageSpeedVariant }) {
                 Натисніть «Пуск» ще раз. Це час t<Sub>2</Sub>.
               </li>
             </ol>
-            <RampBench stopwatch simple printable={false} />
+            <RampBench stopwatch simple />
           </>
         )}
         {variant === "simulation" && (
