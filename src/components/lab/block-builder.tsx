@@ -393,6 +393,76 @@ export const BLOCKS: Record<string, BlockDef> = {
       </>
     ),
   },
+  spring: {
+    label: "Пружина",
+    at: { x: 152, y: 218 },
+    w: 28,
+    h: 90,
+    draw: () => (
+      <>
+        <path
+          d="M 0 -42 L 0 -36 L 9 -31 L -9 -23 L 9 -15 L -9 -7 L 9 1 L -9 9 L 9 17 L -9 25 L 0 30 L 0 38"
+          fill="none"
+          stroke="#4b5563"
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
+        <circle cy={41} r={3.5} fill="none" stroke="#4b5563" strokeWidth={2} />
+      </>
+    ),
+  },
+  body: {
+    label: "Тіло на нитці",
+    at: { x: 152, y: 290 },
+    w: 36,
+    h: 56,
+    draw: () => (
+      <>
+        <line x1={0} y1={-22} x2={0} y2={-8} stroke={STROKE} strokeWidth={1.8} />
+        <rect
+          x={-14}
+          y={-8}
+          width={28}
+          height={28}
+          rx={8}
+          fill="#c2410c"
+          stroke={STROKE}
+          strokeWidth={2}
+        />
+        <ellipse cx={-5} cy={0} rx={4} ry={2.5} fill="#fdba74" />
+      </>
+    ),
+  },
+  beaker: {
+    label: "Циліндр з водою",
+    at: { x: 300, y: 238 },
+    w: 64,
+    h: 126,
+    draw: () => (
+      <>
+        <rect x={-24} y={-8} width={48} height={66} fill="#bae6fd" opacity={0.85} />
+        <line x1={-24} y1={-8} x2={24} y2={-8} stroke="#0284c7" strokeWidth={2} />
+        <path
+          d="M -26 -60 L -26 60 L 26 60 L 26 -60"
+          fill="none"
+          stroke={STROKE}
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
+        {Array.from({ length: 9 }, (_, i) => (
+          <line
+            key={i}
+            x1={26}
+            y1={-48 + i * 12}
+            x2={i % 2 === 0 ? 17 : 21}
+            y2={-48 + i * 12}
+            stroke={STROKE}
+            strokeWidth={1.5}
+          />
+        ))}
+      </>
+    ),
+  },
 };
 
 export const BLOCK_ORDER = [
@@ -408,6 +478,9 @@ export const BLOCK_ORDER = [
   "box",
   "angle",
   "phone",
+  "spring",
+  "body",
+  "beaker",
 ] as const;
 
 function itemBox(it: Item): { w: number; h: number } {
