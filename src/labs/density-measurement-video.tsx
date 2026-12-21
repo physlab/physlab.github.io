@@ -13,6 +13,8 @@ import { Formula } from "@/components/formula";
 import overflowVesselScheme from "@/assets/density-measurement-overflow-vessel.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopDensity } from "@/components/lab/oop-density";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/V0neZn6CZhE";
 
@@ -22,6 +24,8 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopDensity variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Густина речовини (відео)">
       <StudentBlock />

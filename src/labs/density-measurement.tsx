@@ -14,6 +14,8 @@ import volumeMethodScheme from "@/assets/density-measurement-volume-method.png";
 import overflowVesselScheme from "@/assets/density-measurement-overflow-vessel.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopDensity } from "@/components/lab/oop-density";
 
 const ROWS = [
   { id: "solid", label: "Тверде тіло" },
@@ -21,6 +23,12 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopDensity variant="instruments" media={<Figure
+          src={volumeMethodScheme}
+          alt="Визначення об'єму твердого тіла за різницею рівнів води в мірній посудині до і після занурення"
+          className="w-full max-w-lg mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Густина речовини">
       <StudentBlock />

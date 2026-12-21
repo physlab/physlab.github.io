@@ -14,6 +14,8 @@ import airScheme from "@/assets/hydrostatic-weighing-air-scheme.png";
 import waterScheme from "@/assets/hydrostatic-weighing-water-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHydrostatic } from "@/components/lab/oop-hydrostatic";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/uhqfbuSggkU";
 
@@ -23,6 +25,8 @@ const BODIES = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHydrostatic variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Гідростатичне зважування (відео)">
       <StudentBlock />

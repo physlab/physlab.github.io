@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHydroForce } from "@/components/lab/oop-hydro-force";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/buoyancy/latest/buoyancy_all.html";
@@ -22,6 +24,8 @@ const BODIES = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHydroForce variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Buoyancy" />} />;
   return (
     <LabForm sheetName="Гідростатичне зважування (симуляція)">
       <StudentBlock />

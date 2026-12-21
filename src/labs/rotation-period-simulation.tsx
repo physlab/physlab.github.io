@@ -12,11 +12,15 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopRotation } from "@/components/lab/oop-rotation";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/gravity-and-orbits/latest/gravity-and-orbits_all.html?locale=uk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopRotation variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Gravity and Orbits" />} />;
   return (
     <LabForm sheetName="Період обертання (симуляція)">
       <StudentBlock />

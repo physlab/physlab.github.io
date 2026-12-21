@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSpringElasticity } from "@/components/lab/oop-spring-elasticity";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/masses-and-springs/latest/masses-and-springs_all.html";
@@ -27,6 +29,8 @@ const TRIALS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSpringElasticity variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Masses & Springs" />} />;
   return (
     <LabForm sheetName="Пружні властивості пружини (симуляція)">
       <StudentBlock />

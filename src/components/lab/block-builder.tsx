@@ -476,6 +476,147 @@ export const BLOCKS: Record<string, BlockDef> = {
       </>
     ),
   },
+  /* ---- блоки для ООП-бланків робіт № 2–8 і експериментальної № 1 (7 клас) ---- */
+  balance: {
+    label: "Терези",
+    at: { x: 300, y: 228 },
+    w: 220,
+    h: 110,
+    draw: () => (
+      <>
+        <rect x={-50} y={44} width={100} height={10} rx={3} fill="#9ca3af" stroke={STROKE} strokeWidth={2} />
+        <line x1={0} y1={44} x2={0} y2={-40} stroke={STROKE} strokeWidth={4} />
+        <polygon points="-6,-40 6,-40 0,-50" fill={STROKE} />
+        <line x1={-90} y1={-40} x2={90} y2={-40} stroke={STROKE} strokeWidth={4} strokeLinecap="round" />
+        <line x1={0} y1={-46} x2={0} y2={-20} stroke="#dc2626" strokeWidth={2} />
+        <line x1={-90} y1={-40} x2={-105} y2={0} stroke={STROKE} strokeWidth={1.5} />
+        <line x1={-90} y1={-40} x2={-75} y2={0} stroke={STROKE} strokeWidth={1.5} />
+        <line x1={90} y1={-40} x2={75} y2={0} stroke={STROKE} strokeWidth={1.5} />
+        <line x1={90} y1={-40} x2={105} y2={0} stroke={STROKE} strokeWidth={1.5} />
+        <path d="M -110 0 Q -90 14 -70 0 Z" fill="#d1d5db" stroke={STROKE} strokeWidth={2} />
+        <path d="M 70 0 Q 90 14 110 0 Z" fill="#d1d5db" stroke={STROKE} strokeWidth={2} />
+      </>
+    ),
+  },
+  weight: {
+    label: "Гиря",
+    at: { x: 390, y: 214 },
+    w: 30,
+    h: 34,
+    draw: () => (
+      <>
+        <rect x={-4} y={-15} width={8} height={7} rx={2} fill="#b45309" stroke={STROKE} strokeWidth={1.5} />
+        <path d="M -12 -8 L 12 -8 L 14 14 L -14 14 Z" fill="#d97706" stroke={STROKE} strokeWidth={2} strokeLinejoin="round" />
+      </>
+    ),
+  },
+  glass: {
+    label: "Склянка",
+    at: { x: 210, y: 210 },
+    w: 44,
+    h: 56,
+    draw: () => (
+      <>
+        <path d="M -18 -2 L 18 -2 L 15 24 L -15 24 Z" fill="#bae6fd" opacity={0.85} />
+        <path d="M -20 -26 L -16 26 L 16 26 L 20 -26" fill="none" stroke={STROKE} strokeWidth={2.5} strokeLinejoin="round" />
+      </>
+    ),
+  },
+  dynamometer: {
+    label: "Динамометр",
+    at: { x: 420, y: 200, r: 90 },
+    w: 30,
+    h: 120,
+    draw: () => (
+      <>
+        <circle cy={-60} r={6} fill="none" stroke={STROKE} strokeWidth={2} />
+        <rect x={-12} y={-54} width={24} height={92} rx={4} fill="#e0f2fe" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 8 }, (_, i) => (
+          <line key={i} x1={-12} y1={-44 + i * 10} x2={i % 2 ? -5 : -2} y2={-44 + i * 10} stroke={STROKE} strokeWidth={1.3} />
+        ))}
+        <line x1={4} y1={-48} x2={4} y2={30} stroke="#4b5563" strokeWidth={1.5} />
+        <rect x={-6} y={8} width={14} height={4} fill="#dc2626" />
+        <line x1={0} y1={38} x2={0} y2={50} stroke={STROKE} strokeWidth={2} />
+        <path d="M 0 50 q 7 0 7 7 q 0 6 -6 6" fill="none" stroke={STROKE} strokeWidth={2} />
+      </>
+    ),
+  },
+  ruler: {
+    label: "Лінійка",
+    at: { x: 300, y: 300 },
+    w: 240,
+    h: 26,
+    draw: () => (
+      <>
+        <rect x={-115} y={-10} width={230} height={20} rx={2} fill="#fde68a" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 23 }, (_, i) => (
+          <line key={i} x1={-110 + i * 10} y1={-10} x2={-110 + i * 10} y2={i % 5 === 0 ? 0 : -4} stroke={STROKE} strokeWidth={1.2} />
+        ))}
+      </>
+    ),
+  },
+  circle: {
+    label: "Коло на аркуші",
+    at: { x: 300, y: 250 },
+    w: 220,
+    h: 80,
+    draw: () => (
+      <>
+        <polygon points="-110,30 70,30 110,-30 -70,-30" fill="#ffffff" stroke={STROKE} strokeWidth={2} />
+        <ellipse cx={0} cy={0} rx={70} ry={20} fill="none" stroke="#2563eb" strokeWidth={2.5} />
+        <circle r={3} fill="#2563eb" />
+        <line x1={0} y1={0} x2={70} y2={0} stroke="#2563eb" strokeWidth={1.5} strokeDasharray="4 3" />
+        <text x={30} y={-5} fontSize={14} fontWeight={700} fontStyle="italic" fill="#2563eb" fontFamily="serif">R</text>
+      </>
+    ),
+  },
+  thread: {
+    label: "Нитка з кулькою",
+    at: { x: 175, y: 205 },
+    w: 40,
+    h: 130,
+    draw: () => (
+      <>
+        <line x1={0} y1={-60} x2={0} y2={50} stroke={STROKE} strokeWidth={1.6} />
+        <circle cy={-60} r={3} fill={STROKE} />
+        <circle cy={58} r={9} fill="#2563eb" stroke={STROKE} strokeWidth={2} />
+        <ellipse cx={-3} cy={55} rx={3} ry={2} fill="#93c5fd" />
+      </>
+    ),
+  },
+  hand: {
+    label: "Рука",
+    at: { x: 300, y: 90 },
+    w: 50,
+    h: 50,
+    draw: () => (
+      <>
+        <path d="M -16 -20 L -16 6 Q -16 20 0 20 Q 16 20 16 6 L 16 -8 M -16 -10 L -16 -22 M -8 -12 L -8 -24 M 0 -12 L 0 -25 M 8 -12 L 8 -22" fill="#fcd9b6" stroke={STROKE} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  beads: {
+    label: "Малі тіла в ряд",
+    at: { x: 300, y: 280 },
+    w: 210,
+    h: 24,
+    draw: () => (
+      <>
+        {Array.from({ length: 10 }, (_, i) => (
+          <circle key={i} cx={-90 + i * 20} r={9.5} fill="#a3e635" stroke={STROKE} strokeWidth={1.5} />
+        ))}
+      </>
+    ),
+  },
+  board: {
+    label: "Дошка",
+    at: { x: 300, y: 270 },
+    w: 420,
+    h: 22,
+    draw: () => (
+      <rect x={-205} y={-8} width={410} height={16} rx={2} fill="#d6a76c" stroke={STROKE} strokeWidth={2} />
+    ),
+  },
 };
 
 export const BLOCK_ORDER = [
@@ -495,6 +636,16 @@ export const BLOCK_ORDER = [
   "cord",
   "body",
   "beaker",
+  "balance",
+  "weight",
+  "glass",
+  "dynamometer",
+  "ruler",
+  "circle",
+  "thread",
+  "hand",
+  "beads",
+  "board",
 ] as const;
 
 function itemBox(it: Item): { w: number; h: number } {

@@ -13,8 +13,16 @@ import { Formula } from "@/components/formula";
 import experimentScheme from "@/assets/sliding-friction-experiment-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFriction } from "@/components/lab/oop-friction";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFriction variant="instruments" media={<Figure
+          src={experimentScheme}
+          alt="Брусок рівномірно рухається по дошці, до нього приєднаний динамометр; показані сили N, Fпруж, Fтяж, Fтертя ковз та швидкість v"
+          className="w-full max-w-lg mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Коефіцієнт тертя ковзання">
       <StudentBlock />

@@ -12,6 +12,8 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopMass } from "@/components/lab/oop-mass";
 
 const ROWS = [
   { id: "body1", label: "Тіло 1" },
@@ -21,6 +23,8 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopMass variant="instruments" />;
   return (
     <LabForm sheetName="Вимірювання мас тіл">
       <StudentBlock />

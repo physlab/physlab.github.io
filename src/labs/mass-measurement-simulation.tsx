@@ -13,6 +13,8 @@ import { Formula } from "@/components/formula";
 import { BalanceBench } from "@/components/lab/balance-bench";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopMass } from "@/components/lab/oop-mass";
 
 const ROWS = [
   { id: "body1", label: "Тіло 1" },
@@ -22,6 +24,8 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopMass variant="simulation" media={<BalanceBench />} />;
   return (
     <LabForm sheetName="Вимірювання мас тіл (симуляція)">
       <StudentBlock />

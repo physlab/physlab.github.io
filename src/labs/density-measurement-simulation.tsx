@@ -13,6 +13,8 @@ import { Formula } from "@/components/formula";
 import { DensityBench } from "@/components/lab/density-bench";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopDensity } from "@/components/lab/oop-density";
 
 const ROWS = [
   { id: "solid", label: "Тверде тіло" },
@@ -33,6 +35,8 @@ const DENSITY_TABLE = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopDensity variant="simulation" media={<DensityBench />} />;
   return (
     <LabForm sheetName="Густина речовини (симуляція)">
       <StudentBlock />

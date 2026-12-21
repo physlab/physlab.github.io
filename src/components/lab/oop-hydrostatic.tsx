@@ -15,6 +15,7 @@ import { Choice, OrderSteps, WordBank } from "./oop";
 import { OopTest, type TestQuestion } from "./oop-test";
 import { BlockBuilder, type GhostItem } from "./block-builder";
 import { HydroBench } from "./hydro-bench";
+import { OopMedia, oopSheet, type OopVariant } from "./oop-kit";
 import { useOopLevel } from "./oop-context";
 import airScheme from "@/assets/hydrostatic-weighing-air-scheme.png";
 
@@ -196,13 +197,14 @@ const GHOST: GhostItem[] = [
   { t: "beaker", x: 300, y: 238, r: 0, s: 1 },
 ];
 
-export function OopHydrostatic() {
+export function OopHydrostatic({ variant = "model", media }: { variant?: OopVariant; media?: ReactNode } = {}) {
+  const model = variant === "model";
   const level = useOopLevel();
   const lv: 3 | 4 | 5 = level === 5 ? 5 : level === 4 ? 4 : 3;
   const cfg = CFG[lv];
 
   return (
-    <LabForm sheetName="Гідростатичне зважування (модель, ООП)">
+    <LabForm sheetName={model ? "Гідростатичне зважування (модель, ООП)" : oopSheet("Гідростатичне зважування", variant)}>
       <StudentBlock />
 
       {/* 1. Що ми робимо */}
@@ -221,14 +223,14 @@ export function OopHydrostatic() {
         {lv < 5 ? (
           <ol className="list-decimal space-y-1 pl-6">
             <li>
-              Оберіть «1. Без тіла». Прочитайте довжину пружини l<Sub>0</Sub> і
+              {model ? "Оберіть «1. Без тіла». " : "Без тіла: "}Прочитайте довжину пружини l<Sub>0</Sub> і
               об’єм води V<Sub>0</Sub>.
             </li>
             <li>
-              Оберіть «2. Тіло в повітрі». Зачекайте. Прочитайте l<Sub>1</Sub>.
+              {model ? "Оберіть «2. Тіло в повітрі». " : "Підвісьте тіло до пружини. "}Зачекайте. Прочитайте l<Sub>1</Sub>.
             </li>
             <li>
-              Оберіть «3. Тіло у воді». Зачекайте. Прочитайте l<Sub>2</Sub> і
+              {model ? "Оберіть «3. Тіло у воді». " : "Повністю занурте тіло у воду. "}Зачекайте. Прочитайте l<Sub>2</Sub> і
               об’єм V.
             </li>
           </ol>
@@ -254,7 +256,7 @@ export function OopHydrostatic() {
           ids={["l0", "l1", "l2", "V0", "V"]}
           text="Впишіть у таблицю довжини пружини l₀, l₁, l₂ та об’єми V₀ і V."
         />
-        <HydroBench simple />
+        {model ? <HydroBench simple /> : <OopMedia variant={variant} media={media} />}
         <p>
           <strong>Запишіть результати в таблицю.</strong> Довжини — у
           сантиметрах, об’єми — у см³. Зчитуйте, коли пружина заспокоїлась.
@@ -299,7 +301,7 @@ export function OopHydrostatic() {
             </tr>
           </tbody>
         </LabTable>
-        <Hint title="Як зчитати значення">
+        {model && <Hint title="Як зчитати значення">
           <p>
             Довжина пружини — це число на лінійці напроти червоної лінії, яка
             йде від кінця пружини. Те саме число видно в лупі.
@@ -308,7 +310,7 @@ export function OopHydrostatic() {
             Об’єм води — число на шкалі циліндра напроти рівня води (червона
             лінія).
           </p>
-        </Hint>
+        </Hint>}
       </Section>
 
       {/* 3. Обчислення — крок за кроком */}
@@ -379,17 +381,17 @@ export function OopHydrostatic() {
         <p>
           Складіть схему установки з блоків: штатив, пружина, тіло, циліндр з
           водою.{lv >= 4 && " Світлі блоки на полотні — це зразок."} Замість
-          схеми можна додати знімок екрана моделі.
+          схеми можна додати {variant === "instruments" ? "фото установки" : model ? "знімок екрана моделі" : "знімок екрана"}.
         </p>
         <Need
           ids={["oop_scheme"]}
           or="figure img"
-          text="Складіть схему з блоків або додайте знімок екрана моделі."
+          text="Складіть схему з блоків або додайте фото чи знімок екрана."
         />
         <BlockBuilder
           id="oop_scheme"
           label="Схема установки з блоків"
-          photoLabel="Знімок екрана"
+          photoLabel={variant === "instruments" ? "Фото установки" : "Знімок екрана"}
           blocks={cfg.blocks}
           blockNames={BLOCK_NAMES}
           labels={cfg.labels}

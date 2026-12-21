@@ -13,6 +13,8 @@ import { Formula } from "@/components/formula";
 import { PressureBench } from "@/components/lab/pressure-bench";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPressure } from "@/components/lab/oop-pressure";
 
 const WEIGHT_ROWS = [
   { id: "block", label: "Брусок" },
@@ -21,6 +23,8 @@ const WEIGHT_ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPressure variant="simulation" media={<PressureBench />} />;
   return (
     <LabForm sheetName="Тиск твердого тіла (симуляція)">
       <StudentBlock />

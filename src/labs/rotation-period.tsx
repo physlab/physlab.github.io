@@ -13,10 +13,18 @@ import techniqueScheme from "@/assets/rotation-period-technique-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 import { Formula } from "@/components/formula";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopRotation } from "@/components/lab/oop-rotation";
 
 const REVOLUTIONS = 10;
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopRotation variant="instruments" media={<Figure
+          src={techniqueScheme}
+          alt="Обертання тіла на нитці над намальованим колом"
+          className="w-full max-w-xs mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Період обертання">
       <StudentBlock />

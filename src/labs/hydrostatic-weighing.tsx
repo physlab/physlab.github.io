@@ -14,6 +14,8 @@ import airScheme from "@/assets/hydrostatic-weighing-air-scheme.png";
 import waterScheme from "@/assets/hydrostatic-weighing-water-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopHydrostatic } from "@/components/lab/oop-hydrostatic";
 
 const BODIES = [
   { id: "body1", label: "Тіло 1 (наприклад, пластилін)" },
@@ -21,6 +23,12 @@ const BODIES = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopHydrostatic variant="instruments" media={<Figure
+          src={airScheme}
+          alt="Рис. 1. Тіло підвішене на пружині в повітрі; діють сила пружності та сила тяжіння"
+          className="w-full max-w-xs mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Гідростатичне зважування">
       <StudentBlock />

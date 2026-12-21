@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFloating } from "@/components/lab/oop-floating";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/buoyancy/latest/buoyancy_all.html";
@@ -23,6 +25,8 @@ const TRIALS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFloating variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Buoyancy" />} />;
   return (
     <LabForm sheetName="Умови плавання тіл (симуляція)">
       <StudentBlock />

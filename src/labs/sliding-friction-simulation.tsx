@@ -12,11 +12,18 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFriction } from "@/components/lab/oop-friction";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_all.html";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFriction variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Forces and Motion — Basics"
+        />} />;
   return (
     <LabForm sheetName="Коефіцієнт тертя ковзання (симуляція)">
       <StudentBlock />

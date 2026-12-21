@@ -4,6 +4,9 @@ import { Choice, OrderSteps, WordBank } from "./oop";
 import { OopTest, type TestQuestion } from "./oop-test";
 import { BlockBuilder, type GhostItem } from "./block-builder";
 import { FloatBench } from "./float-bench";
+import { OopMedia, oopSheet, type OopVariant } from "./oop-kit";
+import type { ReactNode } from "react";
+
 import { useOopLevel } from "./oop-context";
 import { OOP_GRADING_FLOATING } from "@/labs/grading";
 
@@ -38,7 +41,9 @@ const GHOST: GhostItem[] = [
   { t: "body", x: 250, y: 250, r: 0, s: 1 },
 ];
 
-export function OopFloating() {
+export function OopFloating({ variant = "model", media }: { variant?: OopVariant; media?: ReactNode } = {}) {
+  const model = variant === "model";
+  const photo = variant === "instruments" ? "фото установки" : "знімок екрана";
   const level = useOopLevel();
   const lv: 3 | 4 | 5 = level === 5 ? 5 : level === 4 ? 4 : 3;
   const trials = lv === 5
@@ -47,14 +52,14 @@ export function OopFloating() {
   const ids = (p: string) => trials.map((t) => `${p}${t.n}`);
 
   return (
-    <LabForm sheetName="Умови плавання тіл (модель, ООП)" oopGrading={OOP_GRADING_FLOATING}>
+    <LabForm sheetName={model ? "Умови плавання тіл (модель, ООП)" : oopSheet("Умови плавання тіл", variant)} oopGrading={OOP_GRADING_FLOATING}>
       <StudentBlock />
 
       <Section title="Що ми робимо">
         <p>Ми насипаємо пісок у пробірку й опускаємо її у воду. Дивимось: вона тоне чи плаває.</p>
         {lv < 5 ? (
           <ol className="list-decimal space-y-1 pl-6">
-            <li>Оберіть, скільки піску.</li>
+            <li>{model ? "Оберіть, скільки піску." : "Насипте в пробірку пісок."}</li>
             <li>Опустіть пробірку у воду. Подивіться, що з нею.</li>
             <li>Витягніть і покладіть на терези. Прочитайте масу.</li>
           </ol>
@@ -64,9 +69,13 @@ export function OopFloating() {
       </Section>
 
       <Section title="Експеримент">
-        <Need ids={[...ids("m"), ...ids("phen")]} text="Впишіть маси та оберіть, що сталося з пробіркою." />
-        <FloatBench simple />
-        <p>Об’єм пробірки V = 20 см³.</p>
+        <Need ids={[...ids("m"), ...ids("phen"), ...(model ? [] : ["Vp"])]} text="Впишіть маси та оберіть, що сталося з пробіркою." />
+        {model ? <FloatBench simple /> : <OopMedia variant={variant} media={media} />}
+        {model ? (
+          <p>Об’єм пробірки V = 20 см³.</p>
+        ) : (
+          <p>Об’єм пробірки V = (вода з пробіркою) − (вода без пробірки) = <Cell id="Vp" /> см³</p>
+        )}
         <LabTable>
           <thead>
             <tr>{["Піску", "m, г"].map((h, i) => <HeaderCell key={h} id={`h${i + 1}`} text={h}>{h}</HeaderCell>)}</tr>
@@ -92,18 +101,18 @@ export function OopFloating() {
         )}
         {lv === 5 && <p>Рахуйте разом із дорослим.</p>}
         {trials.map((t) => (
-          <p key={t.n}>{t.sand} піску: ρ = m : 20 = <Cell id={`rho${t.n}`} /> г/см³</p>
+          <p key={t.n}>{t.sand} піску: ρ = m : {model ? "20" : "V"} = <Cell id={`rho${t.n}`} /> г/см³</p>
         ))}
         <p>Густина води — 1 г/см³.</p>
       </Section>
 
       <Section title="Схема установки">
-        <p>Складіть схему з блоків.{lv >= 4 && " Світлі блоки — це зразок."} Можна додати знімок екрана.</p>
+        <p>Складіть схему з блоків.{lv >= 4 && " Світлі блоки — це зразок."} Можна додати {photo}.</p>
         <Need ids={["oop_scheme"]} or="figure img" text="Складіть схему або додайте знімок екрана." />
         <BlockBuilder
           id="oop_scheme"
           label="Схема установки з блоків"
-          photoLabel="Знімок екрана"
+          photoLabel={variant === "instruments" ? "Фото установки" : "Знімок екрана"}
           blocks={lv === 3 ? ["beaker", "body", "arrow"] : ["beaker", "body"]}
           blockNames={{ beaker: "Циліндр з водою", body: "Пробірка", arrow: "Сила" }}
           labels={lv === 3 ? ["вода", "пробірка", "сила тяжіння", "сила Архімеда"] : ["вода", "пробірка"]}

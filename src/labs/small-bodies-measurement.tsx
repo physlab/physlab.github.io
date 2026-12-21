@@ -14,6 +14,8 @@ import peasRow from "@/assets/small-bodies-measurement-peas-row.png";
 import threadRow from "@/assets/small-bodies-measurement-thread-row.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSmallBodies } from "@/components/lab/oop-small-bodies";
 
 const ROWS = [
   { id: "pea", label: "Горошина" },
@@ -22,6 +24,12 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSmallBodies variant="instruments" media={<Figure
+          src={peasRow}
+          alt="Рис. 1. Ряд горошин, викладених впритул одна до одної, виміряний лінійкою"
+          className="w-full max-w-md mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Вимірювання розмірів малих тіл">
       <StudentBlock />

@@ -12,10 +12,14 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFriction } from "@/components/lab/oop-friction";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/s44RLBu7l2A";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFriction variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Коефіцієнт тертя ковзання (відео)">
       <StudentBlock />

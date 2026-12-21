@@ -15,6 +15,8 @@ import submergedScheme from "@/assets/floating-conditions-submerged.png";
 import surfaceScheme from "@/assets/floating-conditions-surface.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFloating } from "@/components/lab/oop-floating";
 
 const TRIALS = [
   { n: 1, label: "Дослід 1 — тіло тоне" },
@@ -23,6 +25,12 @@ const TRIALS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFloating variant="instruments" media={<Figure
+          src={sinksScheme}
+          alt="Рис. 1. Пробірка з піском лежить на дні вимірювального циліндра з водою"
+          className="w-32 mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Умови плавання тіл">
       <StudentBlock />

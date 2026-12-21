@@ -14,6 +14,8 @@ import undeformedScheme from "@/assets/spring-elasticity-undeformed.png";
 import deformedScheme from "@/assets/spring-elasticity-deformed.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSpringElasticity } from "@/components/lab/oop-spring-elasticity";
 
 const TRIALS = [
   { n: 1, m: 100, F: 1 },
@@ -23,6 +25,12 @@ const TRIALS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSpringElasticity variant="instruments" media={<Figure
+          src={deformedScheme}
+          alt="Рис. 2. Деформований гумовий шнур з підвішеним тягарцем, довжина l"
+          className="w-full max-w-xs mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Пружні властивості шнура">
       <StudentBlock />

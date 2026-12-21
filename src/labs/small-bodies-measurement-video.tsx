@@ -14,6 +14,8 @@ import peasRow from "@/assets/small-bodies-measurement-peas-row.png";
 import threadRow from "@/assets/small-bodies-measurement-thread-row.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopSmallBodies } from "@/components/lab/oop-small-bodies";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/JSSBnOcujZ8";
 
@@ -24,6 +26,8 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopSmallBodies variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Вимірювання розмірів малих тіл (відео)">
       <StudentBlock />

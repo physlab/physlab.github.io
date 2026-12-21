@@ -12,10 +12,14 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopRotation } from "@/components/lab/oop-rotation";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/6w4kB5zYIpM";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopRotation variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Період обертання (відео)">
       <StudentBlock />

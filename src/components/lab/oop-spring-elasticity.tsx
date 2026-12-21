@@ -4,6 +4,9 @@ import { Choice, OrderSteps, WordBank } from "./oop";
 import { OopTest, type TestQuestion } from "./oop-test";
 import { BlockBuilder, type GhostItem } from "./block-builder";
 import { CordBench } from "./cord-bench";
+import { OopMedia, oopSheet, type OopVariant } from "./oop-kit";
+import type { ReactNode } from "react";
+
 import { useOopLevel } from "./oop-context";
 import { OOP_GRADING_SPRING } from "@/labs/grading";
 import scheme from "@/assets/spring-elasticity-deformed.png";
@@ -28,7 +31,7 @@ const TESTS: Record<3 | 4 | 5, TestQuestion[]> = {
     q("F = 2 Н, x = 0,1 м. k = ?", ["0,2 Н/м", "20 Н/м", "2 Н/м"], 1, "k = F : x.", "2 : 0,1 = 20 Н/м."),
   ],
   5: [
-    q("Повісили тягарець. Шнур став…", [{ text: "довшим", emoji: "↕️" }, { text: "коротшим", emoji: "🤏" }], 0, "Подивіться на модель.", "Шнур розтягнувся."),
+    q("Повісили тягарець. Шнур став…", [{ text: "довшим", emoji: "↕️" }, { text: "коротшим", emoji: "🤏" }], 0, "Згадайте дослід.", "Шнур розтягнувся."),
     q("Зняли тягарець. Шнур…", [{ text: "залишився довгим", emoji: "🧵" }, { text: "повернувся", emoji: "↩️" }], 1, "Подивіться на позначку l₀.", "Шнур повернувся."),
     q("Чим міряють довжину?", [{ text: "терезами", emoji: "⚖️" }, { text: "годинником", emoji: "⏰" }, { text: "лінійкою", emoji: "📏" }], 2, "На ньому є сантиметри.", "Довжину міряють лінійкою."),
   ],
@@ -47,7 +50,9 @@ const BLOCKS_BY_LEVEL = {
   5: ["stand", "cord", "body"],
 };
 
-export function OopSpringElasticity() {
+export function OopSpringElasticity({ variant = "model", media }: { variant?: OopVariant; media?: ReactNode } = {}) {
+  const model = variant === "model";
+  const photo = variant === "instruments" ? "фото установки" : "знімок екрана";
   const level = useOopLevel();
   const lv: 3 | 4 | 5 = level === 5 ? 5 : level === 4 ? 4 : 3;
   const trials = lv === 5 ? [1, 2] : [1, 2, 3];
@@ -55,7 +60,7 @@ export function OopSpringElasticity() {
   const two = <T,>(a: T[]) => (lv === 3 ? a : a.slice(0, 2));
 
   return (
-    <LabForm sheetName="Пружні властивості шнура (модель, ООП)" oopGrading={OOP_GRADING_SPRING}>
+    <LabForm sheetName={model ? "Пружні властивості шнура (модель, ООП)" : oopSheet("Пружні властивості", variant)} oopGrading={OOP_GRADING_SPRING}>
       <StudentBlock />
 
       <Section title="Що ми робимо">
@@ -63,9 +68,9 @@ export function OopSpringElasticity() {
         <Figure src={scheme} alt="Гумовий шнур із тягарцем на штативі" className="mx-auto w-full max-w-[14rem]" />
         {lv < 5 ? (
           <ol className="list-decimal space-y-1 pl-6">
-            <li>Оберіть «Без тягарців». Прочитайте l₀.</li>
-            <li>Оберіть тягарці. Зачекайте. Прочитайте l.</li>
-            <li>Знову оберіть «Без тягарців». Подивіться на вузлик.</li>
+            <li>{model ? "Оберіть «Без тягарців». Прочитайте l₀." : "Без тягарців поміряйте довжину l₀."}</li>
+            <li>{model ? "Оберіть тягарці. Зачекайте. Прочитайте l." : "Повісьте тягарці. Зачекайте. Поміряйте довжину l."}</li>
+            <li>{model ? "Знову оберіть «Без тягарців». Подивіться на вузлик." : "Зніміть тягарці. Подивіться, чи повернулася довжина."}</li>
           </ol>
         ) : (
           <OrderSteps id="oop_steps" steps={["Прочитати l₀", "Повісити тягарець", "Прочитати l", "Зняти тягарець"]} />
@@ -74,7 +79,7 @@ export function OopSpringElasticity() {
 
       <Section title="Експеримент">
         <Need ids={["l0", ...ids("l"), "oop_return"]} text="Впишіть довжини та дайте відповідь про вузлик." />
-        <CordBench simple />
+        {model ? <CordBench simple /> : <OopMedia variant={variant} media={media} />}
         <p>Без тягарців: l₀ = <Cell id="l0" /> см</p>
         <LabTable>
           <thead>
@@ -109,12 +114,12 @@ export function OopSpringElasticity() {
       </Section>
 
       <Section title="Схема установки">
-        <p>Складіть схему з блоків.{lv >= 4 && " Світлі блоки — це зразок."} Можна додати знімок екрана.</p>
+        <p>Складіть схему з блоків.{lv >= 4 && " Світлі блоки — це зразок."} Можна додати {photo}.</p>
         <Need ids={["oop_scheme"]} or="figure img" text="Складіть схему або додайте знімок екрана." />
         <BlockBuilder
           id="oop_scheme"
           label="Схема установки з блоків"
-          photoLabel="Знімок екрана"
+          photoLabel={variant === "instruments" ? "Фото установки" : "Знімок екрана"}
           blocks={BLOCKS_BY_LEVEL[lv]}
           blockNames={{ stand: "Штатив", cord: "Гумовий шнур", body: "Тягарець", tape: "Лінійка", arrow: "Довжина" }}
           labels={two(["штатив", "гумовий шнур", "тягарець", "лінійка"])}

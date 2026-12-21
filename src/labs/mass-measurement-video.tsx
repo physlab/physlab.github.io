@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopMass } from "@/components/lab/oop-mass";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/_3H31XQEJYs";
 
@@ -23,6 +25,8 @@ const ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopMass variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Вимірювання мас тіл (відео)">
       <StudentBlock />

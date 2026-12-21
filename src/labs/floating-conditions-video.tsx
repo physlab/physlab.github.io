@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopFloating } from "@/components/lab/oop-floating";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/UCAMJ5QlWkA";
 
@@ -22,6 +24,8 @@ const TRIALS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFloating variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Умови плавання тіл (відео)">
       <StudentBlock />

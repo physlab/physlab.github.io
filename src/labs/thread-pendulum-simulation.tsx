@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPendulum } from "@/components/lab/oop-pendulum";
 
 const OSCILLATIONS = 20;
 
@@ -19,6 +21,8 @@ const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/pendulum-lab/latest/pendulum-lab_all.html?locale=uk";
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPendulum variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Pendulum Lab" />} />;
   return (
     <LabForm sheetName="Нитяний маятник (симуляція)">
       <StudentBlock />

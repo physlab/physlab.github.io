@@ -12,6 +12,8 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPressure } from "@/components/lab/oop-pressure";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/uWXVBi1a_q8";
 
@@ -22,6 +24,8 @@ const WEIGHT_ROWS = [
 ];
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPressure variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Тиск твердого тіла (відео)">
       <StudentBlock />

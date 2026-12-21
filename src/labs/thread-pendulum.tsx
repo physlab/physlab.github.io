@@ -13,10 +13,18 @@ import { Formula } from "@/components/formula";
 import setupScheme from "@/assets/thread-pendulum-setup-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopPendulum } from "@/components/lab/oop-pendulum";
 
 const OSCILLATIONS = 20;
 
 function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopPendulum variant="instruments" media={<Figure
+          src={setupScheme}
+          alt="Штатив із підвішеним на нитці маятником довжиною 1 м, під ним лінійка для вимірювання амплітуди"
+          className="w-full max-w-xs mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Нитяний маятник">
       <StudentBlock />

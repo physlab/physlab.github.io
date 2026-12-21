@@ -311,3 +311,40 @@ npm run build     # збірка сайту + офлайн-версії
 - Після повернення — сповіщення `LeaveToast` (`components/lab/leave-toast.tsx`), не зникає саме; в ООП — м'який текст без згадки про оцінку, озвучується.
 - У PDF (технічна сторінка): кількість і загальна тривалість виходів, журнал «дата час (тривалість)». У відправлення — поле `page_leaves`.
 - Тексти для учня: `GRADING_NOTES`, `OOP_NOTES` у `src/labs/grading.ts` і розділ 4 інструкції (`src/routes/instrukciya.tsx`).
+
+## 14. ООП-бланки для всіх робіт 7 класу (`oop-kit.tsx`)
+
+Кожна робота 7 класу має адаптований бланк для `?oop=3|4|5`, **один на всі варіанти** (з приладами, відео, симуляція, модель). Файл варіанта лише передає свій спосіб виконання й відео / симуляцію:
+
+```tsx
+function Content() {
+  const oop = useOopLevel();
+  if (oop) return <OopFriction variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
+  …
+}
+```
+
+| Робота | Бланк |
+| --- | --- |
+| № 1 | `oop-average-speed.tsx` (окремий, з власними моделями) |
+| № 2 | `oop-rotation.tsx` |
+| № 3 | `oop-pendulum.tsx` |
+| № 4 | `oop-mass.tsx` |
+| № 5 | `oop-density.tsx` |
+| № 6 | `oop-spring-elasticity.tsx` (пропи `variant`, `media`; без них — модель шнура) |
+| № 7 | `oop-friction.tsx` |
+| № 8 | `oop-pressure.tsx` |
+| № 9 | `oop-hydrostatic.tsx` (пружина: прилади, відео, модель), `oop-hydro-force.tsx` (симуляція PhET з датчиком сили) |
+| № 10 | `oop-floating.tsx` (пропи `variant`, `media`) |
+| експ. № 1 | `oop-small-bodies.tsx` |
+
+Спільні частини — `src/components/lab/oop-kit.tsx`:
+
+- `OopIntro` — «Що ми робимо»: список кроків, на рівні 5 — `OrderSteps`;
+- `OopMedia` — порада для варіанта (пауза у відео, допомога дорослого з приладами) + відео / симуляція;
+- `OopExample` — рамка «Приклад»; `OopScheme` — схема з блоків (набір блоків для кожного рівня, зразок на рівнях 4–5, «фото установки» для приладів і «знімок екрана» для решти);
+- `OopTestSection`, `OopFree` (речення своїми словами, рівень 3), `OopSelf` (самооцінка);
+- `tq()` — питання тесту; варіанти відповіді переставляються автоматично (правильну можна писати першою); `byVariant()` — питання, різне для приладів / відео / симуляції;
+- критерії: `makeOopGrading({ data, calc }, { 3, 4, 5 })` у `src/labs/grading.ts` (бали частин на кожному рівні дають 12).
+
+Нові блоки конструктора схем (`block-builder.tsx`): `balance` (терези), `weight` (гиря), `glass` (склянка), `dynamometer`, `ruler` (лінійка), `circle` (коло на аркуші), `thread` (нитка з кулькою), `hand` (рука), `beads` (малі тіла в ряд), `board` (дошка).
