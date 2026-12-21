@@ -13,8 +13,7 @@ import {
   Scale,
   Send,
   ShieldCheck,
-  Smartphone,
-} from "lucide-react";
+  Smartphone, EyeOff } from "lucide-react";
 import { ThemeMenu } from "@/components/site/theme-menu";
 import { SHOP_URL } from "@/lib/site";
 
@@ -142,7 +141,7 @@ function Instruction() {
           </ul>
         </Block>
 
-        <Block id="pidkazky" icon={<Eye />} title="4. Підказки та критерії оцінювання">
+        <Block id="pidkazky" icon={<Eye />} title="4. Підказки, виходи зі сторінки, критерії оцінювання">
           <p>
             <Scale className="mr-1 inline size-4 text-accent" />
             <b>Критерії оцінювання</b> (на початку роботи) показують, за що
@@ -156,6 +155,16 @@ function Instruction() {
             може вплинути на оцінку за самостійність. Позначка зберігається
             місяць навіть після перезавантаження сторінки — спершу спробуйте
             впоратися самостійно.
+          </p>
+          <p>
+            <EyeOff className="mr-1 inline size-4 text-amber-600" />
+            <b>Виходи зі сторінки роботи</b> — перехід на іншу вкладку, в іншу
+            програму, згортання браузера — <b>фіксуються</b>: після повернення
+            з'явиться повідомлення, а в PDF буде вказано, скільки разів і як
+            довго вас не було на сторінці. <b>Вчитель може знизити за це
+            оцінку.</b> Не вважаються виходом: робота у вбудованій симуляції чи
+            відео, вибір фото, збереження PDF і покликання з самої роботи
+            (їх позначено окремо).
           </p>
         </Block>
 

@@ -1,3 +1,5 @@
+import { leaveSummary, leaveTechInfo, suspendLeaveTracking, useLeaveTracker } from "@/lib/leave-tracker";
+import { LeaveToast } from "@/components/lab/leave-toast";
 import {
   Children,
   createContext,
@@ -275,8 +277,17 @@ function addTechInfoPage(
   pdf.setFontSize(10);
   pdf.setTextColor(70, 70, 70);
   Object.entries(techInfo).forEach(([key, value]) => {
-    pdf.text(`${key}: ${value}`, 10, y);
-    y += 7;
+    // довгі рядки (журнал виходів, перелік підказок) переносимо
+    const lines = pdf.splitTextToSize(`${key}: ${value}`, pageWidth - 20) as string[];
+    lines.forEach((line) => {
+      if (y > 285) {
+        pdf.addPage();
+        y = 20;
+      }
+      pdf.text(line, 10, y);
+      y += 5.5;
+    });
+    y += 1.5;
   });
 
   y += 3;
@@ -744,6 +755,8 @@ export function LabForm({
   const [usedHints, setUsedHints] = useState<Record<string, string>>(() =>
     loadUsedHints(hintsKey),
   );
+  // Виходи зі сторінки роботи (lib/leave-tracker.ts) — окремо для кожної роботи
+  const leaves = useLeaveTracker(lab?.slug ?? sheetName);
   const markHintUsed = useCallback(
     (id: string, title: string) => {
       setUsedHints((prev) => {
@@ -954,6 +967,7 @@ export function LabForm({
         ...headers.current,
         ...values,
         hints_used: hintList.length ? hintList.join("; ") : "не використано",
+        page_leaves: leaveSummary(leaves.events),
         oop_level: oop ? String(oop) : "",
       });
       setStatus("sent");
@@ -1228,6 +1242,9 @@ export function LabForm({
         (c) => String(c.charCodeAt(0) - 0x2080),
       );
       if (oop) techInfo["Варіант"] = `адаптований для учнів з ООП, рівень підтримки ${oop}`;
+      Object.assign(techInfo, leaveTechInfo(leaves.events));
+      // збереження файлу (діалог «Зберегти як») — не вихід зі сторінки
+      suspendLeaveTracking(5000, true);
       addTechInfoPage(pdf, techInfo, imgWidth, hasCyrillicFont);
 
       pdf.save(`${values.klas} ${values.name}.pdf`);
@@ -1261,6 +1278,14 @@ export function LabForm({
         {!oop && <HintsSummary usedHints={usedHints} />}
         {lab && <LabSources lab={lab} />}
         {popup && <OopPopup spec={popup} onClose={() => setPopup(null)} />}
+        {leaves.last && (
+          <LeaveToast
+            event={leaves.last}
+            count={leaves.events.filter((e) => e.kind === "leave").length}
+            oop={oop}
+            onClose={leaves.dismiss}
+          />
+        )}
         <NumericKeypad
           activeId={keypadId}
           value={keypadId ? (values[keypadId] ?? "") : ""}

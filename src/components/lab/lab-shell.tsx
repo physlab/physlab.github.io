@@ -1,3 +1,4 @@
+import { suspendLeaveTracking } from "@/lib/leave-tracker";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { FileDown, HelpCircle, Loader2, Maximize2 } from "lucide-react";
 import type { AvailableLabDefinition } from "@/labs/types";
@@ -215,6 +216,7 @@ function DocxButton({ lab, variantLabel }: { lab: AvailableLabDefinition; varian
     setBusy(true);
     setError(null);
     try {
+      suspendLeaveTracking(8000, true);
       const { exportLabDocx } = await import("@/lib/export-docx");
       await exportLabDocx(lab, variantLabel);
     } catch (e) {
