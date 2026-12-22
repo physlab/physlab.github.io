@@ -16,6 +16,9 @@ import spectrumPhoto from "@/assets/light-wavelength-spectrum-photo.png";
 import a1a2Diagram from "@/assets/light-wavelength-a1-a2-diagram.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/H5UJKzYkDsQ";
 
@@ -25,6 +28,8 @@ const COLORS = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[7]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Довжина світлової хвилі (відео)">
       <StudentBlock />

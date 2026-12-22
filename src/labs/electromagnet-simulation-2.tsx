@@ -4,11 +4,19 @@ import { LabForm, StudentBlock, Answer, Cell,
 import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/faradays-electromagnetic-lab/latest/faradays-electromagnetic-lab_all.html";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[4]} variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Faraday's Electromagnetic Lab"
+        />} />;
   return (
     <LabForm sheetName="Електромагніт (симуляція)">
       <StudentBlock />

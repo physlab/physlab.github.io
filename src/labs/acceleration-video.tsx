@@ -1,10 +1,15 @@
 import { AccelerationBlank } from "@/components/lab/g10/acceleration";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/94uiGG66NjI";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[1]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return <AccelerationBlank variant="video" sheetName="Прискорення (відео)" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
 }
 

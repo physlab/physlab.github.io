@@ -1,5 +1,8 @@
 "use client";
 
+import { useOopLevel } from "./oop-context";
+import { ElecDefs, FlatBattery, Key, Rheostat, Terminal, Wire } from "./elec/parts";
+
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useSvgDrag, type Pt } from "./svg-drag";
 
@@ -32,7 +35,8 @@ const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 /* ------------------------------- milliammeter ------------------------------ */
 
-function MeterDial({ cx, cy, value, marker }: { cx: number; cy: number; value: number; marker: number | null }) {
+function MeterDial({ cx, cy, value, marker, t1, t2 }: { cx: number; cy: number; value: number; marker: number | null; t1: number; t2: number }) {
+  const oop = useOopLevel() > 0;
   const R = 92;
   const th = (v: number) => (clamp(v, -METER_MAX * 1.05, METER_MAX * 1.05) / METER_MAX) * 50;
   const pt = (v: number, r: number) => {
@@ -44,42 +48,43 @@ function MeterDial({ cx, cy, value, marker }: { cx: number; cy: number; value: n
   const tip = pt(value, R - 6);
   return (
     <g>
-      <rect x={cx - 125} y={cy - 118} width={250} height={138} rx={14} fill="#1f2937" />
-      <rect x={cx - 112} y={cy - 106} width={224} height={104} rx={6} fill="#f8f5e6" stroke="#9ca3af" />
-      {ticks.map((v, i) => {
-        const isMajor = Math.abs(v - Math.round(v)) < 1e-6;
-        const a = pt(v, R);
-        const b = pt(v, R - (isMajor ? 12 : 6));
-        const l = pt(v, R - 22);
-        return (
-          <g key={i}>
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#111827" strokeWidth={isMajor ? 1.5 : 0.8} />
-            {isMajor && (
-              <text x={l.x} y={l.y + 3} textAnchor="middle" fontSize={9} fill="#111827">
-                {Math.round(v)}
-              </text>
-            )}
-          </g>
-        );
-      })}
-      {marker != null && Math.abs(marker) > 0.05 && (
-        <line
-          x1={pt(marker, R + 2).x}
-          y1={pt(marker, R + 2).y}
-          x2={pt(marker, R - 12).x}
-          y2={pt(marker, R - 12).y}
-          stroke="#2563eb"
-          strokeWidth={3}
-        />
+      <rect x={cx - 125} y={cy - 128} width={250} height={150} rx={14} fill="url(#el-case)" filter="url(#el-sh)" />
+      {oop ? (
+        <g>
+          <rect x={cx - 105} y={cy - 98} width={210} height={84} rx={6} fill="url(#el-lcd)" stroke="#0b0f14" strokeWidth={3} />
+          <text x={cx + 95} y={cy - 36} textAnchor="end" fontSize={44} fontFamily="DejaVu Sans Mono, monospace" fontWeight={700} fill="#1e2a14">
+            {(value >= 0 ? " " : "−") + Math.abs(value).toFixed(1).replace(".", ",")}
+          </text>
+          <text x={cx + 95} y={cy - 20} textAnchor="end" fontSize={13} fontWeight={700} fill="#1e2a14">мА</text>
+        </g>
+      ) : (
+        <g>
+          <rect x={cx - 112} y={cy - 106} width={224} height={104} rx={6} fill="url(#el-face)" stroke="#111" strokeWidth={1.5} />
+          {ticks.map((v, i) => {
+            const isMajor = Math.abs(v - Math.round(v)) < 1e-6;
+            const a = pt(v, R);
+            const b = pt(v, R - (isMajor ? 12 : 6));
+            const l = pt(v, R - 22);
+            return (
+              <g key={i}>
+                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#111827" strokeWidth={isMajor ? 1.5 : 0.8} />
+                {isMajor && <text x={l.x} y={l.y + 3} textAnchor="middle" fontSize={9} fill="#111827">{Math.round(v)}</text>}
+              </g>
+            );
+          })}
+          {marker != null && Math.abs(marker) > 0.05 && (
+            <line x1={pt(marker, R + 2).x} y1={pt(marker, R + 2).y} x2={pt(marker, R - 12).x} y2={pt(marker, R - 12).y} stroke="#2563eb" strokeWidth={3} />
+          )}
+          <text x={cx} y={cy - 40} textAnchor="middle" fontSize={13} fontWeight="bold" fill="#111827">мА</text>
+          <line x1={cx} y1={cy} x2={tip.x} y2={tip.y} stroke="#dc2626" strokeWidth={2.4} strokeLinecap="round" />
+          <rect x={cx - 112} y={cy - 14} width={224} height={12} fill="#2b3442" />
+          <circle cx={cx} cy={cy} r={6} fill="#111827" stroke="#4b5563" />
+          <rect x={cx - 112} y={cy - 106} width={224} height={104} rx={6} fill="url(#el-glass)" pointerEvents="none" />
+        </g>
       )}
-      <text x={cx} y={cy - 40} textAnchor="middle" fontSize={13} fontWeight="bold" fill="#111827">
-        мА
-      </text>
-      <line x1={cx} y1={cy} x2={tip.x} y2={tip.y} stroke="#dc2626" strokeWidth={2.4} strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r={5} fill="#111827" />
-      <text x={cx} y={cy + 14} textAnchor="middle" fontSize={10} fill="#e5e7eb">
-        міліамперметр
-      </text>
+      <text x={cx} y={cy + 14} textAnchor="middle" fontSize={10} fill="#e5e7eb">{oop ? "цифровий міліамперметр" : "міліамперметр з нулем посередині"}</text>
+      <Terminal at={[t1, cy - 128]} color="#dc2626" />
+      <Terminal at={[t2, cy - 128]} color="#111827" />
     </g>
   );
 }
@@ -263,15 +268,15 @@ export function InductionBench() {
       style={{ touchAction: "none", cursor: drag ? "grabbing" : undefined }}
       role="img"
       aria-label="Котушка з міліамперметром і стрижньовий магніт"
+          data-pdf-svg
     >
-      <rect width={700} height={430} fill="#f8fafc" />
+      <ElecDefs />
+      <rect width={700} height={430} fill="url(#el-tbl)" />
 
       {/* wires to the meter */}
-      <path d={`M${curXc - 30},175 C${curXc - 30},240 300,205 300,262`} fill="none" stroke="#374151" strokeWidth={2.4} />
-      <path d={`M${curXc + 30},175 C${curXc + 30},240 400,205 400,262`} fill="none" stroke="#374151" strokeWidth={2.4} />
-      <circle cx={300} cy={262} r={4} fill="#c0c4cc" stroke="#555" />
-      <circle cx={400} cy={262} r={4} fill="#c0c4cc" stroke="#555" />
-      <MeterDial cx={350} cy={385} value={p1} marker={peak1} />
+      <MeterDial cx={350} cy={385} value={p1} marker={peak1} t1={300} t2={400} />
+      <Wire from={[curXc - 30, 175]} to={[300, 257]} c1={[curXc - 30, 240]} c2={[300, 205]} />
+      <Wire from={[curXc + 30, 175]} to={[400, 257]} c1={[curXc + 30, 240]} c2={[400, 205]} color="#111827" />
 
       {/* magnet */}
       <g
@@ -310,7 +315,6 @@ export function InductionBench() {
 
   /* --------------------------- drawing: tab 2 ---------------------------- */
 
-  const xsl = 550 + pct * 0.9;
   const tab2 = (
     <svg
       viewBox="0 0 700 430"
@@ -318,8 +322,10 @@ export function InductionBench() {
       style={{ touchAction: "none", cursor: drag?.id === "coil2" ? "grabbing" : undefined }}
       role="img"
       aria-label="Дві котушки на спільному осерді: вторинна з міліамперметром, первинна з джерелом, ключем і реостатом"
+          data-pdf-svg
     >
-      <rect width={700} height={430} fill="#f8fafc" />
+      <ElecDefs />
+      <rect width={700} height={430} fill="url(#el-tbl)" />
 
       {/* core */}
       {coreIn && <rect x={60} y={125} width={580} height={30} fill="#9ca3af" stroke="#4b5563" rx={6} />}
@@ -332,35 +338,19 @@ export function InductionBench() {
       ))}
       <text x={470} y={92} textAnchor="middle" fontSize={11} fill="#374151">первинна котушка</text>
 
-      {/* primary circuit */}
-      <g fill="none" stroke="#374151" strokeWidth={2.4}>
-        <path d="M410,180 L410,300 L424,300" />
-        <path d="M436,300 L470,300" />
-        <path d="M510,300 L550,300" />
-        <path d={`M${xsl},288 L${xsl},268 L670,268 L670,200 L530,200 L530,180`} />
-      </g>
-      <line x1={424} x2={424} y1={288} y2={312} stroke="#111827" strokeWidth={4} />
-      <line x1={436} x2={436} y1={294} y2={306} stroke="#111827" strokeWidth={4} />
-      <circle cx={470} cy={300} r={4} fill="#9ca3af" stroke="#4b5563" />
-      <circle cx={510} cy={300} r={4} fill="#9ca3af" stroke="#4b5563" />
-      {keyClosed ? (
-        <line x1={470} y1={300} x2={510} y2={300} stroke="#111827" strokeWidth={4} />
-      ) : (
-        <line x1={470} y1={300} x2={504} y2={278} stroke="#111827" strokeWidth={4} />
-      )}
-      <text x={490} y={326} textAnchor="middle" fontSize={11} fill="#374151">ключ</text>
-      <rect x={550} y={288} width={90} height={24} fill="#e5e7eb" stroke="#6b7280" rx={4} />
-      <rect x={550} y={288} width={Math.max(0, xsl - 550)} height={24} fill="rgba(251,146,60,0.28)" rx={4} />
-      <polygon points={`${xsl - 7},282 ${xsl + 7},282 ${xsl},289`} fill="#111827" />
-      <text x={595} y={326} textAnchor="middle" fontSize={11} fill="#374151">реостат</text>
-      <text x={430} y={326} textAnchor="middle" fontSize={11} fill="#374151">джерело</text>
+      {/* primary circuit: батарея, ключ, реостат (реалістичні, масштаб 0,55) */}
+      <g transform="translate(520 205) scale(0.55)"><Rheostat x={0} y={0} w={300} pos={pct / 100} onPos={(q) => setPct(Math.round(q * 100))} title="Реостат" /></g>
+      <g transform="translate(420 320) scale(0.55)"><FlatBattery x={0} y={0} title="Батарея 4,5 В" /></g>
+      <g transform="translate(560 330) scale(0.55)"><Key x={0} y={0} closed={keyClosed} onSet={setKeyClosed} /></g>
+      <Wire from={[410, 180]} to={[442, 323]} c1={[400, 240]} c2={[430, 290]} color="#111827" />
+      <Wire from={[519, 323]} to={[567, 354]} c1={[530, 300]} c2={[550, 330]} />
+      <Wire from={[636, 354]} to={[685, 256]} c1={[680, 370]} c2={[695, 300]} />
+      <Wire from={[522, 207]} to={[530, 180]} c1={[510, 200]} c2={[530, 195]} />
 
       {/* secondary coil + meter */}
-      <path d={`M${curXs2 - 40},180 C${curXs2 - 40},245 150,215 150,272`} fill="none" stroke="#374151" strokeWidth={2.4} />
-      <path d={`M${curXs2 + 40},180 C${curXs2 + 40},245 230,215 230,272`} fill="none" stroke="#374151" strokeWidth={2.4} />
-      <circle cx={150} cy={272} r={4} fill="#c0c4cc" stroke="#555" />
-      <circle cx={230} cy={272} r={4} fill="#c0c4cc" stroke="#555" />
-      <MeterDial cx={190} cy={390} value={p2} marker={peak2} />
+      <MeterDial cx={190} cy={390} value={p2} marker={peak2} t1={150} t2={230} />
+      <Wire from={[curXs2 - 40, 180]} to={[150, 262]} c1={[curXs2 - 40, 245]} c2={[150, 215]} />
+      <Wire from={[curXs2 + 40, 180]} to={[230, 262]} c1={[curXs2 + 40, 245]} c2={[230, 215]} color="#111827" />
 
       <g
         style={{ cursor: drag?.id === "coil2" ? "grabbing" : "grab", touchAction: "none" }}

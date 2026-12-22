@@ -15,8 +15,18 @@ import deviceImg from "@/assets/temperature-coefficient-device.png";
 import setupImg from "@/assets/temperature-coefficient-setup.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[3]} variant="instruments" media={<Figure
+          src={deviceImg}
+          alt="Рисунок. Пристрій для вивчення залежності опору металів від температури: 1 — картонний циліндр, 2 — мідний дріт, 3 — клеми, 4 — пластмасова панель, 5 — отвір для термометра"
+          className="w-full max-w-[12rem] mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Температурний коефіцієнт опору">
       <StudentBlock />
@@ -164,11 +174,14 @@ function Content() {
           графік проводять так, щоб з обох боків від нього була приблизно
           однакова кількість точок. Якщо розташування якоїсь точки значно
           відхиляється від області розташування інших точок, її слід вважати
-          промахом і не враховувати під час побудови графіка.) Графік нижче
-          будується автоматично за даними з таблиці — порівняйте його зі своїм.
+          промахом і не враховувати під час побудови графіка.)
         </p>
 
-        <ResistanceTemperatureChart />
+        <GraphTask id="graph_R_t" x={{ label: "Температура t, °C", min: 0, max: 100 }} y={{ label: "Опір R, кОм", min: 0.6, max: 1 }}>
+
+          <ResistanceTemperatureChart />
+
+        </GraphTask>
 
         <p>
           2. Продовживши графік залежності R(t) до перетину з віссю ординат,
@@ -272,6 +285,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp3-temperature-coefficient-devices",
   grade: 11,
+  graph: true,
   badge: "3.1",
   number: "№ 3",
   title: "Вимірювання температурного коефіцієнта опору металу",

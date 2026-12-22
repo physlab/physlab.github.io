@@ -13,6 +13,10 @@ import { Formula } from "@/components/formula";
 import { InductanceUIChart } from "@/components/lab/inductance-ui-chart";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/circuit-construction-kit-ac-virtual-lab/latest/circuit-construction-kit-ac-virtual-lab_all.html";
@@ -20,6 +24,11 @@ const SIMULATION_URL =
 const SERIES = [{ prefix: "c", label: "Котушка", color: "#667eea" }];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[4]} variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Circuit Construction Kit — AC, Virtual Lab"
+        />} />;
   return (
     <LabForm sheetName="Індуктивність котушки (PhET)">
       <StudentBlock />
@@ -165,10 +174,11 @@ function Content() {
       <Section title="Опрацювання результатів експерименту">
         <p>
           1. Побудуйте графік U(I) — залежності діючої напруги від діючої сили
-          струму. Графік нижче будується автоматично за даними з таблиці —
-          порівняйте його зі своїм.
+          струму.
         </p>
-        <InductanceUIChart series={SERIES} frequencyCellId="nu" />
+        <GraphTask id="graph_U_I" x={{ label: "Діюча сила струму I, А", min: 0, max: 1 }} y={{ label: "Діюча напруга U, В", min: 0, max: 10 }}>
+          <InductanceUIChart series={SERIES} frequencyCellId="nu" />
+        </GraphTask>
         <p>
           2. За графіком U(I) визначте середнє значення повного опору ділянки
           (див. Додаток 2), де U′ і I′ — значення напруги і сили струму для
@@ -233,6 +243,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp4-inductance-phet",
   grade: 11,
+  graph: true,
   badge: "4.2",
   number: "№ 4",
   title: "Вимірювання індуктивності котушки",

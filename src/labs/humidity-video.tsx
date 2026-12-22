@@ -1,10 +1,15 @@
 import { HumidityBlank } from "@/components/lab/g10/humidity";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/6LMr2oP6_QQ";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[7]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return <HumidityBlank variant="video" sheetName="Відносна вологість повітря (відео)" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
 }
 

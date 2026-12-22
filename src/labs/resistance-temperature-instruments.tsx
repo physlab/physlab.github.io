@@ -18,6 +18,10 @@ import deviceScheme from "@/assets/resistance-temperature-device-scheme.png";
 import setupPhoto from "@/assets/resistance-temperature-setup-photo.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
+import { GraphTask } from "@/components/lab/graph-task";
 
 Chart.register(...registerables);
 
@@ -162,6 +166,8 @@ function ResistanceChart() {
 }
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[1]} variant="instruments" />;
   return (
     <LabForm sheetName="Температурний коефіцієнт (прилади)">
       <StudentBlock />
@@ -283,11 +289,14 @@ function Content() {
           графік проводять так, щоб з обох боків від нього була приблизно
           однакова кількість точок. Якщо розташування якоїсь точки значно
           відхиляється від області розташування інших точок, її слід вважати
-          промахом і не враховувати під час побудови графіка.) Графік нижче
-          будується автоматично за даними з таблиці — порівняйте його зі своїм.
+          промахом і не враховувати під час побудови графіка.)
         </p>
 
-        <ResistanceChart />
+        <GraphTask id="graph_R_t" x={{ label: "Температура t, °C", min: 0, max: 100 }} y={{ label: "Опір R, Ом", min: 0, max: 20 }}>
+
+          <ResistanceChart />
+
+        </GraphTask>
 
         <p>
           2. Продовживши графік залежності R(t) до перетину з віссю ординат,
@@ -390,6 +399,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "resistance-temperature-instruments",
   grade: 9,
+  graph: true,
   badge: "1.1",
   number: "№ 1",
   title: "Вимірювання температурного коефіцієнта опору металу",

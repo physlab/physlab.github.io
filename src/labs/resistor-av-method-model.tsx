@@ -21,6 +21,7 @@ import type { LabDefinition } from "./types";
 import { CircuitBench } from "@/components/lab/circuit-bench";
 import { useOopLevel } from "@/components/lab/oop-context";
 import { OopResistance } from "@/components/lab/oop-circuits";
+import { GraphTask } from "@/components/lab/graph-task";
 
 Chart.register(...registerables);
 
@@ -316,7 +317,11 @@ function Content() {
           className="w-full max-w-xs mx-auto"
         />
 
-        <ResistorIVChart />
+        <GraphTask id="graph_I_U" x={{ label: "Напруга U, В", min: 0, max: 5 }} y={{ label: "Сила струму I, А", min: 0, max: 1 }}>
+
+          <ResistorIVChart />
+
+        </GraphTask>
 
         <p>
           Опір резистора, визначений за графіком: R = <Cell id="R_graph" /> Ом
@@ -329,6 +334,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "resistor-av-method-model",
   grade: 8,
+  graph: true,
   badge: "6.5",
   number: "№ 6",
   title: "Вимірювання опору провідника за допомогою амперметра та вольтметра",

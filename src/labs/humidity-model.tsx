@@ -1,9 +1,14 @@
 import { HumidityBlank } from "@/components/lab/g10/humidity";
 import { HumidityBench } from "@/components/lab/g10/humidity-bench";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[7]} variant="model" media={<HumidityBench />} />;
   return <HumidityBlank variant="model" sheetName="Відносна вологість повітря (модель)" media={<HumidityBench />} />;
 }
 

@@ -49,16 +49,17 @@ export function getLab(slug: string): LabDefinition | undefined {
 }
 
 export function labsByGrade(grade: Grade): LabDefinition[] {
-  return labs.filter((lab) => lab.grade === grade);
+  return labs.filter((lab) => lab.grade === grade && !lab.nush);
 }
 
 export const gradesInUse: Grade[] = Array.from(
-  new Set(labs.map((lab) => lab.grade)),
+  new Set(labs.filter((lab) => !lab.nush).map((lab) => lab.grade)),
 ).sort((a, b) => a - b);
 
 /** Місце роботи серед варіантів: номер, загальна кількість, спосіб виконання */
 export function variantInfo(lab: LabDefinition): LabVariant & { total: number } {
-  const group = groupLabs(labsByGrade(lab.grade)).find((g) =>
+  const pool = lab.nush ? labs.filter((l) => l.nush === lab.nush) : labsByGrade(lab.grade);
+  const group = groupLabs(pool).find((g) =>
     g.variants.some((v) => v.lab.slug === lab.slug),
   );
   const variant = group?.variants.find((v) => v.lab.slug === lab.slug);

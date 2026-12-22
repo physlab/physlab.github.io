@@ -12,6 +12,9 @@ import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import twoCoilsScheme from "@/assets/electromagnetic-induction-two-coils-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/VZ__BDUu-_0";
 
@@ -42,6 +45,8 @@ const TABLE2_ROWS = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[5]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Електромагнітна індукція (відео)">
       <StudentBlock />

@@ -14,10 +14,20 @@ import circuitPhoto from "@/assets/emf-internal-resistance-circuit.png";
 import { EmfIVChart } from "@/components/lab/emf-iv-chart";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const TRIALS = [1, 2, 3, 4, 5];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[2]} variant="instruments" media={<Figure
+          src={circuitPhoto}
+          alt="Рис. 1. Електричне коло: джерело струму, ключ, реостат, амперметр, вольтметр, з'єднані проводами"
+          className="w-full max-w-md mx-auto"
+        />} />;
   return (
     <LabForm sheetName="ЕРС і внутрішній опір джерела струму">
       <StudentBlock />
@@ -248,10 +258,11 @@ function Content() {
         <p>
           2. За отриманими в ході експерименту даними побудуйте графік
           залежності I(U). (Про правила побудови графіка за експериментальними
-          точками див. у Додатку 2.) Графік нижче будується автоматично за
-          даними з таблиці — порівняйте його зі своїм.
+          точками див. у Додатку 2.)
         </p>
-        <EmfIVChart />
+        <GraphTask id="graph_I_U" x={{ label: "Напруга U, В", min: 0, max: 5 }} y={{ label: "Сила струму I, А", min: 0, max: 2 }}>
+          <EmfIVChart />
+        </GraphTask>
 
         <p>
           3. Продовживши графік до перетину з осями напруги і сили струму,
@@ -283,6 +294,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp2-emf-internal-resistance-devices",
   grade: 11,
+  graph: true,
   badge: "2.1",
   number: "№ 2",
   title: "Вимірювання ЕРС і внутрішнього опору джерела струму",

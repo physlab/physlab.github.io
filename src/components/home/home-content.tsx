@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { gradesInUse, labsByGrade } from "@/labs/registry";
 import { gradeCaption } from "@/labs/grade-labels";
 import { labCount } from "@/labs/groups";
-import { codeForGrade } from "@/labs/access-codes";
+import { NUSH_CODE, codeForGrade } from "@/labs/access-codes";
+import { NUSH_GRADES, NUSH_PROGRAM, nushLabs, nushTheme } from "@/labs/nush";
 import type { Grade } from "@/labs/types";
 import { LabsList } from "@/components/labs-list";
 import { ThemeMenu } from "@/components/site/theme-menu";
@@ -85,6 +86,37 @@ export function HomeContent() {
               </section>
             );
           })}
+        </div>
+
+        {/* НУШ 10–12 (поглиблений рівень, з 1 вересня 2027 р.) */}
+        <div className="mt-12">
+          <h2 className="font-display text-2xl font-bold text-foreground">10–12 класи НУШ</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Поглиблений рівень, {NUSH_PROGRAM.since} · {NUSH_PROGRAM.short} (авт. {NUSH_PROGRAM.authors}; {NUSH_PROGRAM.order})
+          </p>
+          <div className="mt-5 grid gap-6 lg:grid-cols-3">
+            {NUSH_GRADES.map((g) => {
+              const t = nushTheme(g);
+              const gl = nushLabs(g);
+              return (
+                <section key={g} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-transform duration-300 hover:-translate-y-1 hover:shadow-lift">
+                  <div className={`h-1.5 w-full ${gradeStyles[t].bar}`} />
+                  <div className="p-6">
+                    <Link to="/nush/$code/$grade" params={{ code: NUSH_CODE, grade: String(g) }} className="group flex items-center gap-4 border-b border-border pb-5">
+                      <span className={`flex size-12 items-center justify-center rounded-xl font-display text-lg font-bold text-white ${gradeStyles[t].dot}`}>{g}</span>
+                      <div>
+                        <h2 className="text-xl font-semibold text-foreground group-hover:underline">{g} клас (НУШ)</h2>
+                        <p className="text-sm text-muted-foreground">{labCount(gl)} лабораторних робіт</p>
+                      </div>
+                    </Link>
+                    <div className="mt-5">
+                      <LabsList labs={gl} grade={t} dense />
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         </div>
 
         <p className="mt-12 text-center text-sm text-muted-foreground">

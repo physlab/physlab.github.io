@@ -14,6 +14,9 @@ import { Figure, Section, Simulation } from "@/components/lab/lab-shell";
 import rayDiagram from "@/assets/microscope-ray-diagram.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 const SIMULATION_URL =
   "https://phydemo.app/ray-optics/gallery/compound-microscope";
@@ -32,6 +35,12 @@ function Formula({ math }: { math: string }) {
 const TRIALS = 3;
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[10]} variant="instruments" media={<Figure
+          src={rayDiagram}
+          alt="Хід променів у мікроскопі: об'єктив будує дійсне зображення A1B1, окуляр перетворює його на уявне збільшене зображення A2B2"
+          className="w-full max-w-lg mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Модель мікроскопа">
       <StudentBlock />

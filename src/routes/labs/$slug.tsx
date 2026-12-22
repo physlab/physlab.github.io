@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { LabOptionsProvider, parseOff } from "@/components/lab/lab-options";
 import { getLab, variantInfo } from "@/labs/registry";
+import { parseNush } from "@/labs/nush-program";
 import { isAvailable } from "@/labs/types";
 import { baseTitle } from "@/labs/groups";
 import { LabShell } from "@/components/lab/lab-shell";
@@ -14,10 +15,11 @@ import {
 export const Route = createFileRoute("/labs/$slug")({
   // ?graph=manual | photo — режим графіка, обраний учителем у списку робіт
   // ?oop=3|4|5 — адаптований варіант для учня з ООП
+  // ?nush=12.3 — робота відкрита зі списку НУШ (номер і клас за модельною програмою)
   // ?track=0 — не фіксувати виходи зі сторінки; ?voice=0 — без озвучення (ООП)
   validateSearch: (
     search: Record<string, unknown>,
-  ): { graph?: GraphMode; oop?: OopLevel; track?: 0; voice?: 0 } => {
+  ): { graph?: GraphMode; oop?: OopLevel; track?: 0; voice?: 0; nush?: string } => {
     const graph = parseGraphMode(search.graph);
     const oop = parseOopLevel(search.oop);
     return {
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/labs/$slug")({
       ...(oop ? { oop } : {}),
       ...(parseOff(search.track) ? { track: 0 as const } : {}),
       ...(parseOff(search.voice) ? { voice: 0 as const } : {}),
+      ...(parseNush(String(search.nush ?? "")) ? { nush: String(search.nush) } : {}),
     };
   },
   loader: ({ params }) => {
@@ -57,13 +60,15 @@ export const Route = createFileRoute("/labs/$slug")({
 
 function LabPage() {
   const lab = Route.useLoaderData();
-  const { graph, oop, track, voice } = Route.useSearch();
+  const { graph, oop, track, voice, nush } = Route.useSearch();
   const navigate = useNavigate({ from: "/labs/$slug" });
   const Content = lab.Content;
   const setVoice = (on: boolean) =>
     navigate({ search: (prev) => ({ ...prev, voice: on ? undefined : (0 as const) }), replace: true });
+  const setGraph = (m: GraphMode) =>
+    navigate({ search: (prev) => ({ ...prev, graph: m === "auto" ? undefined : m }), replace: true });
   return (
-    <LabOptionsProvider value={{ track: track !== 0, voice: voice !== 0, setVoice }}>
+    <LabOptionsProvider value={{ track: track !== 0, voice: voice !== 0, setVoice, setGraph, nush }}>
     <OopProvider value={oop ?? 0}>
       <GraphModeProvider value={graph ?? "auto"}>
         <LabShell lab={lab} variant={variantInfo(lab)}>

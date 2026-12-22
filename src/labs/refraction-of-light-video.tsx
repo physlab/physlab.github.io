@@ -16,12 +16,18 @@ import fig3 from "@/assets/refraction-fig3-lengths.png";
 import waterCircle from "@/assets/refraction-water-circle.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/iSakV76GYz4";
 
 const X_IDS = ["b1", "b2", "b3", "b4"];
 const Y_IDS = ["a1", "a2", "a3", "a4"];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[5]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Заломлення світла (відео)">
       <StudentBlock />
@@ -200,11 +206,11 @@ function Content() {
 
         <p>
           4. Побудуйте графік залежності a(b) і визначте середнє значення
-          показника заломлення (див. Додаток 2 підручника). Графік нижче
-          будується автоматично за даними з таблиці — порівняйте його зі
-          своїм.
+          показника заломлення (див. Додаток 2 підручника).
         </p>
-        <RefractionChart xIds={X_IDS} yIds={Y_IDS} xTitle="b, мм" yTitle="a, мм" />
+        <GraphTask id="graph_ab" x={{ label: "b, мм", min: 0, max: 30 }} y={{ label: "a, мм", min: 0, max: 40 }}>
+          <RefractionChart xIds={X_IDS} yIds={Y_IDS} xTitle="b, мм" yTitle="a, мм" />
+        </GraphTask>
 
         <p>
           5. Визначте відносну й абсолютну похибки вимірювання показника
@@ -268,6 +274,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp5-refraction-video",
   grade: 11,
+  graph: true,
   badge: "5.3",
   number: "№ 5",
   title: "Дослідження заломлення світла",

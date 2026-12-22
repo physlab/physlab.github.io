@@ -16,6 +16,10 @@ import { Section } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 Chart.register(...registerables);
 
@@ -300,6 +304,8 @@ function SeriesTable({ series }: { series: number }) {
 }
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[8]} variant="simulation" media={<CoinFlipSimulator />} />;
   return (
     <LabForm sheetName="Моделювання радіоактивного розпаду (симуляція)">
       <StudentBlock />
@@ -351,13 +357,17 @@ function Content() {
 
       <Section title="Опрацювання результатів експерименту">
         <p>
-          1–2. Графік залежності N(n) для кожної серії та теоретична
-          залежність N = 128·2⁻ⁿ будуються автоматично на основі введених
-          у таблиці даних:
+          1–2. Побудуйте графік залежності N(n) для кожної серії та теоретичну
+          залежність N = 128·2⁻ⁿ за даними з таблиць (в автоматичному режимі
+          графіки будуються самі):
         </p>
         <Formula math="N = N_0 \cdot 2^{-n}" />
 
-        <DecayChart />
+        <GraphTask id="graph_N_n" x={{ label: "Кількість кидків n", min: 0, max: 8 }} y={{ label: "Число ядер N, що не розпалися", min: 0, max: 130 }}>
+
+          <DecayChart />
+
+        </GraphTask>
 
         <p>
           <strong>Таблиця 4. Теоретичний закон розпаду</strong>
@@ -432,6 +442,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "coin-decay-model-simulation",
   grade: 11,
+  graph: true,
   badge: "8.4",
   number: "№ 8",
   title: "Моделювання радіоактивного розпаду",

@@ -5,8 +5,17 @@ import { Figure, Section } from "@/components/lab/lab-shell";
 import circuitScheme from "@/assets/electromagnet-circuit-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[4]} variant="instruments" media={<Figure
+          src={circuitScheme}
+          alt="Схема електричного кола для дослідження електромагніту: джерело струму, ключ, амперметр, реостат, обмотка електромагніту"
+          className="w-full max-w-sm mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Електромагніт">
       <StudentBlock />

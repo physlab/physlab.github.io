@@ -14,6 +14,10 @@ import { CoinDecayBench } from "@/components/lab/coin-decay-bench";
 import { CoinDecayChart } from "@/components/lab/coin-decay-chart";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const SERIES = [1, 2, 3];
@@ -69,6 +73,8 @@ function SeriesTable({ series }: { series: number }) {
 }
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[8]} variant="simulation" media={<CoinDecayBench />} />;
   return (
     <LabForm sheetName="Моделювання радіоактивного розпаду (віртуальні монети)">
       <StudentBlock />
@@ -147,11 +153,13 @@ function Content() {
         <Formula math="N = N_0 \cdot 2^{-n}" />
 
         <p>
-          Графіки нижче будуються автоматично за даними з таблиць: суцільні
+          В автоматичному режимі графіки будуються за даними з таблиць: суцільні
           лінії — серії 1 (синій), 2 (зелений), 3 (червоний); чорний пунктир —
           теоретична залежність.
         </p>
-        <CoinDecayChart />
+        <GraphTask id="graph_N_n" x={{ label: "Кількість кидків n", min: 0, max: 8 }} y={{ label: "Число ядер N, що не розпалися", min: 0, max: 130 }}>
+          <CoinDecayChart />
+        </GraphTask>
 
         <p>
           <strong>Таблиця 4. Теоретичний закон розпаду</strong>
@@ -223,6 +231,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "coin-decay-model-sim",
   grade: 11,
+  graph: true,
   badge: "8.2",
   number: "№ 8",
   title: "Моделювання радіоактивного розпаду",

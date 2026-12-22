@@ -15,8 +15,13 @@ import { ConnectedBodiesSimulation } from "@/components/lab/connected-bodies-sim
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[3]} variant="instruments" media={<Figure src={experimentScheme} alt="Схема експерименту" className="w-full max-w-lg" />} />;
   return (
     <LabForm sheetName="Дослідження руху зв'язаних тіл">
       <StudentBlock />

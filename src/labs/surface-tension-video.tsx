@@ -1,10 +1,15 @@
 import { SurfaceTensionBlank } from "@/components/lab/g10/surface-tension";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/9Y-I3JltQ4o";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[8]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return <SurfaceTensionBlank variant="video" sheetName="Поверхневий натяг (відео)" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
 }
 

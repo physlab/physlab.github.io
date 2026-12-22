@@ -1,10 +1,15 @@
 import { IsothermBlank } from "@/components/lab/g10/isotherm";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/VoN4eEcjqIE";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[6]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return <IsothermBlank variant="video" sheetName="Ізотермічний процес (відео)" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
 }
 

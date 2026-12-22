@@ -1,10 +1,15 @@
 import { CircularMotionBlank } from "@/components/lab/g10/circular-motion";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/im5JuHiMYL8";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[2]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return <CircularMotionBlank variant="video" sheetName="Рух тіла по колу (відео)" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
 }
 

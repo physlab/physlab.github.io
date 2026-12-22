@@ -1,9 +1,14 @@
 import { AccelerationBlank } from "@/components/lab/g10/acceleration";
 import { AccelBench } from "@/components/lab/g10/accel-bench";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[1]} variant="model" media={<AccelBench />} />;
   return <AccelerationBlank variant="model" sheetName="Прискорення (модель)" media={<AccelBench />} />;
 }
 

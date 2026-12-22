@@ -45,8 +45,10 @@ export interface LinkOptions {
   track: boolean;
   /** Озвучення в ООП-варіанті (за замовчуванням так) */
   voice: boolean;
+  /** Режим графіків для всіх робіт із графіками (окрема робота може мати свій) */
+  graph: GraphMode;
 }
-const DEFAULT_LINK_OPTIONS: LinkOptions = { track: true, voice: true };
+const DEFAULT_LINK_OPTIONS: LinkOptions = { track: true, voice: true, graph: "auto" };
 const LinkOptionsCtx = createContext<LinkOptions>(DEFAULT_LINK_OPTIONS);
 const LINK_OPTIONS_KEY = "physlab-link-options";
 
@@ -65,6 +67,8 @@ function loadLinkOptions() {
   }
 }
 function setLinkOptions(o: LinkOptions) {
+  // новий спільний режим графіків замінює вибір, зроблений для окремих робіт
+  if (o.graph !== linkOptions.graph) clearGraphOverrides();
   linkOptions = o;
   try {
     localStorage.setItem(LINK_OPTIONS_KEY, JSON.stringify(o));
@@ -97,6 +101,7 @@ export function labHref(
   oop: OopLevel = 0,
   extra?: string,
   opts: LinkOptions = DEFAULT_LINK_OPTIONS,
+  nush?: string,
 ): string {
   const base = import.meta.env.BASE_URL ?? "/";
   const q = new URLSearchParams();
@@ -104,19 +109,20 @@ export function labHref(
   if (oop) q.set("oop", String(oop));
   if (!opts.track) q.set("track", "0");
   if (oop && !opts.voice) q.set("voice", "0");
+  if (nush) q.set("nush", nush);
   if (extra) q.set(extra, "1");
   const qs = q.toString();
   return `${base}labs/${slug}${qs ? `?${qs}` : ""}`;
 }
 
-function absoluteHref(slug: string, mode: GraphMode, oop: OopLevel, opts: LinkOptions): string {
-  if (typeof window === "undefined") return labHref(slug, mode, oop, undefined, opts);
-  return new URL(labHref(slug, mode, oop, undefined, opts), window.location.origin).toString();
+function absoluteHref(slug: string, mode: GraphMode, oop: OopLevel, opts: LinkOptions, nush?: string): string {
+  if (typeof window === "undefined") return labHref(slug, mode, oop, undefined, opts, nush);
+  return new URL(labHref(slug, mode, oop, undefined, opts, nush), window.location.origin).toString();
 }
 
 /** Панель «Налаштування покликань» над списком робіт */
 function LinkOptionsPanel({ opts, onChange }: { opts: LinkOptions; onChange: (o: LinkOptions) => void }) {
-  const row = (key: keyof LinkOptions, title: string, hint: string) => (
+  const row = (key: "track" | "voice", title: string, hint: string) => (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-1.5 hover:bg-muted/60">
       <input
         type="checkbox"
@@ -131,16 +137,23 @@ function LinkOptionsPanel({ opts, onChange }: { opts: LinkOptions; onChange: (o:
     </label>
   );
   return (
-    <details className="mb-3 rounded-2xl border border-border bg-surface px-3 py-2" open={!opts.track || !opts.voice}>
+    <details className="mb-3 rounded-2xl border border-border bg-surface px-3 py-2" open={!opts.track || !opts.voice || opts.graph !== "auto"}>
       <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-foreground">
         Налаштування покликань для учнів
-        {(!opts.track || !opts.voice) && (
+        {(!opts.track || !opts.voice || opts.graph !== "auto") && (
           <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">змінено</span>
         )}
       </summary>
       <div className="mt-1 space-y-1 pb-1">
         {row("track", "Фіксувати виходи зі сторінки роботи", "Перехід на іншу вкладку чи програму позначається у PDF. Вимкніть, якщо учням дозволено користуватися іншими сайтами.")}
         {row("voice", "Озвучення для учнів з ООП", "Кнопки «Прочитати» й озвучення підказок в ООП-варіанті. Учень також може вимкнути його на сторінці роботи.")}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-2 py-1.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">Режим графіків</span>
+            <span className="block text-xs text-muted-foreground">Для всіх робіт із графіками. У рядку роботи можна обрати інший режим лише для неї.</span>
+          </span>
+          <GraphModeSegment mode={opts.graph} onChange={(graph) => onChange({ ...opts, graph })} />
+        </div>
         <p className="px-2 text-xs text-muted-foreground">Діє на всі покликання, кнопки копіювання й архіви на цій сторінці.</p>
       </div>
     </details>
@@ -194,27 +207,52 @@ function OopSelect({ level, onChange }: { level: OopLevel; onChange: (l: OopLeve
   );
 }
 
-/** Режим графіка, обраний учителем для роботи (запам'ятовується в браузері) */
+/** Режим графіка для роботи: власний вибір у рядку або спільний із «Налаштувань видачі» */
+const GRAPH_KEY = "physlab-graph-mode:";
+let graphOverrides: Record<string, GraphMode> | null = null;
+function loadGraphOverrides(): Record<string, GraphMode> {
+  if (graphOverrides) return graphOverrides;
+  graphOverrides = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(GRAPH_KEY)) continue;
+      const v = localStorage.getItem(k);
+      if (v === "auto" || v === "manual" || v === "photo") graphOverrides[k.slice(GRAPH_KEY.length)] = v;
+    }
+  } catch {
+    /* ignore */
+  }
+  return graphOverrides;
+}
+function clearGraphOverrides() {
+  try {
+    Object.keys(loadGraphOverrides()).forEach((slug) => localStorage.removeItem(GRAPH_KEY + slug));
+  } catch {
+    /* ignore */
+  }
+  graphOverrides = {};
+}
 function useGraphModeChoice(slug: string): [GraphMode, (m: GraphMode) => void] {
-  const key = `physlab-graph-mode:${slug}`;
-  const [mode, setMode] = useState<GraphMode>("auto");
-  useEffect(() => {
-    try {
-      const v = localStorage.getItem(key);
-      if (v === "manual" || v === "photo") setMode(v);
-    } catch {
-      /* ignore */
-    }
-  }, [key]);
+  const [opts] = useLinkOptionsState();
+  const [, bump] = useState(0);
+  const own = typeof window === "undefined" ? undefined : loadGraphOverrides()[slug];
   const update = (m: GraphMode) => {
-    setMode(m);
+    const map = loadGraphOverrides();
     try {
-      localStorage.setItem(key, m);
+      if (m === linkOptions.graph) {
+        delete map[slug];
+        localStorage.removeItem(GRAPH_KEY + slug);
+      } else {
+        map[slug] = m;
+        localStorage.setItem(GRAPH_KEY + slug, m);
+      }
     } catch {
       /* ignore */
     }
+    bump((n) => n + 1);
   };
-  return [mode, update];
+  return [own ?? opts.graph, update];
 }
 
 const iconBtn =
@@ -281,6 +319,29 @@ function DownloadButton({ lab, mode, oop }: { lab: LabDefinition; mode: GraphMod
 }
 
 /** Перемикач режиму графіка: Авто / Вручну / Фото */
+/** Перемикач «Авто / Вручну / Фото» для налаштувань видачі */
+export function GraphModeSegment({ mode, onChange, full = false }: { mode: GraphMode; onChange: (m: GraphMode) => void; full?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label="Режим побудови графіків" className="inline-flex shrink-0 rounded-lg border border-border bg-card p-0.5">
+      {GRAPH_MODES.map((m) => (
+        <button
+          key={m.id}
+          type="button"
+          role="radio"
+          aria-checked={mode === m.id}
+          title={m.label}
+          onClick={() => onChange(m.id)}
+          className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+            mode === m.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {full ? m.label : m.short}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function GraphModeSwitch({
   mode,
   onChange,
@@ -331,10 +392,11 @@ function LabRow({
   className?: string;
 }) {
   const available = isAvailable(lab);
-  const [mode, setMode] = useGraphModeChoice(lab.slug);
+  const [chosenMode, setMode] = useGraphModeChoice(lab.slug);
+  const mode: GraphMode = lab.graph ? chosenMode : "auto";
   const [oop, setOop] = useOopChoice(lab.slug);
   const opts = useContext(LinkOptionsCtx);
-  const href = labHref(lab.slug, mode, oop, undefined, opts);
+  const href = labHref(lab.slug, mode, oop, undefined, opts, lab.nush);
 
   if (!available) {
     return (
@@ -357,11 +419,11 @@ function LabRow({
         <ExternalLink className="size-3.5 shrink-0 text-muted-foreground transition group-hover:text-foreground" />
       </a>
       <div className="ml-auto flex items-center gap-1.5 pr-1">
-        {lab.graph && oop < 4 && <GraphModeSwitch mode={mode} onChange={setMode} theme={theme} />}
+        {lab.graph && !oop && <GraphModeSwitch mode={mode} onChange={setMode} theme={theme} />}
         <OopSelect level={oop} onChange={setOop} />
-        <CopyLinkButton url={absoluteHref(lab.slug, mode, oop, opts)} theme={theme} />
+        <CopyLinkButton url={absoluteHref(lab.slug, mode, oop, opts, lab.nush)} theme={theme} />
         <a
-          href={labHref(lab.slug, mode, oop, "docx", opts)}
+          href={labHref(lab.slug, mode, oop, "docx", opts, lab.nush)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Скачати бланк DOCX для друку"
@@ -439,7 +501,13 @@ export function LabsList({
               anyAvailable ? theme.badge : "bg-muted-foreground/30"
             }`}
           >
-            {group.badge}
+            {/^exp\s*/i.test(group.badge) ? (
+              <abbr title={`Експериментальна робота № ${group.badge.replace(/^exp\s*/i, "")}`} className="no-underline">
+                Е{group.badge.replace(/^exp\s*/i, "")}
+              </abbr>
+            ) : (
+              group.badge
+            )}
           </span>
         );
         const title = (

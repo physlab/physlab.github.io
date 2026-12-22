@@ -1,5 +1,7 @@
 "use client";
 
+import { useOopLevel } from "./oop-context";
+import { Cable, DcSupply, ElecDefs, Key, Meter, Rheostat, Wire, keyPins, meterPins, rheoPins, supplyPins, type MeterSpec, type Pt as Pt2 } from "./elec/parts";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useEased, useSvgDrag, type Pt } from "./svg-drag";
 
@@ -160,11 +162,10 @@ export function ElectromagnetBench() {
   const svgRef = useRef<SVGSVGElement>(null);
   const { drag, start } = useSvgDrag(svgRef, 700, 430, (id, x, y) => {
     if (id === "compass") setCompassPos({ x: Math.max(24, Math.min(676, x)), y: Math.max(24, Math.min(406, y)) });
-    if (id === "rheo") setPct(Math.max(0, Math.min(100, Math.round(((x - RH_X0) / (RH_X1 - RH_X0)) * 100))));
   });
 
-  const pctEff = drag?.id === "rheo" ? Math.max(0, Math.min(100, ((drag.x - RH_X0) / (RH_X1 - RH_X0)) * 100)) : pct;
-  const xs = RH_X0 + ((RH_X1 - RH_X0) * pctEff) / 100;
+  const pctEff = pct;
+  const oop = useOopLevel() > 0;
 
   // physics
   const N = active === 1 ? turns1 : turns2;
@@ -260,55 +261,40 @@ export function ElectromagnetBench() {
           style={{ touchAction: "none", cursor: drag ? "grabbing" : undefined }}
           role="img"
           aria-label="Електричне коло з електромагнітом, магнітна стрілка та залізні ошурки"
+          data-pdf-svg
         >
-          <rect x={0} y={320} width={700} height={110} fill="#e5e7eb" />
+          <ElecDefs />
+          <rect x={0} y={0} width={700} height={430} fill="url(#el-tbl)" />
+          <rect x={0} y={320} width={700} height={110} fill="#d6ccb6" />
           <line x1={0} x2={700} y1={320} y2={320} stroke="#9ca3af" />
 
-          {/* wires */}
-          <g fill="none" stroke="#374151" strokeWidth={2.5}>
-            <path d="M40,150 L40,100 L90,100" />
-            <path d="M140,100 L164,100" />
-            <path d="M256,100 L300,100" />
-            <path d={`M${xs},82 L${xs},64 L590,64 L590,${COIL_Y0}`} />
-            <path d={`M40,162 L40,270 L390,270 L390,${COIL_Y1}`} />
-          </g>
-
-          {/* source */}
-          <line x1={26} x2={54} y1={dirSign === 1 ? 150 : 162} y2={dirSign === 1 ? 150 : 162} stroke="#111827" strokeWidth={3.5} />
-          <line x1={32} x2={48} y1={dirSign === 1 ? 162 : 150} y2={dirSign === 1 ? 162 : 150} stroke="#111827" strokeWidth={3.5} />
-          <text x={60} y={dirSign === 1 ? 148 : 160} fontSize={13} fill="#dc2626">+</text>
-          <text x={60} y={dirSign === 1 ? 166 : 154} fontSize={13} fill="#111827">{"\u2212"}</text>
-          <text x={10} y={190} fontSize={11} fill="#374151">джерело 6 В</text>
-
-          {/* key */}
-          <circle cx={90} cy={100} r={4} fill="#9ca3af" stroke="#4b5563" />
-          <circle cx={140} cy={100} r={4} fill="#9ca3af" stroke="#4b5563" />
-          {keyClosed ? (
-            <line x1={90} y1={100} x2={140} y2={100} stroke="#111827" strokeWidth={4} />
-          ) : (
-            <line x1={90} y1={100} x2={132} y2={76} stroke="#111827" strokeWidth={4} />
-          )}
-          <text x={115} y={124} textAnchor="middle" fontSize={11} fill="#374151">Ключ</text>
-
-          {/* ammeter */}
-          <Dial cx={210} cy={100} r={46} max={I_SCALE_MAX} major={0.5} minor={0.1} value={needleI} unit="А" />
-          <text x={210} y={164} textAnchor="middle" fontSize={11} fill="#374151">Амперметр</text>
-
-          {/* rheostat */}
-          <rect x={RH_X0} y={88} width={RH_X1 - RH_X0} height={24} fill="#e5e7eb" stroke="#6b7280" rx={4} />
-          {Array.from({ length: 13 }, (_, i) => (
-            <line key={i} x1={RH_X0 + 6 + i * 10} x2={RH_X0 + 6 + i * 10} y1={92} y2={108} stroke="#b45309" strokeWidth={2} />
-          ))}
-          <rect x={RH_X0} y={88} width={Math.max(0, xs - RH_X0)} height={24} fill="rgba(251,146,60,0.28)" rx={4} />
-          <g
-            style={{ cursor: drag?.id === "rheo" ? "grabbing" : "ew-resize", touchAction: "none" }}
-            onPointerDown={(e) => start(e, "rheo", { x: xs, y: 82 })}
-          >
-            <title>Повзунок реостата — перетягніть</title>
-            <rect x={xs - 14} y={60} width={28} height={30} fill="transparent" />
-            <polygon points={`${xs - 8},80 ${xs + 8},80 ${xs},89`} fill="#111827" />
-          </g>
-          <text x={365} y={132} textAnchor="middle" fontSize={11} fill="#374151">Реостат (перетягніть повзунок)</text>
+          {/* коло з реалістичними приладами (масштаб 0,6) */}
+          {(() => {
+            const S = 0.6;
+            const at = (ox: number, oy: number, p: Pt2): Pt2 => [ox + p[0] * S, oy + p[1] * S];
+            const AMP: MeterSpec = { title: "Амперметр", unit: "A", dunit: "А", max: 3, decimals: 2, labels: ["0", "1", "2", "3"], terms: [{ dx: 70, label: "+" }, { dx: 210, label: "−" }] };
+            const ap = meterPins(14, 24, AMP, oop, undefined, S);
+            const rp = rheoPins(0, 0, 380), RO: Pt2 = [210, 46];
+            const sp = supplyPins(0, 0), SO: Pt2 = [10, 228];
+            const kp = keyPins(0, 0), KO: Pt2 = [190, 250];
+            const coilA: Pt2 = [COIL_X0, COIL_Y1], coilB: Pt2 = [COIL_X1, COIL_Y0];
+            const [toA, toB] = dirSign === 1 ? [coilB, coilA] : [coilA, coilB];
+            return (
+              <g>
+                <Meter x={14} y={24} s={S} spec={AMP} value={needleI} />
+                <g transform={`translate(${RO[0]} ${RO[1]}) scale(${S})`}>
+                  <Rheostat x={0} y={0} w={380} pos={1 - pctEff / 100} onPos={(q) => setPct(Math.round((1 - q) * 100))} title="Реостат" />
+                </g>
+                <g transform={`translate(${SO[0]} ${SO[1]}) scale(${S})`}><DcSupply x={0} y={0} volts="6 В" title="Джерело 6 В" /></g>
+                <g transform={`translate(${KO[0]} ${KO[1]}) scale(${S})`}><Key x={0} y={0} closed={keyClosed} onSet={setKeyClosed} /></g>
+                <Wire from={at(SO[0], SO[1], sp.plus)} to={at(KO[0], KO[1], kp.a)} c1={[150, 230]} c2={[180, 290]} />
+                <Wire from={at(KO[0], KO[1], kp.b)} to={ap.plus} c1={[300, 240]} c2={[ap.plus[0] + 10, ap.plus[1] + 70]} />
+                <Wire from={ap.minus} to={at(RO[0], RO[1], rp.s)} c1={[ap.minus[0] + 30, ap.minus[1] - 10]} c2={[200, 30]} />
+                <Wire from={at(RO[0], RO[1], rp.b)} to={toA} c1={[460, 140]} c2={[toA[0] + 30, toA[1] - 40]} />
+                <Cable pts={[at(SO[0], SO[1], sp.minus), [12, 250], [12, 328], [toB[0] - 30, 330], [toB[0], 280], toB]} color="#111827" />
+              </g>
+            );
+          })()}
 
           {/* electromagnet */}
           <rect x={COIL_X0} y={COIL_Y0} width={COIL_X1 - COIL_X0} height={COIL_Y1 - COIL_Y0} fill="rgba(180,100,40,0.18)" stroke="#92400e" rx={4} />

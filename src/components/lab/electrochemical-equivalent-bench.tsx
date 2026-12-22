@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState } from "react";
+import { useOopLevel } from "./oop-context";
+import { Bench, Cable, Caption, DcSupply, Key, Meter, Rheostat, Terminal, Wire, fmtd, keyPins, meterPins, rheoPins, supplyPins, type MeterSpec, type Pt } from "./elec/parts";
 import {
   INITIAL_STATE,
   balanceReading,
@@ -84,158 +86,65 @@ export function ElectrochemicalEquivalentBench() {
     setPaused(false);
   };
 
-  const rheoX = 330 + pct * 1.4;
-
-  // Перетягування повзунка реостата прямо на малюнку (миша й дотик)
-  const svgRef = useRef<SVGSVGElement>(null);
-  const draggingRef = useRef(false);
-  const setPctFromPointer = (e: ReactPointerEvent<SVGElement>) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 620; // координати viewBox
-    const value = Math.round(((x - 330) / 140) * 100);
-    setPct(Math.max(0, Math.min(100, value)));
-  };
-  const onRheoDown = (e: ReactPointerEvent<SVGGElement>) => {
-    e.preventDefault();
-    draggingRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setPctFromPointer(e);
-  };
-  const onRheoMove = (e: ReactPointerEvent<SVGGElement>) => {
-    if (draggingRef.current) setPctFromPointer(e);
-  };
-  const onRheoUp = (e: ReactPointerEvent<SVGGElement>) => {
-    draggingRef.current = false;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-  };
+  const oop = useOopLevel() > 0;
+  const AMP: MeterSpec = { title: "Амперметр", unit: "A", dunit: "А", max: 2, decimals: 2, labels: ["0", "0,5", "1", "1,5", "2"], terms: [{ dx: 70, label: "+" }, { dx: 210, label: "−" }] };
+  const MX = 60, MY = 40;
+  const ap = meterPins(MX, MY, AMP, oop);
+  const sp = supplyPins(40, 560);
+  const kp = keyPins(300, 640);
+  const rp = rheoPins(560, 110, 400);
+  const CX = 400, CY = 360; // посудина
+  const cathodeT: Pt = [CX + 70, CY + 30], anodeT: Pt = [CX + 200, CY + 30];
 
   return (
-    <div className="my-4 rounded-lg border p-3" style={{ background: "rgba(0,0,0,0.02)" }}>
-      <svg
-        ref={svgRef}
-        viewBox="0 0 620 380"
-        className="w-full select-none"
-        role="img"
-        aria-label="Установка для електролізу: джерело струму, ключ, амперметр, реостат, посудина з розчином купрум(ІІ) сульфату та електронні терези"
-      >
-        {/* table */}
-        <rect x={0} y={340} width={620} height={40} fill="#e5e7eb" />
-        <line x1={0} x2={620} y1={340} y2={340} stroke="#9ca3af" />
-
-        {/* wires */}
-        <path d="M45,252 L45,70 L140,70" fill="none" stroke="#dc2626" strokeWidth={2.5} />
-        <path d="M190,70 L226,70" fill="none" stroke="#dc2626" strokeWidth={2.5} />
-        <path d="M274,70 L330,70" fill="none" stroke="#dc2626" strokeWidth={2.5} />
-        <path d="M470,70 L500,70 L500,150 L285,150 L285,186" fill="none" stroke="#dc2626" strokeWidth={2.5} />
-        <path d="M225,186 L225,170 L105,170 L105,252" fill="none" stroke="#1f2937" strokeWidth={2.5} />
-
-        {/* power supply */}
-        <rect x={20} y={252} width={110} height={88} fill="#2f3640" rx={6} />
-        <circle cx={45} cy={252} r={6} fill="#dc2626" stroke="#fff" />
-        <circle cx={105} cy={252} r={6} fill="#111827" stroke="#fff" />
-        <text x={45} y={282} textAnchor="middle" fontSize={16} fill="#fca5a5">+</text>
-        <text x={105} y={282} textAnchor="middle" fontSize={16} fill="#e5e7eb">−</text>
-        <text x={75} y={320} textAnchor="middle" fontSize={12} fill="#e5e7eb">6 В</text>
-
-        {/* key */}
-        <circle cx={140} cy={70} r={5} fill="#9ca3af" stroke="#4b5563" />
-        <circle cx={190} cy={70} r={5} fill="#9ca3af" stroke="#4b5563" />
-        {keyClosed ? (
-          <line x1={140} y1={70} x2={190} y2={70} stroke="#111827" strokeWidth={4} />
-        ) : (
-          <line x1={140} y1={70} x2={182} y2={42} stroke="#111827" strokeWidth={4} />
-        )}
-        <text x={165} y={98} textAnchor="middle" fontSize={12} fill="#374151">
-          Ключ
-        </text>
-
-        {/* ammeter */}
-        <circle cx={250} cy={70} r={24} fill="#ffffff" stroke="#374151" strokeWidth={2} />
-        <text x={250} y={77} textAnchor="middle" fontSize={20} fontWeight="bold" fill="#111827">
-          A
-        </text>
-        <rect x={218} y={100} width={64} height={20} fill="#c9d6b8" rx={3} />
-        <text x={276} y={115} textAnchor="end" fontSize={14} fontFamily="monospace" fill="#1f2a14">
-          {current.toFixed(2)} А
-        </text>
-
-        {/* rheostat — повзунок можна перетягувати мишею або пальцем */}
-        <g
-          onPointerDown={onRheoDown}
-          onPointerMove={onRheoMove}
-          onPointerUp={onRheoUp}
-          onPointerCancel={onRheoUp}
-          style={{ cursor: "ew-resize", touchAction: "none" }}
-        >
-          <rect x={320} y={30} width={160} height={60} fill="transparent" />
-          <rect x={330} y={55} width={140} height={30} fill="#e5e7eb" stroke="#6b7280" rx={4} />
-          {Array.from({ length: 14 }, (_, i) => (
-            <line key={i} x1={336 + i * 10} x2={336 + i * 10} y1={60} y2={80} stroke="#b45309" strokeWidth={2} />
-          ))}
-          <polygon points={`${rheoX - 9},34 ${rheoX + 9},34 ${rheoX},55`} fill="#111827" />
+    <div className="my-4 w-full max-w-3xl">
+      <Bench label={`Установка для електролізу. Ключ ${keyClosed ? "замкнено" : "розімкнено"}. Амперметр ${fmtd(current)} А. Терези ${fmtd(balance)} г.`}>
+        <Meter x={MX} y={MY} spec={AMP} value={current} />
+        <Rheostat x={560} y={110} w={400} pos={pct / 100} onPos={(p) => setPct(Math.round(p * 100))} title="Реостат" />
+        <DcSupply x={40} y={560} volts="6 В" />
+        <Key x={300} y={640} closed={keyClosed} onSet={setKeyClosed} />
+        {/* посудина з розчином і тримач електродів */}
+        <g>
+          <rect x={CX} y={CY + 60} width="270" height="200" rx="6" fill="#bfdbfe" opacity=".35" stroke="#64748b" strokeWidth="3" filter="url(#el-sh)" />
+          <rect x={CX + 3} y={CY + 95} width="264" height="162" fill="#3b82f6" opacity=".45" />
+          <rect x={CX - 10} y={CY + 40} width="290" height="16" rx="4" fill="#374151" />
+          <rect x={CX + 190} y={CY + 56} width="22" height="170" rx="2" fill="#4b5563" />
+          {!onBalance && (
+            <g>
+              <rect x={CX + 60} y={CY + 56} width="22" height="170" rx="2" fill="#78716c" />
+              <rect x={CX + 60} y={CY + 56} width="22" height="170" rx="2" fill="#c2631d" opacity={coat * 0.9} />
+              <rect x={CX + 60} y={CY + 60} width="22" height="8" fill="#000" />
+            </g>
+          )}
+          <text x={CX + 71} y={CY + 245} fontSize="12" textAnchor="middle" fill="#1e3a8a">катод</text>
+          <text x={CX + 201} y={CY + 245} fontSize="12" textAnchor="middle" fill="#1e3a8a">анод</text>
+          <Terminal at={cathodeT} color="#111827" />
+          <Terminal at={anodeT} color="#dc2626" />
+          <Caption x={CX + 135} y={CY + 290}>Розчин CuSO₄</Caption>
         </g>
-        <text x={400} y={108} textAnchor="middle" fontSize={12} fill="#374151">
-          Реостат (перетягніть повзунок)
-        </text>
-
-        {/* beaker + solution */}
-        <rect x={170} y={215} width={170} height={112} fill="#7fb4e8" opacity={0.75} />
-        <path d="M170,200 L170,327 L340,327 L340,200" fill="none" stroke="#6b7280" strokeWidth={3} />
-        <text x={255} y={357} textAnchor="middle" fontSize={11} fill="#374151">
-          розчин CuSO₄
-        </text>
-
-        {/* holder and terminals */}
-        <rect x={185} y={190} width={140} height={10} fill="#374151" rx={2} />
-        <circle cx={225} cy={186} r={5} fill="#c0c4cc" stroke="#555" />
-        <circle cx={285} cy={186} r={5} fill="#c0c4cc" stroke="#555" />
-
-        {/* anode */}
-        <rect x={276} y={200} width={18} height={112} fill="#4b5563" rx={2} />
-        <text x={285} y={338} textAnchor="middle" fontSize={11} fill="#374151">
-          анод
-        </text>
-
-        {/* cathode (left, marked with a black band) — in the cell */}
-        {!onBalance && (
-          <g>
-            <rect x={216} y={200} width={18} height={112} fill="#4b5563" rx={2} />
-            <rect x={216} y={200} width={18} height={112} fill="#c2631d" opacity={coat * 0.9} rx={2} />
-            <rect x={216} y={202} width={18} height={7} fill="#000000" />
-            <text x={225} y={338} textAnchor="middle" fontSize={11} fill="#374151">
-              катод
-            </text>
-          </g>
-        )}
-
-        {/* balance */}
-        <rect x={410} y={315} width={190} height={25} fill="#374151" rx={4} />
-        <rect x={452} y={321} width={106} height={14} fill="#c9d6b8" rx={2} />
-        <text x={552} y={332} textAnchor="end" fontSize={12} fontFamily="monospace" fill="#1f2a14">
-          {balance.toFixed(2)} г
-        </text>
-        <rect x={440} y={300} width={130} height={8} fill="#9ca3af" rx={2} />
-        <rect x={500} y={308} width={10} height={7} fill="#6b7280" />
-        <text x={505} y={358} textAnchor="middle" fontSize={11} fill="#374151">
-          електронні терези (0,01 г)
-        </text>
-        {onBalance && (
-          <g>
-            <rect x={470} y={286} width={70} height={14} fill="#4b5563" rx={2} />
-            <rect x={470} y={286} width={70} height={14} fill="#c2631d" opacity={coat * 0.9} rx={2} />
-            <rect x={472} y={286} width={8} height={14} fill="#000000" />
-            {wet && (
-              <g>
-                <ellipse cx={485} cy={298} rx={4} ry={2.5} fill="#7fb4e8" />
-                <ellipse cx={505} cy={299} rx={5} ry={2.5} fill="#7fb4e8" />
-                <ellipse cx={528} cy={298} rx={4} ry={2.5} fill="#7fb4e8" />
-              </g>
-            )}
-          </g>
-        )}
-      </svg>
+        {/* електронні терези */}
+        <g>
+          <rect x={720} y={590} width="240" height="60" rx="8" fill="#374151" filter="url(#el-sh)" />
+          <rect x={750} y={570} width="180" height="14" rx="3" fill="url(#el-steel)" />
+          <rect x={834} y={584} width="12" height="8" fill="#6b7280" />
+          <rect x={760} y={604} width="160" height="34" rx="4" fill="url(#el-lcd)" />
+          <text x={912} y={630} fontSize="22" fontFamily="DejaVu Sans Mono, monospace" fontWeight="700" textAnchor="end" fill="#1e2a14">{fmtd(balance)} г</text>
+          {onBalance && (
+            <g>
+              <rect x={770} y={552} width="140" height="18" rx="2" fill="#78716c" />
+              <rect x={770} y={552} width="140" height="18" rx="2" fill="#c2631d" opacity={coat * 0.9} />
+              <rect x={772} y={552} width="10" height="18" fill="#000" />
+              {wet && [790, 830, 870].map((xx) => <ellipse key={xx} cx={xx} cy={568} rx="5" ry="3" fill="#60a5fa" />)}
+            </g>
+          )}
+          <Caption x={840} y={674}>Електронні терези (0,01 г)</Caption>
+        </g>
+        <Wire from={sp.plus} to={ap.plus} c1={[sp.plus[0] + 10, 430]} c2={[ap.plus[0] + 10, ap.plus[1] + 120]} />
+        <Wire from={ap.minus} to={rp.s} c1={[ap.minus[0] + 120, ap.minus[1] - 10]} c2={[rp.s[0] - 80, rp.s[1] - 10]} />
+        <Wire from={rp.b} to={anodeT} c1={[rp.b[0] + 10, rp.b[1] + 120]} c2={[anodeT[0] + 40, anodeT[1] - 90]} />
+        <Wire from={cathodeT} to={kp.b} c1={[cathodeT[0] - 90, cathodeT[1] - 40]} c2={[kp.b[0] - 10, kp.b[1] - 200]} color="#111827" />
+        <Cable pts={[kp.a, [kp.a[0] - 20, 730], [26, 730], [22, 520], [sp.minus[0] - 20, sp.minus[1] - 30], sp.minus]} color="#111827" />
+      </Bench>
 
       <div className="mt-2 grid gap-2 text-sm" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
         <div className="rounded border p-2">

@@ -13,6 +13,10 @@ import { Formula } from "@/components/formula";
 import { InductanceUIChart } from "@/components/lab/inductance-ui-chart";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/2860nQXyW0Q";
 
 const SERIES = [
@@ -21,6 +25,8 @@ const SERIES = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[4]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Індуктивність котушки (відео)">
       <StudentBlock />
@@ -194,10 +200,11 @@ function Content() {
         </p>
         <p>
           1. Побудуйте графік U(I) — залежності діючої напруги від діючої сили
-          струму. Графік нижче будується автоматично за даними з таблиці —
-          порівняйте його зі своїм.
+          струму.
         </p>
-        <InductanceUIChart series={SERIES} />
+        <GraphTask id="graph_U_I" x={{ label: "Діюча сила струму I, А", min: 0, max: 1 }} y={{ label: "Діюча напруга U, В", min: 0, max: 10 }}>
+          <InductanceUIChart series={SERIES} />
+        </GraphTask>
         <p>
           2. За графіком U(I) визначте середнє значення повного опору ділянки
           (див. Додаток 2), де U′ і I′ — значення напруги і сили струму для
@@ -267,6 +274,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp4-inductance-video",
   grade: 11,
+  graph: true,
   badge: "4.3",
   number: "№ 4",
   title: "Вимірювання індуктивності котушки",

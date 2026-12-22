@@ -31,4 +31,5 @@ npm run build      # dist/ — сайт + dist/offline для архівів
 ```
 
 Як додати роботу — [docs/ADDING_LABS.md](docs/ADDING_LABS.md).
-Деплой — автоматично з гілки `main` (`.github/workflows/deploy.yml`).
+Деплой — автоматично: push у `main` → GitHub Actions збирає сайт і публікує
+його в гілку `gh-pages` (`.github/workflows/deploy.yml`). Вручну: `npm run deploy`.

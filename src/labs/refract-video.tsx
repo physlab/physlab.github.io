@@ -13,10 +13,18 @@ import { Formula } from "@/components/formula";
 import water from "@/assets/refract-water.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/xm2bxCjnQSk";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[7]} variant="video" media={<Simulation
+          src={EXPERIMENT_VIDEO}
+          title="Відеоексперимент: дослідження заломлення світла"
+        />} />;
   return (
     <LabForm sheetName="Дослідження заломлення світла (відео)">
       <StudentBlock />

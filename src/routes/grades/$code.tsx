@@ -69,7 +69,7 @@ function GradePage() {
               <HelpCircle className="size-4" />
               <span className="hidden sm:inline">Інструкція</span>
             </a>
-            <LinkSettingsButton sampleSlug={labs.find((l) => l.Content)?.slug} />
+            <LinkSettingsButton sampleSlug={labs.find((l) => l.Content)?.slug} graphSlug={labs.find((l) => l.Content && l.graph)?.slug} />
             <ThemeMenu />
           </div>
         </div>

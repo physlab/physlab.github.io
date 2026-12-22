@@ -1,10 +1,15 @@
 import { PendulumBlank } from "@/components/lab/g10/pendulum";
 import { Simulation } from "@/components/lab/lab-shell";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const SIMULATION_URL = "https://phet.colorado.edu/sims/html/pendulum-lab/latest/pendulum-lab_uk.html";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[5]} variant="simulation" media={<Simulation src={SIMULATION_URL} title="PhET: Pendulum Lab" />} />;
   return <PendulumBlank variant="phet" sheetName="Дослідження коливань нитяного маятника (PhET)" media={<Simulation src={SIMULATION_URL} title="PhET: Pendulum Lab" />} />;
 }
 

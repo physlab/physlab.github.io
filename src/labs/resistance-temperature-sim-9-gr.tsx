@@ -18,8 +18,13 @@ import { Choice, OopHide, OopOnly, OrderSteps, WordBank } from "@/components/lab
 import deviceImg from "@/assets/temperature-coefficient-device.png";
 import setupImg from "@/assets/temperature-coefficient-setup.png";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[1]} variant="simulation" media={<ResistanceTemperatureBench />} />;
   return (
     <LabForm sheetName="Температурний коефіцієнт опору (симуляція)">
       <StudentBlock />

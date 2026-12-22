@@ -1,197 +1,129 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DiodeCircuit, RHEO_X0, RHEO_X1, VIEWBOX_W } from "./diode-circuit";
-import {
-  DIODE_PARAMS,
-  E_V,
-  RANGE_LABELS,
-  ammeterReading,
-  diodeCurrent,
-  type DiodeElement,
-  type MeterRange,
-} from "./diode-model";
+import { useEffect, useState } from "react";
+import { useOopLevel } from "./oop-context";
+import { DIODE_PARAMS, E_V, diodeCurrent, type DiodeElement } from "./diode-model";
+import { Bench, Battery, Key, Meter, PanelPart, Rheostat, Wire, batteryPins, ctl, fmtd, keyPins, meterPins, panelPins, rheoPins, type MeterSpec } from "./elec/parts";
 
 /**
- * Virtual set-up for the "semiconductor diode" lab: a source, a key, a rheostat
- * (voltage divider), an ammeter with three ranges (A, mA, µA), a voltmeter and
- * a diode (or an LED) that can be turned round to reverse the bias.
- *
- * The forward current must not exceed the maximum permissible value, otherwise
- * the element burns out and has to be replaced («Скинути»).
+ * Віртуальна установка «Напівпровідниковий діод» (9 клас, № 3; НУШ 11 кл., № 11).
+ * Джерело 3 В → ключ → реостат (подільник напруги); з повзунка — амперметр → діод;
+ * вольтметр паралельно до діода. Звичайна робота — стрілочні прилади (межі амперметра
+ * вибирають клемою), ООП — цифрові прилади з автоматичною межею.
+ * Прямий струм не повинен перевищувати допустимий, інакше елемент виходить з ладу.
  */
 
-const RANGES: MeterRange[] = ["A", "mA", "uA"];
+type Range = "uA" | "mA" | "A";
+const RANGES: Record<Range, { k: number; max: number; labels: string[]; unit: string; title: string }> = {
+  uA: { k: 1e6, max: 200, labels: ["0", "50", "100", "150", "200"], unit: "μA", title: "Мікроамперметр (клема «200 мкА»)" },
+  mA: { k: 1e3, max: 200, labels: ["0", "50", "100", "150", "200"], unit: "mA", title: "Міліамперметр (клема «200 мА»)" },
+  A: { k: 1, max: 2, labels: ["0", "0,5", "1", "1,5", "2"], unit: "A", title: "Амперметр (клема «2 А»)" },
+};
+
+const VOLT: MeterSpec = {
+  title: "Вольтметр 0–3 В", unit: "V", dunit: "В", max: 3, labels: ["0", "1", "2", "3"], decimals: 2, dcolor: "#16a34a",
+  terms: [{ dx: 70, label: "+3 В" }, { dx: 210, label: "−" }],
+};
 
 export function DiodeBench() {
+  const oop = useOopLevel() > 0;
   const [pct, setPct] = useState(0);
   const [keyClosed, setKeyClosed] = useState(false);
   const [forward, setForward] = useState(true);
   const [element, setElement] = useState<DiodeElement>("rectifier");
-  const [range, setRange] = useState<MeterRange>("A");
+  const [range, setRange] = useState<Range>("A");
   const [burned, setBurned] = useState(false);
 
-  const voltage = keyClosed ? (E_V * pct) / 100 : 0;
-  const rawCurrent = keyClosed ? diodeCurrent(element, forward, voltage) : 0;
-  const current = burned ? 0 : rawCurrent;
-  const meter = ammeterReading(current, range);
+  const voltage = keyClosed ? E_V * pct : 0;
+  const raw = keyClosed ? diodeCurrent(element, forward, voltage) : 0;
+  const current = burned ? 0 : raw;
   const params = DIODE_PARAMS[element];
-
-  // the element burns out if the forward current exceeds the maximum value
   useEffect(() => {
-    if (keyClosed && forward && !burned && rawCurrent > params.imax) {
-      setBurned(true);
-    }
-  }, [keyClosed, forward, burned, rawCurrent, params.imax]);
+    if (keyClosed && forward && !burned && raw > params.imax) setBurned(true);
+  }, [keyClosed, forward, burned, raw, params.imax]);
+  const glow = element === "led" && forward && !burned ? Math.min(1, current / 0.02) : 0;
 
-  const glow = element === "led" && forward && !burned ? current / 0.02 : 0;
+  const R = RANGES[range];
+  const AMP: MeterSpec = {
+    title: oop ? "Амперметр" : R.title, unit: R.unit, dunit: "мА", max: R.max, labels: R.labels, decimals: 2,
+    terms: [{ dx: 40, label: "200 мкА", id: "uA" }, { dx: 110, label: "2 А", id: "A" }, { dx: 180, label: "200 мА", id: "mA" }, { dx: 250, label: "−" }],
+  };
+  // цифровий амперметр: автоматична межа
+  const mA = current * 1e3;
+  const dAmpRaw = mA < 0.2 ? { v: (current * 1e6).toFixed(2), u: "мкА" } : mA < 200 ? { v: mA.toFixed(mA < 20 ? 2 : 1), u: "мА" } : { v: current.toFixed(3), u: "А" };
+  const dAmp = { ...dAmpRaw, v: dAmpRaw.v.replace(".", ",") };
 
-  // dragging the rheostat slider on the diagram (mouse and touch)
-  const svgRef = useRef<SVGSVGElement>(null);
-  const draggingRef = useRef(false);
-  const setPctFromPointer = (e: ReactPointerEvent<SVGElement>) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * VIEWBOX_W;
-    const value = ((x - RHEO_X0) / (RHEO_X1 - RHEO_X0)) * 100;
-    setPct(Math.max(0, Math.min(100, Math.round(value * 2) / 2)));
-  };
-  const onRheoDown = (e: ReactPointerEvent<SVGGElement>) => {
-    e.preventDefault();
-    draggingRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setPctFromPointer(e);
-  };
-  const onRheoMove = (e: ReactPointerEvent<SVGGElement>) => {
-    if (draggingRef.current) setPctFromPointer(e);
-  };
-  const onRheoUp = (e: ReactPointerEvent<SVGGElement>) => {
-    draggingRef.current = false;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-  };
+  // розміщення (див. ескіз): провідники не перехрещуються
+  const VX = 560, VY = 40, MX = 60, MY = 180, DX = 560, DY = 360;
+  const vp = meterPins(VX, VY, VOLT, oop);
+  const ap = meterPins(MX, MY, AMP, oop, range);
+  const dp = panelPins(DX, DY);
+  const bp = batteryPins(40, 590, 2);
+  const kp = keyPins(410, 600);
+  const rp = rheoPins(600, 590);
 
-  const reset = () => {
-    setPct(0);
-    setKeyClosed(false);
-    setForward(true);
-    setBurned(false);
-  };
-
-  const changeElement = (next: DiodeElement) => {
-    setElement(next);
-    setBurned(false);
-    setPct(0);
-    setKeyClosed(false);
-    setForward(true);
-  };
+  const reset = () => { setPct(0); setKeyClosed(false); setForward(true); setBurned(false); };
+  const changeElement = (e: DiodeElement) => { setElement(e); reset(); };
+  const anode = forward ? "анод" : "катод", cathode = forward ? "катод" : "анод";
 
   return (
-    <div className="my-4 rounded-lg border p-3" style={{ background: "rgba(0,0,0,0.02)" }}>
-      <DiodeCircuit
-        svgRef={svgRef}
-        pct={pct}
-        keyClosed={keyClosed}
-        forward={forward}
-        element={element}
-        glow={glow}
-        burned={burned}
-        interactive
-        onRheoDown={onRheoDown}
-        onRheoMove={onRheoMove}
-        onRheoUp={onRheoUp}
-      />
-
-      <div className="mt-2 grid gap-2 text-sm" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
-        <div className="rounded border p-2">
-          Вольтметр: <strong>{voltage.toFixed(2)} В</strong>
-          <div className="text-xs text-muted-foreground">напруга на елементі</div>
-        </div>
-        <div className="rounded border p-2">
-          Амперметр:{" "}
-          <strong>
-            {meter.text} {meter.overload ? "" : meter.unit}
-          </strong>
-          <div className="text-xs text-muted-foreground">
-            {meter.overload
-              ? "перевантаження — оберіть більшу межу"
-              : `межа вимірювання: ${RANGE_LABELS[range]}`}
-          </div>
-        </div>
-      </div>
+    <div className="my-4 w-full max-w-3xl">
+      <Bench label={`Установка з діодом. Ключ ${keyClosed ? "замкнено" : "розімкнено"}. Вольтметр ${fmtd(voltage)} В. Амперметр ${dAmp.v} ${dAmp.u}.`}>
+        <text x="60" y="60" fontSize="13" fill="#374151">Елемент на панелі: {params.name}{forward ? "" : " (повернуто)"}</text>
+        <Meter x={VX} y={VY} spec={VOLT} value={voltage} />
+        <Meter x={MX} y={MY} spec={{ ...AMP, dunit: dAmp.u }} value={current * R.k} dvalue={dAmp.v} activeId={range} onTerm={(id) => setRange(id as Range)} />
+        <PanelPart x={DX} y={DY} kind={element === "led" ? "led" : "diode"} name="VD1" title="Елемент на панелі" glow={glow} burned={burned} flip={!forward} leftLabel={anode} rightLabel={cathode} />
+        <Battery x={40} y={590} cells={2} />
+        <Key x={410} y={600} closed={keyClosed} onSet={setKeyClosed} />
+        <Rheostat x={600} y={590} pos={pct} onPos={setPct} title="Реостат (подільник напруги)" />
+        <Wire from={bp.plus} to={kp.a} c1={[385, 620]} c2={[400, 644]} />
+        <Wire from={kp.b} to={rp.a} c1={[585, 650]} c2={[595, 690]} />
+        <Wire from={bp.minus} to={rp.b} c1={[20, 750]} c2={[980, 755]} color="#111827" />
+        <Wire from={rp.s} to={ap.plus} c1={[520, 540]} c2={[ap.plus[0] + 30, ap.plus[1] + 110]} />
+        <Wire from={ap.minus} to={dp.a} c1={[ap.minus[0] + 120, ap.minus[1] + 40]} c2={[dp.a[0] - 120, dp.a[1] + 10]} />
+        <Wire from={dp.b} to={rp.b} c1={[900, dp.b[1] + 10]} c2={[995, 560]} color="#111827" />
+        <Wire from={vp.plus} to={dp.a} c1={[vp.plus[0], vp.plus[1] + 60]} c2={[dp.a[0], dp.a[1] - 70]} />
+        <Wire from={vp.minus} to={dp.b} c1={[vp.minus[0], vp.minus[1] + 60]} c2={[dp.b[0], dp.b[1] - 70]} color="#111827" />
+      </Bench>
 
       {burned && (
         <p className="mt-2 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">
-          Прямий струм перевищив максимально допустиму силу струму (
-          {element === "led" ? "30 мА" : "1 А"}) — елемент вийшов з ладу. Натисніть
-          «Скинути», щоб замінити його на новий, і надалі стежте за показами амперметра.
+          Прямий струм перевищив максимально допустимий ({element === "led" ? "30 мА" : "1 А"}) — елемент вийшов з ладу.
+          Натисніть «Скинути», щоб замінити його, і надалі стежте за амперметром.
         </p>
       )}
+      {!oop && Math.abs(current * R.k) > R.max * 1.02 && (
+        <p className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">Стрілка амперметра зашкалює — перенесіть провід на клему з більшою межею.</p>
+      )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        <button
-          type="button"
-          className="rounded border px-3 py-1"
-          style={{ background: keyClosed ? "#ffe3e3" : undefined }}
-          onClick={() => setKeyClosed((k) => !k)}
-        >
-          {keyClosed ? "Розімкнути ключ" : "Замкнути ключ"}
-        </button>
-        <button
-          type="button"
-          className="rounded border px-3 py-1"
-          onClick={() => setForward((f) => !f)}
-        >
-          Повернути елемент іншим боком
-        </button>
-        <label className="flex items-center gap-2">
-          реостат:
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={0.5}
-            value={pct}
-            onChange={(e) => setPct(Number(e.target.value))}
-          />
+      <div data-html2canvas-ignore className="mt-3 space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={ctl} aria-pressed={keyClosed} onClick={() => setKeyClosed((k) => !k)}>{keyClosed ? "Розімкнути ключ" : "Замкнути ключ"}</button>
+          <button type="button" className={ctl} onClick={() => setForward((f) => !f)}>Повернути елемент іншим боком</button>
+          <button type="button" className={ctl} onClick={reset}>Скинути</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>Елемент:</span>
+          <button type="button" className={ctl} aria-pressed={element === "rectifier"} onClick={() => changeElement("rectifier")}>діод</button>
+          <button type="button" className={ctl} aria-pressed={element === "led"} onClick={() => changeElement("led")}>світлодіод</button>
+          {!oop && (
+            <>
+              <span className="ml-2">Клема амперметра:</span>
+              {(["A", "mA", "uA"] as Range[]).map((r) => (
+                <button key={r} type="button" className={ctl} aria-pressed={range === r} onClick={() => setRange(r)}>{r === "A" ? "2 А" : r === "mA" ? "200 мА" : "200 мкА"}</button>
+              ))}
+            </>
+          )}
+        </div>
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Повзунок реостата:
+          <input type="range" min={0} max={1} step={0.005} value={pct} onChange={(e) => setPct(Number(e.target.value))} className="w-56" />
         </label>
+        <p className="text-xs text-muted-foreground">
+          Ключ замикайте клацанням або перетягуванням важеля вниз. Повзунок реостата перетягуйте або клацніть у потрібне місце реостата.
+          {oop ? " Прилади цифрові — просто записуйте числа з табло." : " Межу амперметра змінюють, клацнувши іншу клему: для малих струмів — «200 мА» або «200 мкА». Ціна поділки залежить від межі."}
+        </p>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        <span>Межа амперметра:</span>
-        {RANGES.map((r) => (
-          <button
-            key={r}
-            type="button"
-            className="rounded border px-3 py-1"
-            style={{ background: range === r ? "#e7f5ff" : undefined }}
-            onClick={() => setRange(r)}
-          >
-            {RANGE_LABELS[r]}
-          </button>
-        ))}
-        <label className="flex items-center gap-2">
-          елемент:
-          <select
-            value={element}
-            onChange={(e) => changeElement(e.target.value as DiodeElement)}
-            className="rounded border px-2 py-1"
-          >
-            <option value="rectifier">напівпровідниковий діод</option>
-            <option value="led">світлодіод</option>
-          </select>
-        </label>
-        <button type="button" className="rounded border px-3 py-1" onClick={reset}>
-          Скинути
-        </button>
-      </div>
-
-      <p className="mt-2 text-xs text-muted-foreground">
-        Перетягніть повзунок реостата на схемі (або скористайтеся повзунком
-        «реостат»), щоб змінювати напругу на елементі. Якщо амперметр показує
-        «OL», оберіть більшу межу; для дуже малих струмів оберіть мА або мкА.
-        Не перевищуйте максимально допустимий прямий струм елемента.
-      </p>
     </div>
   );
 }

@@ -14,11 +14,20 @@ import radiusMeasurement from "@/assets/circular-motion-radius-measurement.png";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const SIM =
   "https://phet.colorado.edu/sims/html/gravity-and-orbits/latest/gravity-and-orbits_uk.html";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[2]} variant="instruments" media={<Figure
+          src={modelSelection}
+          alt="Вибір моделі"
+          className="w-full max-w-lg"
+        />} />;
   return (
     <LabForm sheetName="Рух по колу">
       <StudentBlock />

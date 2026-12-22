@@ -14,6 +14,10 @@ import { DiodeIVChart } from "@/components/lab/diode-iv-chart";
 import { DiodeCircuit } from "@/components/lab/diode-circuit";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
+import { GraphTask } from "@/components/lab/graph-task";
 
 const U_IDS = Array.from({ length: 11 }, (_, i) => `U_${i + 1}`);
 const I_IDS = Array.from({ length: 11 }, (_, i) => `I_${i + 1}`);
@@ -25,6 +29,11 @@ const IL_IDS = Array.from({ length: 7 }, (_, i) => `IL_${i + 1}`);
 const EXPERIMENT_VIDEO_ID = "";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[3]} variant="video" media={<Simulation
+            src={`https://www.youtube.com/embed/${EXPERIMENT_VIDEO_ID}`}
+            title="Відеоексперимент"
+          />} />;
   return (
     <LabForm sheetName="Діод (відео)">
       <StudentBlock />
@@ -155,11 +164,14 @@ function Content() {
           проходить через діод, від напруги на ньому I(U) для прямого
           вмикання — це вольт-амперна характеристика діода. (Найкраще
           будувати на міліметровому папері, у крайньому разі — у зошиті в
-          клітинку.) Графік нижче будується автоматично за даними з таблиці —
-          порівняйте його зі своїм.
+          клітинку.)
         </p>
 
-        <DiodeIVChart uIds={U_IDS} iIds={I_IDS} />
+        <GraphTask id="graph_I_U" x={{ label: "Напруга U, В", min: 0, max: 1 }} y={{ label: "Сила струму I, А", min: 0, max: 0.5 }}>
+
+          <DiodeIVChart uIds={U_IDS} iIds={I_IDS} />
+
+        </GraphTask>
 
         <p>
           3. Порівняйте значення опору діода за різних напруг. Чи є опір
@@ -276,11 +288,15 @@ function Content() {
           </tbody>
         </LabTable>
 
-        <DiodeIVChart
+        <GraphTask id="graph_I_U_led" x={{ label: "Напруга U, В", min: 0, max: 3 }} y={{ label: "Сила струму I, мА", min: 0, max: 20 }}>
+
+          <DiodeIVChart
           uIds={UL_IDS}
           iIds={IL_IDS}
           yLabel="Сила струму I, мА"
         />
+
+        </GraphTask>
 
         <p>Що ви спостерігали за зворотного вмикання світлодіода?</p>
         <Answer id="c_led_reverse" rows={3} />
@@ -299,6 +315,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "semiconductor-diode-resistance-video",
   grade: 9,
+  graph: true,
   badge: "3.2",
   number: "№ 3",
   title: "Дослідження електричного опору кола з напівпровідниковим діодом",

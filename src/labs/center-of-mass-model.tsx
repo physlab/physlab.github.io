@@ -1,9 +1,14 @@
 import { CenterOfMassBlank } from "@/components/lab/g10/center-of-mass";
 import { CenterOfMassBench } from "@/components/lab/g10/center-of-mass-bench";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[4]} variant="model" media={<CenterOfMassBench />} />;
   return <CenterOfMassBlank variant="model" sheetName="Центр мас плоскої фігури (модель)" media={<CenterOfMassBench />} />;
 }
 

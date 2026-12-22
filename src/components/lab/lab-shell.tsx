@@ -7,7 +7,9 @@ import { gradeKicker } from "@/labs/grade-labels";
 import { VariantIcon } from "@/components/lab/variant-icon";
 import { ThemeMenu } from "@/components/site/theme-menu";
 import { LowVisionButton } from "@/components/site/low-vision-button";
-import { VoiceToggle } from "@/components/lab/lab-options";
+import { GraphModeToggle, VoiceToggle, useLabOptions } from "@/components/lab/lab-options";
+import { NUSH_PROGRAM, nushEntry } from "@/labs/nush-program";
+import { GlobalElecDefs } from "@/components/lab/elec/parts";
 import { useOopLevel } from "./oop-context";
 import { ReadAloud } from "./oop-tools";
 import { INSTRUCTION_PATH, sitePath } from "@/lib/site";
@@ -30,11 +32,14 @@ export function LabShell({
   variant: VariantBadge;
   children: ReactNode;
 }) {
-  const title = baseTitle(lab);
+  const { nush } = useLabOptions();
+  const ne = nushEntry(nush ?? lab.nush);
+  const title = ne?.title ?? baseTitle(lab);
 
   return (
     <LabContext.Provider value={lab}>
       <div className="min-h-screen bg-background">
+        <GlobalElecDefs />
         <header className="relative overflow-hidden bg-gradient-hero pb-14 sm:pb-16">
           <div className="bg-grid-paper pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
           <div
@@ -45,7 +50,7 @@ export function LabShell({
               <span className="flex size-7 items-center justify-center rounded-lg bg-white/15 text-xs font-bold">Ф</span>
               PhysLabs
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <a
                 href={sitePath(INSTRUCTION_PATH)}
                 target="_blank"
@@ -56,6 +61,7 @@ export function LabShell({
                 <span className="hidden min-[420px]:inline">Як виконувати?</span>
               </a>
               <VoiceToggle />
+              <GraphModeToggle enabled={!!lab.graph} />
               <LowVisionButton />
               <DocxButton lab={lab} variantLabel={variant.total > 1 ? `Варіант ${variant.index} — ${variant.kind}` : ""} />
               <ThemeMenu />
@@ -65,7 +71,7 @@ export function LabShell({
           <div className="relative mx-auto max-w-4xl px-4">
             <div className="mt-8 flex flex-wrap items-center gap-2 sm:mt-10">
               <p data-docx-kicker className="font-display text-xs font-semibold uppercase tracking-[0.2em] opacity-75 sm:text-sm">
-                {gradeKicker(lab.grade)} {lab.number} · {lab.grade} клас
+                {ne ? `Лабораторна робота № ${ne.n} · ${ne.grade} клас (НУШ)` : `${gradeKicker(lab.grade, lab.badge)} ${lab.number} · ${lab.grade} клас`}
               </p>
               <OopChip />
               {variant.total > 1 && (
@@ -78,6 +84,11 @@ export function LabShell({
             <h1 className="mt-3 text-[1.7rem] font-bold leading-tight [overflow-wrap:anywhere] sm:text-4xl sm:leading-[1.15]">
               {title}
             </h1>
+            {ne && (
+              <p data-docx-program className="mt-2 text-xs leading-relaxed opacity-75 sm:text-sm" title={NUSH_PROGRAM.full}>
+                Поглиблений рівень · {NUSH_PROGRAM.short} (авт. {NUSH_PROGRAM.authors}; {NUSH_PROGRAM.order})
+              </p>
+            )}
             <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-sm">
                 <dt className="text-xs font-semibold uppercase tracking-wider opacity-70">Мета</dt>

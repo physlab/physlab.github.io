@@ -14,6 +14,10 @@ import { InductanceUIChart } from "@/components/lab/inductance-ui-chart";
 import circuitScheme from "@/assets/inductance-circuit-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const SERIES = [
   { prefix: "c", label: "З осердям", color: "#667eea" },
@@ -21,6 +25,12 @@ const SERIES = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[4]} variant="instruments" media={<Figure
+          src={circuitScheme}
+          alt="Схема кола: джерело змінної напруги 10–12 В, міліамперметр, ключ, котушка з осердям і вольтметр, увімкнений паралельно котушці"
+          className="w-full max-w-xs mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Індуктивність котушки">
       <StudentBlock />
@@ -201,10 +211,11 @@ function Content() {
         </p>
         <p>
           1. Побудуйте графік U(I) — залежності діючої напруги від діючої сили
-          струму. Графік нижче будується автоматично за даними з таблиці —
-          порівняйте його зі своїм.
+          струму.
         </p>
-        <InductanceUIChart series={SERIES} />
+        <GraphTask id="graph_U_I" x={{ label: "Діюча сила струму I, А", min: 0, max: 1 }} y={{ label: "Діюча напруга U, В", min: 0, max: 10 }}>
+          <InductanceUIChart series={SERIES} />
+        </GraphTask>
         <p>
           2. За графіком U(I) визначте середнє значення повного опору ділянки
           (див. Додаток 2), де U′ і I′ — значення напруги і сили струму для
@@ -278,6 +289,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp4-inductance-devices",
   grade: 11,
+  graph: true,
   badge: "4.1",
   number: "№ 4",
   title: "Вимірювання індуктивності котушки",

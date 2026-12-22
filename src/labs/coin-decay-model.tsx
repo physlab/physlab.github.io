@@ -13,6 +13,9 @@ import { Formula } from "@/components/formula";
 import exampleGraph from "@/assets/coin-decay-model-example-graph.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const SERIES = [1, 2, 3];
@@ -68,6 +71,12 @@ function SeriesTable({ series }: { series: number }) {
 }
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[8]} variant="instruments" media={<Figure
+          src={exampleGraph}
+          alt="Приклад графіка залежності числа ядер N, що не розпалися, від кількості кидків n"
+          className="w-full max-w-sm mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Моделювання радіоактивного розпаду">
       <StudentBlock />

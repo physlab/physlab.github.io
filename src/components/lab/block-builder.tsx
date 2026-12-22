@@ -764,6 +764,203 @@ export const BLOCKS: Record<string, BlockDef> = {
     h: 14,
     draw: () => <line x1={-60} y1={0} x2={60} y2={0} stroke={STROKE} strokeWidth={2.5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />,
   },
+  /* ---- 9–11 класи: електрика, магнетизм, оптика, молекулярна фізика ---- */
+  diode: {
+    label: "Діод",
+    at: { x: 380, y: 80 },
+    w: 80,
+    h: 30,
+    draw: () => (
+      <>
+        <line x1={-38} y1={0} x2={38} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <polygon points="-12,-12 -12,12 10,0" fill="#ffffff" stroke={STROKE} strokeWidth={2.5} />
+        <line x1={12} y1={-13} x2={12} y2={13} stroke={STROKE} strokeWidth={3} />
+      </>
+    ),
+  },
+  coil: {
+    label: "Котушка",
+    at: { x: 300, y: 200 },
+    w: 110,
+    h: 50,
+    draw: () => (
+      <>
+        <rect x={-50} y={-20} width={100} height={40} rx={6} fill="#fde68a" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <line key={i} x1={-42 + i * 10.5} y1={-20} x2={-37 + i * 10.5} y2={20} stroke="#b45309" strokeWidth={2} />
+        ))}
+      </>
+    ),
+  },
+  magnet: {
+    label: "Магніт",
+    at: { x: 150, y: 200 },
+    w: 110,
+    h: 30,
+    draw: () => (
+      <>
+        <rect x={-50} y={-12} width={50} height={24} fill="#dc2626" stroke={STROKE} strokeWidth={2} />
+        <rect x={0} y={-12} width={50} height={24} fill="#2563eb" stroke={STROKE} strokeWidth={2} />
+        <text x={-25} y={6} fontSize={15} fontWeight={700} textAnchor="middle" fill="#fff" fontFamily="Arial, sans-serif">N</text>
+        <text x={25} y={6} fontSize={15} fontWeight={700} textAnchor="middle" fill="#fff" fontFamily="Arial, sans-serif">S</text>
+      </>
+    ),
+  },
+  galvanometer: {
+    label: "Гальванометр",
+    at: { x: 450, y: 200 },
+    w: 70,
+    h: 36,
+    draw: () => (
+      <>
+        <line x1={-32} y1={0} x2={-16} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <line x1={16} y1={0} x2={32} y2={0} stroke={STROKE} strokeWidth={2.5} />
+        <circle r={16} fill="#fef3c7" stroke={STROKE} strokeWidth={2.5} />
+        <text y={6} fontSize={17} fontWeight={700} textAnchor="middle" fontFamily="Arial, sans-serif" fill={STROKE}>G</text>
+      </>
+    ),
+  },
+  mirror: {
+    label: "Дзеркало",
+    at: { x: 300, y: 230 },
+    w: 160,
+    h: 20,
+    draw: () => (
+      <>
+        <rect x={-75} y={-4} width={150} height={8} fill="#cbd5e1" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 10 }, (_, i) => (
+          <line key={i} x1={-70 + i * 15} y1={4} x2={-78 + i * 15} y2={12} stroke={STROKE} strokeWidth={1.5} />
+        ))}
+      </>
+    ),
+  },
+  laser: {
+    label: "Джерело світла",
+    at: { x: 120, y: 120 },
+    w: 80,
+    h: 30,
+    draw: () => (
+      <>
+        <rect x={-36} y={-10} width={50} height={20} rx={4} fill="#475569" stroke={STROKE} strokeWidth={2} />
+        <line x1={14} y1={0} x2={40} y2={0} stroke="#dc2626" strokeWidth={3} />
+      </>
+    ),
+  },
+  glassblock: {
+    label: "Скляна пластинка",
+    at: { x: 300, y: 220 },
+    w: 160,
+    h: 70,
+    draw: () => <rect x={-75} y={-30} width={150} height={60} rx={3} fill="#e0f2fe" fillOpacity={0.8} stroke="#0369a1" strokeWidth={2.5} />,
+  },
+  lens: {
+    label: "Лінза",
+    at: { x: 300, y: 200 },
+    w: 34,
+    h: 130,
+    draw: () => <path d="M 0 -60 Q 22 0 0 60 Q -22 0 0 -60 Z" fill="#bae6fd" fillOpacity={0.8} stroke="#0369a1" strokeWidth={2.5} />,
+  },
+  screen: {
+    label: "Екран",
+    at: { x: 480, y: 200 },
+    w: 20,
+    h: 140,
+    draw: () => <rect x={-6} y={-65} width={12} height={130} fill="#f8fafc" stroke={STROKE} strokeWidth={2} />,
+  },
+  candle: {
+    label: "Свічка",
+    at: { x: 120, y: 215 },
+    w: 30,
+    h: 90,
+    draw: () => (
+      <>
+        <rect x={-8} y={-20} width={16} height={60} fill="#fef3c7" stroke={STROKE} strokeWidth={2} />
+        <path d="M 0 -42 Q 9 -30 0 -22 Q -9 -30 0 -42 Z" fill="#f59e0b" />
+      </>
+    ),
+  },
+  protractor: {
+    label: "Транспортир",
+    at: { x: 300, y: 240 },
+    w: 170,
+    h: 90,
+    draw: () => (
+      <>
+        <path d="M -80 0 A 80 80 0 0 1 80 0 Z" fill="#fef9c3" fillOpacity={0.8} stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 19 }, (_, i) => {
+          const a = (Math.PI * i) / 18;
+          return <line key={i} x1={-Math.cos(a) * 80} y1={-Math.sin(a) * 80} x2={-Math.cos(a) * 70} y2={-Math.sin(a) * 70} stroke={STROKE} strokeWidth={1.2} />;
+        })}
+      </>
+    ),
+  },
+  electrode: {
+    label: "Електрод",
+    at: { x: 270, y: 210 },
+    w: 20,
+    h: 100,
+    draw: () => <rect x={-5} y={-45} width={10} height={90} fill="#b45309" stroke={STROKE} strokeWidth={1.5} />,
+  },
+  grating: {
+    label: "Дифракційна ґратка",
+    at: { x: 300, y: 200 },
+    w: 24,
+    h: 120,
+    draw: () => (
+      <>
+        <rect x={-6} y={-55} width={12} height={110} fill="#e2e8f0" stroke={STROKE} strokeWidth={2} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <line key={i} x1={-6} y1={-50 + i * 9} x2={6} y2={-50 + i * 9} stroke={STROKE} strokeWidth={1} />
+        ))}
+      </>
+    ),
+  },
+  coin: {
+    label: "Монети",
+    at: { x: 300, y: 230 },
+    w: 90,
+    h: 50,
+    draw: () => (
+      <>
+        {[[-25, 0], [0, -8], [25, 2], [-10, 14], [15, 16]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={11} fill="#fbbf24" stroke={STROKE} strokeWidth={1.5} />
+        ))}
+      </>
+    ),
+  },
+  tracks: {
+    label: "Фото треків",
+    at: { x: 300, y: 180 },
+    w: 160,
+    h: 120,
+    draw: () => (
+      <>
+        <rect x={-75} y={-55} width={150} height={110} fill="#1f2937" stroke={STROKE} strokeWidth={2} />
+        <path d="M -60 40 Q 0 -10 60 -45" fill="none" stroke="#f8fafc" strokeWidth={2} />
+        <path d="M -60 40 Q -10 20 30 50" fill="none" stroke="#f8fafc" strokeWidth={1.5} />
+      </>
+    ),
+  },
+  syringe: {
+    label: "Шприц",
+    at: { x: 300, y: 150 },
+    w: 40,
+    h: 150,
+    draw: () => (
+      <>
+        <rect x={-12} y={-55} width={24} height={100} fill="#e0f2fe" stroke={STROKE} strokeWidth={2} />
+        <rect x={-18} y={-62} width={36} height={7} fill="#94a3b8" />
+        <rect x={-3} y={45} width={6} height={18} fill="#cbd5e1" stroke={STROKE} />
+      </>
+    ),
+  },
+  tube: {
+    label: "Скляна трубка",
+    at: { x: 300, y: 180 },
+    w: 24,
+    h: 170,
+    draw: () => <path d="M -8 80 V -72 Q 0 -82 8 -72 V 80" fill="#f8fafc" stroke={STROKE} strokeWidth={2} />,
+  },
 };
 
 export const BLOCK_ORDER = [
@@ -804,6 +1001,23 @@ export const BLOCK_ORDER = [
   "ammeter",
   "voltmeter",
   "wire",
+  "diode",
+  "coil",
+  "magnet",
+  "galvanometer",
+  "mirror",
+  "laser",
+  "glassblock",
+  "lens",
+  "screen",
+  "candle",
+  "protractor",
+  "electrode",
+  "grating",
+  "coin",
+  "tracks",
+  "syringe",
+  "tube",
 ] as const;
 
 function itemBox(it: Item): { w: number; h: number } {

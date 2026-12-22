@@ -14,6 +14,10 @@ import { RefractionChart } from "@/components/lab/refraction-chart";
 import waterCircle from "@/assets/refraction-water-circle.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { GraphTask } from "@/components/lab/graph-task";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const SIMULATION_URL =
   "https://phet.colorado.edu/sims/html/bending-light/latest/bending-light_uk.html";
@@ -22,6 +26,11 @@ const X_IDS = ["sg1", "sg2", "sg3", "sg4"];
 const Y_IDS = ["sa1", "sa2", "sa3", "sa4"];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[5]} variant="simulation" media={<Simulation
+          src={SIMULATION_URL}
+          title="PhET: Заломлення світла"
+        />} />;
   return (
     <LabForm sheetName="Заломлення світла (PhET)">
       <StudentBlock />
@@ -221,16 +230,16 @@ function Content() {
 
         <p>
           2. Побудуйте графік залежності sin α(sin γ) і визначте середнє
-          значення показника заломлення (див. Додаток 2 підручника). Графік
-          нижче будується автоматично за даними з таблиці — порівняйте його зі
-          своїм.
+          значення показника заломлення (див. Додаток 2 підручника).
         </p>
-        <RefractionChart
+        <GraphTask id="graph_ab" x={{ label: "sin γ", min: 0, max: 30 }} y={{ label: "sin α", min: 0, max: 40 }}>
+          <RefractionChart
           xIds={X_IDS}
           yIds={Y_IDS}
           xTitle="sin γ"
           yTitle="sin α"
         />
+        </GraphTask>
 
         <p>
           3. Визначте відносну й абсолютну похибки вимірювання показника
@@ -296,6 +305,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "exp5-refraction-phet",
   grade: 11,
+  graph: true,
   badge: "5.2",
   number: "№ 5",
   title: "Дослідження заломлення світла",

@@ -13,6 +13,9 @@ import setupPhoto from "@/assets/electromagnetic-induction-setup-photo.png";
 import twoCoilsScheme from "@/assets/electromagnetic-induction-two-coils-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 const TABLE1_ROWS = [
   { id: "t1_1", label: "Вводимо магніт у котушку північним полюсом" },
@@ -41,6 +44,8 @@ const TABLE2_ROWS = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[5]} variant="instruments" />;
   return (
     <LabForm sheetName="Електромагнітна індукція (прилади)">
       <StudentBlock />

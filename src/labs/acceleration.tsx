@@ -14,6 +14,9 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
 import { Formula } from "@/components/formula";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 const SCHEME_VIDEO = "https://www.youtube.com/embed/WLStaT3cTtI";
 const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/yZGDF5CEYR8";
@@ -23,6 +26,8 @@ const EXPERIMENT_VIDEO = "https://www.youtube.com/embed/yZGDF5CEYR8";
  */
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[1]} variant="instruments" />;
   return (
     <LabForm sheetName="Прискорення">
       <StudentBlock />

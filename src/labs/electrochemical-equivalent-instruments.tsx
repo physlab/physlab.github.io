@@ -14,8 +14,13 @@ import electrodeHolder from "@/assets/electrochemical-equivalent-electrode-holde
 import circuitScheme from "@/assets/electrochemical-equivalent-circuit-scheme.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[2]} variant="instruments" />;
   return (
     <LabForm sheetName="Електрохімічний еквівалент (прилади)">
       <StudentBlock />

@@ -1,9 +1,14 @@
 import { PendulumBlank } from "@/components/lab/g10/pendulum";
 import { PendulumBench } from "@/components/lab/g10/pendulum-bench";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[5]} variant="model" media={<PendulumBench />} />;
   return <PendulumBlank variant="model" sheetName="Дослідження коливань нитяного маятника (модель)" media={<PendulumBench />} />;
 }
 

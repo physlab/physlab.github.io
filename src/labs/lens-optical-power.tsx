@@ -16,8 +16,17 @@ import fig3 from "@/assets/lens-fig3-virtual-image.png";
 import fig4 from "@/assets/lens-fig4-system.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[6]} variant="instruments" media={<Figure
+          src={fig1}
+          alt="Рис. 1. Установка для досліду 1: джерело світла, збиральна лінза, екран; відстані d1 і f1"
+          className="w-full max-w-lg mx-auto"
+        />} />;
   return (
     <LabForm sheetName="Оптична сила лінзи">
       <StudentBlock />

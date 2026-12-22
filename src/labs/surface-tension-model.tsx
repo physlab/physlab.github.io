@@ -1,9 +1,14 @@
 import { SurfaceTensionBlank } from "@/components/lab/g10/surface-tension";
 import { DropsBench } from "@/components/lab/g10/drops-bench";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[8]} variant="model" media={<DropsBench />} />;
   return <SurfaceTensionBlank variant="model" sheetName="Поверхневий натяг (модель)" media={<DropsBench />} />;
 }
 

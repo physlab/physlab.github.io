@@ -15,6 +15,8 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as InstrukciyaRouteImport } from './routes/instrukciya'
 import { Route as GradesCodeRouteImport } from './routes/grades/$code'
 import { Route as LabsSlugRouteImport } from './routes/labs/$slug'
+import { Route as NushCodeIndexRouteImport } from './routes/nush/$code/index'
+import { Route as NushCodeGradeRouteImport } from './routes/nush/$code/$grade'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +48,16 @@ const LabsSlugRoute = LabsSlugRouteImport.update({
   path: '/labs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NushCodeIndexRoute = NushCodeIndexRouteImport.update({
+  id: '/nush/$code/',
+  path: '/nush/$code/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NushCodeGradeRoute = NushCodeGradeRouteImport.update({
+  id: '/nush/$code/$grade',
+  path: '/nush/$code/$grade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +66,8 @@ export interface FileRoutesByFullPath {
   '/instrukciya': typeof InstrukciyaRoute
   '/grades/$code': typeof GradesCodeRoute
   '/labs/$slug': typeof LabsSlugRoute
+  '/nush/$code/$grade': typeof NushCodeGradeRoute
+  '/nush/$code/': typeof NushCodeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +76,8 @@ export interface FileRoutesByTo {
   '/instrukciya': typeof InstrukciyaRoute
   '/grades/$code': typeof GradesCodeRoute
   '/labs/$slug': typeof LabsSlugRoute
+  '/nush/$code/$grade': typeof NushCodeGradeRoute
+  '/nush/$code': typeof NushCodeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,14 +87,30 @@ export interface FileRoutesById {
   '/instrukciya': typeof InstrukciyaRoute
   '/grades/$code': typeof GradesCodeRoute
   '/labs/$slug': typeof LabsSlugRoute
+  '/nush/$code/$grade': typeof NushCodeGradeRoute
+  '/nush/$code/': typeof NushCodeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$code' | '/demo' | '/instrukciya' | '/grades/$code' | '/labs/$slug'
+    | '/'
+    | '/$code'
+    | '/demo'
+    | '/instrukciya'
+    | '/grades/$code'
+    | '/labs/$slug'
+    | '/nush/$code/$grade'
+    | '/nush/$code/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/$code' | '/demo' | '/instrukciya' | '/grades/$code' | '/labs/$slug'
+    | '/'
+    | '/$code'
+    | '/demo'
+    | '/instrukciya'
+    | '/grades/$code'
+    | '/labs/$slug'
+    | '/nush/$code/$grade'
+    | '/nush/$code'
   id:
     | '__root__'
     | '/'
@@ -87,6 +119,8 @@ export interface FileRouteTypes {
     | '/instrukciya'
     | '/grades/$code'
     | '/labs/$slug'
+    | '/nush/$code/$grade'
+    | '/nush/$code/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,6 +130,8 @@ export interface RootRouteChildren {
   InstrukciyaRoute: typeof InstrukciyaRoute
   GradesCodeRoute: typeof GradesCodeRoute
   LabsSlugRoute: typeof LabsSlugRoute
+  NushCodeGradeRoute: typeof NushCodeGradeRoute
+  NushCodeIndexRoute: typeof NushCodeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nush/$code/': {
+      id: '/nush/$code/'
+      path: '/nush/$code'
+      fullPath: '/nush/$code/'
+      preLoaderRoute: typeof NushCodeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nush/$code/$grade': {
+      id: '/nush/$code/$grade'
+      path: '/nush/$code/$grade'
+      fullPath: '/nush/$code/$grade'
+      preLoaderRoute: typeof NushCodeGradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -152,6 +202,8 @@ const rootRouteChildren: RootRouteChildren = {
   InstrukciyaRoute: InstrukciyaRoute,
   GradesCodeRoute: GradesCodeRoute,
   LabsSlugRoute: LabsSlugRoute,
+  NushCodeGradeRoute: NushCodeGradeRoute,
+  NushCodeIndexRoute: NushCodeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

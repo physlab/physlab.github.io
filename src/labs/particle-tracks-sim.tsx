@@ -15,6 +15,9 @@ import radiusFigure from "@/assets/particle-tracks-radius-construction.png";
 import { TrackAnalyzer } from "@/components/lab/track-analyzer";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const TARGETS = [
   { id: "R_I", label: "R_I (табл. 1)" },
@@ -23,6 +26,13 @@ const TARGETS = [
 ];
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[9]} variant="simulation" media={<TrackAnalyzer
+          defaultImage={photo}
+          defaultName="Фото треків (рис. 1)"
+          defaultCalibration={{ p1: { x: 1096, y: 1468 }, p2: { x: 1169, y: 1468 }, lengthCm: 1 }}
+          targets={TARGETS}
+        />} />;
   return (
     <LabForm sheetName="Треки заряджених частинок (симуляція)">
       <StudentBlock />

@@ -14,8 +14,13 @@ import scheme from "@/assets/pendulum-scheme.png";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G10 } from "@/components/lab/oop-g10";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G10[5]} variant="instruments" media={<Figure src={setup} alt="Маятник, підвішений до штатива" className="w-40" />} />;
   return (
     <LabForm sheetName="Дослідження коливань нитяного маятника">
       <StudentBlock />

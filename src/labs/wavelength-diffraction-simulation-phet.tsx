@@ -12,11 +12,19 @@ import { Section, Simulation } from "@/components/lab/lab-shell";
 import { Formula } from "@/components/formula";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G11 } from "@/components/lab/oop-g11";
 
 const WAVE_INTERFERENCE_URL =
   "https://phet.colorado.edu/sims/html/wave-interference/latest/wave-interference_all.html?locale=uk";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G11[7]} variant="simulation" media={<Simulation
+          src={WAVE_INTERFERENCE_URL}
+          title="PhET: Wave Interference — Light"
+        />} />;
   return (
     <LabForm sheetName="Вимірювання довжини світлової хвилі (симуляція PhET)">
       <StudentBlock />

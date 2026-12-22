@@ -20,6 +20,10 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
+import { GraphTask } from "@/components/lab/graph-task";
 
 /**
  * Renders a LaTeX string with KaTeX directly (no react-katex wrapper) so
@@ -182,6 +186,8 @@ function ResistanceChart() {
 }
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[1]} variant="video" media={<Simulation src={EXPERIMENT_VIDEO} title="Відеоексперимент" />} />;
   return (
     <LabForm sheetName="Температурний коефіцієнт">
       <StudentBlock />
@@ -268,7 +274,11 @@ function Content() {
           промахом і не враховувати під час побудови графіка.)
         </p>
 
-        <ResistanceChart />
+        <GraphTask id="graph_R_t" x={{ label: "Температура t, °C", min: 0, max: 100 }} y={{ label: "Опір R, Ом", min: 0, max: 20 }}>
+
+          <ResistanceChart />
+
+        </GraphTask>
 
         <p>
           2. Продовживши графік залежності R(t) до перетину з віссю ординат,
@@ -367,6 +377,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "resistance-temperature",
   grade: 9,
+  graph: true,
   badge: "1.2",
   number: "№ 1",
   title: "Вимірювання температурного коефіцієнта опору металу",

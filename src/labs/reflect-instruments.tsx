@@ -16,8 +16,17 @@ import points from "@/assets/reflect-points.png";
 import room from "@/assets/reflect-room.png";
 import { Hint } from "@/components/lab/hint";
 import type { LabDefinition } from "./types";
+import { useOopLevel } from "@/components/lab/oop-context";
+import { OopGeneric } from "@/components/lab/oop-generic";
+import { G9 } from "@/components/lab/oop-g9";
 
 function Content() {
+  const oopLevel = useOopLevel();
+  if (oopLevel) return <OopGeneric work={G9[6]} variant="instruments" media={<Figure
+          src={equipment}
+          alt="Обладнання: джерело струму, ключ, лампочка на підставці, екран зі щілиною, плоске дзеркало, аркуш паперу, транспортир і лінійка"
+          className="w-full max-w-xl"
+        />} />;
   return (
     <LabForm sheetName="Дослідження відбивання світла (прилади)">
       <StudentBlock />

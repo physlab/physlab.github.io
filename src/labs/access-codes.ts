@@ -15,6 +15,10 @@ import type { Grade } from "./types";
 // /$code — оглядова сторінка «оберіть клас».
 export const HOME_CODE = "4342324221";
 
+// /nush/$code — роботи 10–12 класів НУШ (поглиблений рівень, з 1 вересня 2027 р.):
+// /nush/<код> — огляд, /nush/<код>/10 | 11 | 12 — списки робіт класів.
+export const NUSH_CODE = "1253840";
+
 /** Налаштування сторінки робіт одного класу */
 export type GradeAccess = {
   grade: Grade;
