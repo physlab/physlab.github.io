@@ -49,6 +49,7 @@ export async function downloadLabArchive(
   graph: GraphMode = "auto",
   onProgress?: (text: string) => void,
   oop = 0,
+  opts: { track?: boolean; voice?: boolean } = {},
 ): Promise<void> {
   onProgress?.("Готуємо файли…");
   const [{ default: JSZip }, manifest] = await Promise.all([
@@ -90,7 +91,13 @@ export async function downloadLabArchive(
   );
 
   const title = `${baseTitle(lab)} (${variantKind(lab)})`;
-  const config = JSON.stringify({ slug: lab.slug, graph, oop });
+  const config = JSON.stringify({
+    slug: lab.slug,
+    graph,
+    oop,
+    ...(opts.track === false ? { track: 0 } : {}),
+    ...(opts.voice === false ? { voice: 0 } : {}),
+  });
   dir.file(
     "index.html",
     `<!doctype html>

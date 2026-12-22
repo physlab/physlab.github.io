@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Delete, Square, Volume2, X } from "lucide-react";
 
 /* ================================================================== */
@@ -17,6 +17,33 @@ const LONG_PARAGRAPH = 220;
 type Chunk = { text: string; pause: number };
 
 let speechToken = 0;
+
+/* ---- озвучення можна вимкнути (?voice=0 або кнопкою на сторінці роботи) ---- */
+let voiceOn = true;
+const voiceListeners = new Set<() => void>();
+export function setVoiceEnabled(on: boolean, notify = true) {
+  if (voiceOn === on) return;
+  voiceOn = on;
+  if (!on && typeof window !== "undefined" && "speechSynthesis" in window) {
+    speechToken++;
+    window.speechSynthesis.cancel();
+  }
+  if (notify) voiceListeners.forEach((l) => l());
+}
+export function isVoiceEnabled() {
+  return voiceOn;
+}
+/** Чи увімкнене озвучення (оновлюється при перемиканні) */
+export function useVoiceEnabled() {
+  return useSyncExternalStore(
+    (cb) => {
+      voiceListeners.add(cb);
+      return () => voiceListeners.delete(cb);
+    },
+    () => voiceOn,
+    () => true,
+  );
+}
 
 const canSpeak = () =>
   typeof window !== "undefined" && "speechSynthesis" in window;
@@ -46,7 +73,7 @@ function toChunks(paragraphs: string[]): Chunk[] {
  * попередній. onEnd викликається, коли все прочитано (не при перериванні).
  */
 export function speakParagraphs(paragraphs: string[], onEnd?: () => void) {
-  if (!canSpeak()) return;
+  if (!canSpeak() || !voiceOn) return;
   const synth = window.speechSynthesis;
   const chunks = toChunks(paragraphs);
   const mine = ++speechToken;
@@ -107,11 +134,12 @@ function paragraphsOf(el: HTMLElement): string[] {
 /** Кнопка «Прочитати вголос» (озвучення браузера, українською) */
 export function ReadAloud({ targetRef }: { targetRef: React.RefObject<HTMLElement | null> }) {
   const [speaking, setSpeaking] = useState(false);
+  const voice = useVoiceEnabled();
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
   useEffect(() => () => {
     if (supported) stopSpeaking();
   }, [supported]);
-  if (!supported) return null;
+  if (!supported || !voice) return null;
 
   const toggle = () => {
     if (speaking) {

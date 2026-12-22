@@ -1,5 +1,6 @@
 "use client";
 
+import { MeniscusHint, WaterColumn } from "./meniscus";
 import {
   useEffect,
   useMemo,
@@ -239,13 +240,7 @@ function Cylinder({ cx, volume, color, highlight, title }: { cx: number; volume:
       )}
       {volume > 0 && (
         <g>
-          <rect x={cx - CYL_HALF + 1} y={levelY} width={2 * CYL_HALF - 2} height={CYL_BOTTOM - levelY} fill={color} opacity={0.55} />
-          <path
-            d={`M${cx - CYL_HALF + 1},${levelY - 2} Q${cx},${levelY + 3} ${cx + CYL_HALF - 1},${levelY - 2}`}
-            fill="none"
-            stroke="#1d4ed8"
-            strokeWidth={1.2}
-          />
+          <WaterColumn x={cx - CYL_HALF + 1} w={2 * CYL_HALF - 2} y={levelY} bottom={CYL_BOTTOM} d={7} fill={color} />
         </g>
       )}
       <path
@@ -361,6 +356,7 @@ function CylinderStation({
         <rect x={A_X - CYL_HALF - 8} y={CYL_BOTTOM} width={2 * CYL_HALF + 16} height={8} fill="#6b7280" rx={3} />
         <Cylinder cx={A_X} volume={volA} color="#3b82f6" highlight={!!hoverA} title="Мензурка A (з водою)" />
         <Cylinder cx={B_X} volume={volB} color={P.liquidColor} highlight={!!hoverB} title="Мензурка B (для рідини)" />
+        <MeniscusHint x={330} y={30} anchor="middle" />
         {nodes}
         <text x={350} y={412} textAnchor="middle" fontSize={11} fill="#374151">
           тіло на нитці · склянка з рідиною

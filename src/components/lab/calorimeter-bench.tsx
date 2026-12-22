@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LoupeMeniscus, MeniscusHint, WaterColumn } from "./meniscus";
 
 /*
  * Модель «Калориметр, мірний циліндр і термометр» (8 клас, лабораторні № 3, 4, 5).
@@ -124,13 +125,13 @@ export function CalorimeterBench({ mode, simple = false }: { mode: CalorimeterMo
 
   return (
     <div className="w-full max-w-2xl">
-      <svg viewBox="0 0 640 520" className="h-auto w-full" role="img" data-pdf-svg fontFamily="Arial, sans-serif"
+      <svg viewBox="0 0 640 560" className="h-auto w-full" role="img" data-pdf-svg fontFamily="Arial, sans-serif"
         aria-label={`Мірний циліндр: ${s.cyl} мл. Калориметр: ${s.cal} мл. Термометр ${s.thermo === "cal" ? "у калориметрі" : "у циліндрі"}: ${settled ? `${reading} °C` : "температура змінюється"}.${s.body === "scale" ? ` Терези: ${body.m} г.` : ""}`}>
-        <rect width="640" height="520" rx="12" fill="#ffffff" stroke="#94a3b8" />
+        <rect width="640" height="560" rx="12" fill="#ffffff" stroke="#94a3b8" />
         <rect x="20" y="472" width="600" height="10" fill="#b08a5a" />
 
         {/* мірний циліндр */}
-        <rect x={cylX} y={cylY(s.cyl)} width={cylW} height={s.cyl * mlPx} fill="#bae6fd" style={{ transition: "all 1s" }} />
+        {s.cyl > 0 && <WaterColumn x={cylX} w={cylW} y={cylY(s.cyl)} bottom={cylBottom} d={6} fill="#bae6fd" opacity={1} />}
         <path d={`M${cylX} ${cylY(250) - 10} V${cylBottom} H${cylX + cylW} V${cylY(250) - 10}`} fill="none" stroke="#334155" strokeWidth="3" />
         {Array.from({ length: 26 }, (_, i) => i * 10).map((ml) => (
           <g key={ml}>
@@ -189,6 +190,33 @@ export function CalorimeterBench({ mode, simple = false }: { mode: CalorimeterMo
             </g>
           ))}
         </g>
+
+        {/* лупа на рівень води в мірному циліндрі */}
+        <defs>
+          <clipPath id={`cyl-loupe-${mode}`}><circle cx="250" cy="120" r="65" /></clipPath>
+        </defs>
+        <g clipPath={`url(#cyl-loupe-${mode})`}>
+          <rect x="185" y="55" width="130" height="130" fill="#ffffff" />
+          {s.cyl > 0 ? (
+            <>
+              <LoupeMeniscus cx={250} cy={120} r={65} />
+              {Array.from({ length: 9 }, (_, i) => Math.round(s.cyl / 5) * 5 - 20 + i * 5).filter((ml) => ml >= 0).map((ml) => {
+                const yy = 120 + (s.cyl - ml) * 4;
+                return (
+                  <g key={ml}>
+                    <line x1="279" x2={ml % 10 ? 266 : 256} y1={yy} y2={yy} stroke="#111827" strokeWidth="1.3" />
+                    {ml % 10 === 0 && <text x="226" y={yy + 5} fontSize="14" textAnchor="middle">{ml}</text>}
+                  </g>
+                );
+              })}
+            </>
+          ) : (
+            <text x="250" y="125" fontSize="12" textAnchor="middle" fill="#64748b">циліндр порожній</text>
+          )}
+        </g>
+        <circle cx="250" cy="120" r="65" fill="none" stroke="#334155" strokeWidth="5" />
+        <text x="196" y="200" fontSize="12" fill="#475569">лупа: циліндр, мл</text>
+        <MeniscusHint x={20} y={528} size={13} />
 
         {/* лупа на термометр */}
         <defs>

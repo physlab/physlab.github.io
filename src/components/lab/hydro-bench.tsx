@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MeniscusHint, WaterColumn } from "./meniscus";
 
 /**
  * Власна модель до лабораторної роботи № 9 (7 клас) «Гідростатичне
@@ -295,7 +296,7 @@ export function HydroBench({
         {/* циліндр із водою (поверх тіла — тіло видно крізь воду) */}
         <g transform={`translate(${SX} ${cylB})`}>
           <rect x={-60} y={0} width={120} height={9} rx={3} fill="#9ca3af" stroke="#4b5563" strokeWidth={1.2} />
-          <rect x={-CYL_W / 2} y={-waterH} width={CYL_W} height={waterH} fill="#7dd3fc" opacity={0.55} />
+          <WaterColumn x={-CYL_W / 2} w={CYL_W} y={-waterH} bottom={0} d={6} />
           <line x1={-CYL_W / 2} y1={-waterH} x2={CYL_W / 2 + 28} y2={-waterH} stroke="#dc2626" strokeWidth={1.6} strokeDasharray="5 4" />
           <path
             d={`M ${-CYL_W / 2} ${-HC - 12} L ${-CYL_W / 2} 0 L ${CYL_W / 2} 0 L ${CYL_W / 2} ${-HC - 12}`}
@@ -334,6 +335,8 @@ export function HydroBench({
             см³
           </text>
         </g>
+
+        <MeniscusHint x={392} y={300} size={13} />
 
         {/* лупа: шкала лінійки біля кінця пружини */}
         <g transform={`translate(${LX} ${LY})`}>

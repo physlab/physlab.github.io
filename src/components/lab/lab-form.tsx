@@ -1,3 +1,4 @@
+import { useLabOptions } from "@/components/lab/lab-options";
 import { leaveSummary, leaveTechInfo, suspendLeaveTracking, useLeaveTracker } from "@/lib/leave-tracker";
 import { LeaveToast } from "@/components/lab/leave-toast";
 import {
@@ -756,7 +757,8 @@ export function LabForm({
     loadUsedHints(hintsKey),
   );
   // Виходи зі сторінки роботи (lib/leave-tracker.ts) — окремо для кожної роботи
-  const leaves = useLeaveTracker(lab?.slug ?? sheetName);
+  const labOptions = useLabOptions();
+  const leaves = useLeaveTracker(lab?.slug ?? sheetName, labOptions.track);
   const markHintUsed = useCallback(
     (id: string, title: string) => {
       setUsedHints((prev) => {
@@ -967,7 +969,7 @@ export function LabForm({
         ...headers.current,
         ...values,
         hints_used: hintList.length ? hintList.join("; ") : "не використано",
-        page_leaves: leaveSummary(leaves.events),
+        page_leaves: leaveSummary(leaves.events, leaves.enabled),
         oop_level: oop ? String(oop) : "",
       });
       setStatus("sent");
@@ -1242,7 +1244,7 @@ export function LabForm({
         (c) => String(c.charCodeAt(0) - 0x2080),
       );
       if (oop) techInfo["Варіант"] = `адаптований для учнів з ООП, рівень підтримки ${oop}`;
-      Object.assign(techInfo, leaveTechInfo(leaves.events));
+      Object.assign(techInfo, leaveTechInfo(leaves.events, leaves.enabled));
       // збереження файлу (діалог «Зберегти як») — не вихід зі сторінки
       suspendLeaveTracking(5000, true);
       addTechInfoPage(pdf, techInfo, imgWidth, hasCyrillicFont);

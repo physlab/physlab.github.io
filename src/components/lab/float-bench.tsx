@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LoupeMeniscus, MeniscusHint, WaterColumn } from "./meniscus";
 
 /* Пробірка з піском у мензурці. V0 = 50 см³, об'єм пробірки 20 см³, вода 1 г/см³. */
 const V0 = 50;
@@ -44,7 +45,7 @@ export function FloatBench({ simple = false }: { simple?: boolean }) {
           settled ? `Рівень води ${level} см³.${place === "scale" ? ` Терези: ${m} г.` : ""}` : "Зачекайте."
         }`}>
         <rect width="640" height="560" rx="12" fill="#ffffff" stroke="#94a3b8" />
-        <rect x="100" y={ly} width="120" height={500 - ly} fill="#bae6fd" style={{ transition: "all 1.2s" }} />
+        <WaterColumn x={100} w={120} y={ly} bottom={500} d={8} fill="#bae6fd" opacity={1} />
         <path d="M100 90 V500 H220 V90" fill="none" stroke="#334155" strokeWidth="4" />
         {Array.from({ length: 21 }, (_, i) => i * 5).map((v) => (
           <g key={v}>
@@ -75,7 +76,7 @@ export function FloatBench({ simple = false }: { simple?: boolean }) {
         </defs>
         <g clipPath="url(#fb-loupe-clip)">
           <rect x="270" y="130" width="180" height="180" fill="#ffffff" />
-          <rect x="270" y="220" width="180" height="90" fill="#bae6fd" />
+          <LoupeMeniscus cx={360} cy={220} r={90} />
           {ticks.map((v) => {
             const yy = 220 + (level - v) * 14;
             return (
@@ -88,6 +89,7 @@ export function FloatBench({ simple = false }: { simple?: boolean }) {
           <line x1="270" x2="450" y1="220" y2="220" stroke="#dc2626" strokeWidth="1.5" />
         </g>
         <circle cx="360" cy="220" r="90" fill="none" stroke="#334155" strokeWidth="6" />
+        <MeniscusHint x={272} y={334} size={13} />
       </svg>
 
       <p role="status" className="my-2 font-medium">

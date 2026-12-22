@@ -7,6 +7,7 @@ import { gradeKicker } from "@/labs/grade-labels";
 import { VariantIcon } from "@/components/lab/variant-icon";
 import { ThemeMenu } from "@/components/site/theme-menu";
 import { LowVisionButton } from "@/components/site/low-vision-button";
+import { VoiceToggle } from "@/components/lab/lab-options";
 import { useOopLevel } from "./oop-context";
 import { ReadAloud } from "./oop-tools";
 import { INSTRUCTION_PATH, sitePath } from "@/lib/site";
@@ -54,6 +55,7 @@ export function LabShell({
                 <HelpCircle className="size-4" />
                 <span className="hidden min-[420px]:inline">Як виконувати?</span>
               </a>
+              <VoiceToggle />
               <LowVisionButton />
               <DocxButton lab={lab} variantLabel={variant.total > 1 ? `Варіант ${variant.index} — ${variant.kind}` : ""} />
               <ThemeMenu />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import {
   Check,
   ChevronDown,
@@ -39,19 +39,115 @@ const gradeThemes: Record<Grade, GradeTheme> = {
   11: { badge: "bg-grade-11", soft: "bg-grade-11/8", hoverSoft: "hover:bg-grade-11/10", text: "text-grade-11", border: "border-grade-11/30" },
 };
 
-export function labHref(slug: string, mode: GraphMode = "auto", oop: OopLevel = 0, extra?: string): string {
+/** Налаштування покликань для всіх робіт сторінки (зберігаються в браузері вчителя) */
+export interface LinkOptions {
+  /** Фіксувати виходи зі сторінки роботи (за замовчуванням так) */
+  track: boolean;
+  /** Озвучення в ООП-варіанті (за замовчуванням так) */
+  voice: boolean;
+}
+const DEFAULT_LINK_OPTIONS: LinkOptions = { track: true, voice: true };
+const LinkOptionsCtx = createContext<LinkOptions>(DEFAULT_LINK_OPTIONS);
+const LINK_OPTIONS_KEY = "physlab-link-options";
+
+// спільне сховище: усі списки на сторінці (демо — кілька класів) бачать ті самі налаштування
+let linkOptions: LinkOptions = DEFAULT_LINK_OPTIONS;
+let linkOptionsLoaded = false;
+const linkOptionsListeners = new Set<() => void>();
+function loadLinkOptions() {
+  if (linkOptionsLoaded || typeof window === "undefined") return;
+  linkOptionsLoaded = true;
+  try {
+    const raw = localStorage.getItem(LINK_OPTIONS_KEY);
+    if (raw) linkOptions = { ...DEFAULT_LINK_OPTIONS, ...(JSON.parse(raw) as Partial<LinkOptions>) };
+  } catch {
+    /* ignore */
+  }
+}
+function setLinkOptions(o: LinkOptions) {
+  linkOptions = o;
+  try {
+    localStorage.setItem(LINK_OPTIONS_KEY, JSON.stringify(o));
+  } catch {
+    /* ignore */
+  }
+  linkOptionsListeners.forEach((l) => l());
+}
+function useLinkOptionsState(): [LinkOptions, (o: LinkOptions) => void] {
+  const opts = useSyncExternalStore(
+    (cb) => {
+      linkOptionsListeners.add(cb);
+      return () => linkOptionsListeners.delete(cb);
+    },
+    () => {
+      loadLinkOptions();
+      return linkOptions;
+    },
+    () => DEFAULT_LINK_OPTIONS,
+  );
+  return [opts, setLinkOptions];
+}
+
+/** Панель налаштувань покликань (для сторінок з кількома списками — один раз над ними) */
+export function LinkOptionsSettings() {
+  const [opts, set] = useLinkOptionsState();
+  return <LinkOptionsPanel opts={opts} onChange={set} />;
+}
+
+export function labHref(
+  slug: string,
+  mode: GraphMode = "auto",
+  oop: OopLevel = 0,
+  extra?: string,
+  opts: LinkOptions = DEFAULT_LINK_OPTIONS,
+): string {
   const base = import.meta.env.BASE_URL ?? "/";
   const q = new URLSearchParams();
   if (mode !== "auto") q.set("graph", mode);
   if (oop) q.set("oop", String(oop));
+  if (!opts.track) q.set("track", "0");
+  if (oop && !opts.voice) q.set("voice", "0");
   if (extra) q.set(extra, "1");
   const qs = q.toString();
   return `${base}labs/${slug}${qs ? `?${qs}` : ""}`;
 }
 
-function absoluteHref(slug: string, mode: GraphMode, oop: OopLevel): string {
-  if (typeof window === "undefined") return labHref(slug, mode, oop);
-  return new URL(labHref(slug, mode, oop), window.location.origin).toString();
+function absoluteHref(slug: string, mode: GraphMode, oop: OopLevel, opts: LinkOptions): string {
+  if (typeof window === "undefined") return labHref(slug, mode, oop, undefined, opts);
+  return new URL(labHref(slug, mode, oop, undefined, opts), window.location.origin).toString();
+}
+
+/** Панель «Налаштування покликань» над списком робіт */
+function LinkOptionsPanel({ opts, onChange }: { opts: LinkOptions; onChange: (o: LinkOptions) => void }) {
+  const row = (key: keyof LinkOptions, title: string, hint: string) => (
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-1.5 hover:bg-muted/60">
+      <input
+        type="checkbox"
+        checked={opts[key]}
+        onChange={(e) => onChange({ ...opts, [key]: e.target.checked })}
+        className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+      />
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-foreground">{title}</span>
+        <span className="block text-xs text-muted-foreground">{hint}</span>
+      </span>
+    </label>
+  );
+  return (
+    <details className="mb-3 rounded-2xl border border-border bg-surface px-3 py-2" open={!opts.track || !opts.voice}>
+      <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-foreground">
+        Налаштування покликань для учнів
+        {(!opts.track || !opts.voice) && (
+          <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">змінено</span>
+        )}
+      </summary>
+      <div className="mt-1 space-y-1 pb-1">
+        {row("track", "Фіксувати виходи зі сторінки роботи", "Перехід на іншу вкладку чи програму позначається у PDF. Вимкніть, якщо учням дозволено користуватися іншими сайтами.")}
+        {row("voice", "Озвучення для учнів з ООП", "Кнопки «Прочитати» й озвучення підказок в ООП-варіанті. Учень також може вимкнути його на сторінці роботи.")}
+        <p className="px-2 text-xs text-muted-foreground">Діє на всі покликання, кнопки копіювання й архіви на цій сторінці.</p>
+      </div>
+    </details>
+  );
 }
 
 /** Рівень ООП, обраний учителем для варіанта (запам'ятовується в браузері) */
@@ -160,12 +256,13 @@ function CopyLinkButton({ url, theme }: { url: string; theme: GradeTheme }) {
 }
 
 function DownloadButton({ lab, mode, oop }: { lab: LabDefinition; mode: GraphMode; oop: OopLevel }) {
+  const opts = useContext(LinkOptionsCtx);
   const [state, setState] = useState<{ busy: boolean; text?: string; error?: string }>({ busy: false });
   const run = async () => {
     setState({ busy: true });
     try {
       const { downloadLabArchive } = await import("@/lib/download-lab");
-      await downloadLabArchive(lab, mode, (text) => setState({ busy: true, text }), oop);
+      await downloadLabArchive(lab, mode, (text) => setState({ busy: true, text }), oop, opts);
       setState({ busy: false });
     } catch (e) {
       setState({ busy: false, error: e instanceof Error ? e.message : "Не вдалося створити архів" });
@@ -239,7 +336,8 @@ function LabRow({
   const available = isAvailable(lab);
   const [mode, setMode] = useGraphModeChoice(lab.slug);
   const [oop, setOop] = useOopChoice(lab.slug);
-  const href = labHref(lab.slug, mode, oop);
+  const opts = useContext(LinkOptionsCtx);
+  const href = labHref(lab.slug, mode, oop, undefined, opts);
 
   if (!available) {
     return (
@@ -264,9 +362,9 @@ function LabRow({
       <div className="ml-auto flex items-center gap-1.5 pr-1">
         {lab.graph && oop < 4 && <GraphModeSwitch mode={mode} onChange={setMode} theme={theme} />}
         <OopSelect level={oop} onChange={setOop} />
-        <CopyLinkButton url={absoluteHref(lab.slug, mode, oop)} theme={theme} />
+        <CopyLinkButton url={absoluteHref(lab.slug, mode, oop, opts)} theme={theme} />
         <a
-          href={labHref(lab.slug, mode, oop, "docx")}
+          href={labHref(lab.slug, mode, oop, "docx", opts)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Скачати бланк DOCX для друку"
@@ -311,6 +409,7 @@ export function LabsList({
   grade,
   dense = false,
   download = false,
+  linkSettings = true,
 }: {
   labs: LabDefinition[];
   grade?: Grade;
@@ -318,12 +417,17 @@ export function LabsList({
   dense?: boolean;
   /** Показувати кнопку «Скачати архів» (налаштування класу в access-codes.ts) */
   download?: boolean;
+  /** Показати панель «Налаштування покликань» над списком */
+  linkSettings?: boolean;
 }) {
   const groups = groupLabs(labs);
   const theme = gradeThemes[grade ?? labs[0]?.grade ?? 7];
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [linkOpts, setLinkOpts] = useLinkOptionsState();
 
   return (
+    <LinkOptionsCtx.Provider value={linkOpts}>
+    {!dense && linkSettings && <LinkOptionsPanel opts={linkOpts} onChange={setLinkOpts} />}
     <ul className="space-y-2">
       {groups.map((group) => {
         const single = group.variants.length === 1;
@@ -395,5 +499,6 @@ export function LabsList({
         );
       })}
     </ul>
+    </LinkOptionsCtx.Provider>
   );
 }

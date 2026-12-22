@@ -85,8 +85,12 @@ function formatAt(at: number): string {
 }
 
 /** Рядки для технічної сторінки PDF */
-export function leaveTechInfo(events: LeaveEvent[]): Record<string, string> {
+export function leaveTechInfo(events: LeaveEvent[], enabled = true): Record<string, string> {
   const out: Record<string, string> = {};
+  if (!enabled) {
+    out["Виходи зі сторінки роботи"] = "не відстежувалися (вимкнено вчителем)";
+    return out;
+  }
   const leaves = events.filter((e) => e.kind === "leave");
   const links = events.filter((e) => e.kind === "link");
   const breaks = events.filter((e) => e.kind === "break");
@@ -105,7 +109,8 @@ export function leaveTechInfo(events: LeaveEvent[]): Record<string, string> {
   return out;
 }
 
-export function leaveSummary(events: LeaveEvent[]): string {
+export function leaveSummary(events: LeaveEvent[], enabled = true): string {
+  if (!enabled) return "не відстежувалися";
   const leaves = events.filter((e) => e.kind === "leave");
   if (!leaves.length) return "не зафіксовано";
   return `${leaves.length}, загалом ${formatDuration(leaves.reduce((s, e) => s + e.ms, 0))}`;
@@ -114,7 +119,7 @@ export function leaveSummary(events: LeaveEvent[]): string {
 /**
  * Хук для LabForm. Повертає журнал і останній завершений вихід (для toast).
  */
-export function useLeaveTracker(slug: string) {
+export function useLeaveTracker(slug: string, enabled = true) {
   const key = `physlab-leaves:${slug}`;
   const [events, setEvents] = useState<LeaveEvent[]>(() => read(key).events);
   const [last, setLast] = useState<LeaveEvent | null>(null);
@@ -124,6 +129,7 @@ export function useLeaveTracker(slug: string) {
   const dismiss = useCallback(() => setLast(null), []);
 
   useEffect(() => {
+    if (!enabled) return;
     const k = key;
     const isAway = () => document.visibilityState === "hidden" || !document.hasFocus();
 
@@ -215,7 +221,7 @@ export function useLeaveTracker(slug: string) {
       // перехід на іншу сторінку сайту в цій самій вкладці
       start("leave", { unload: true });
     };
-  }, [key]);
+  }, [key, enabled]);
 
-  return { events, last, dismiss };
+  return { events: enabled ? events : [], last: enabled ? last : null, dismiss, enabled };
 }

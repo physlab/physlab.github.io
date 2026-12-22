@@ -1,4 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { LabOptionsProvider, parseOff } from "@/components/lab/lab-options";
 import { getLab, variantInfo } from "@/labs/registry";
 import { isAvailable } from "@/labs/types";
 import { baseTitle } from "@/labs/groups";
@@ -13,10 +14,18 @@ import {
 export const Route = createFileRoute("/labs/$slug")({
   // ?graph=manual | photo — режим графіка, обраний учителем у списку робіт
   // ?oop=3|4|5 — адаптований варіант для учня з ООП
-  validateSearch: (search: Record<string, unknown>): { graph?: GraphMode; oop?: OopLevel } => {
+  // ?track=0 — не фіксувати виходи зі сторінки; ?voice=0 — без озвучення (ООП)
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { graph?: GraphMode; oop?: OopLevel; track?: 0; voice?: 0 } => {
     const graph = parseGraphMode(search.graph);
     const oop = parseOopLevel(search.oop);
-    return { ...(graph === "auto" ? {} : { graph }), ...(oop ? { oop } : {}) };
+    return {
+      ...(graph === "auto" ? {} : { graph }),
+      ...(oop ? { oop } : {}),
+      ...(parseOff(search.track) ? { track: 0 as const } : {}),
+      ...(parseOff(search.voice) ? { voice: 0 as const } : {}),
+    };
   },
   loader: ({ params }) => {
     const lab = getLab(params.slug);
@@ -48,9 +57,13 @@ export const Route = createFileRoute("/labs/$slug")({
 
 function LabPage() {
   const lab = Route.useLoaderData();
-  const { graph, oop } = Route.useSearch();
+  const { graph, oop, track, voice } = Route.useSearch();
+  const navigate = useNavigate({ from: "/labs/$slug" });
   const Content = lab.Content;
+  const setVoice = (on: boolean) =>
+    navigate({ search: (prev) => ({ ...prev, voice: on ? undefined : (0 as const) }), replace: true });
   return (
+    <LabOptionsProvider value={{ track: track !== 0, voice: voice !== 0, setVoice }}>
     <OopProvider value={oop ?? 0}>
       <GraphModeProvider value={graph ?? "auto"}>
         <LabShell lab={lab} variant={variantInfo(lab)}>
@@ -58,6 +71,7 @@ function LabPage() {
         </LabShell>
       </GraphModeProvider>
     </OopProvider>
+    </LabOptionsProvider>
   );
 }
 
