@@ -228,7 +228,8 @@ function Content() {
 const lab: LabDefinition = {
   slug: "focal-length-thick-lens",
   grade: 9,
-  badge: "8",
+  badge: "8.2",
+  variant: "Симуляція PhET",
   number: "№ 8",
   title: "Визначення фокусної відстані та оптичної сили збиральної лінзи",
   goal: "визначити фокусну відстань та оптичну силу збиральної лінзи.",

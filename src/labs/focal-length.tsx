@@ -246,7 +246,8 @@ function Content() {
 const lab: LabDefinition = {
   slug: "focal-length",
   grade: 9,
-  badge: "9",
+  badge: "9.2",
+  variant: "Симуляція PhET",
   number: "№ 9",
   title: "Визначення фокусної відстані та оптичної сили розсіювальної лінзи",
   goal: "визначити фокусну відстань та оптичну силу розсіювальної лінзи.",
