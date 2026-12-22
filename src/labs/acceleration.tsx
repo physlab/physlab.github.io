@@ -273,7 +273,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "acceleration",
   grade: 10,
-  badge: "1",
+  badge: "1.1",
   number: "№ 1",
   title: "Визначення прискорення тіла в ході рівноприскореного прямолінійного руху",
   goal: "визначити прискорення руху кульки, яка скочується похилою поверхнею.",

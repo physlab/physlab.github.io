@@ -218,7 +218,7 @@ function Content() {
 const lab: LabDefinition = {
   slug: "connected-bodies",
   grade: 10,
-  badge: "3",
+  badge: "3.1",
   number: "№ 3",
   title: "Дослідження руху зв'язаних тіл",
   goal: "визначити коефіцієнт тертя ковзання дерева по дереву.",

@@ -384,3 +384,20 @@ function Content() {
 ## 17. Меніск у мензурках моделей
 
 `src/components/lab/meniscus.tsx`: `WaterColumn` (стовп води з увігнутим меніском; `y` — нижній край меніска), `LoupeMeniscus` (меніск у лупі біля стінки), `MeniscusHint` (підпис «Об’єм читаємо по нижньому краю меніска, око — на його рівні»). Використано в моделях `float-bench`, `density-bench`, `hydro-bench`, `calorimeter-bench`.
+
+## 18. 10 клас: усі роботи з варіантами
+
+| № | Роботи (файли в `src/labs`) | Бланк (`src/components/lab/g10/`) | Модель |
+| --- | --- | --- | --- |
+| 1 | `acceleration` (прилади, свій бланк), `-video`, `-model` | `acceleration.tsx` | `accel-bench.tsx` — кулька на жолобі, секундомір зупиняє учень |
+| 2 | `circular-motion`, `-video`, `-model` | `circular-motion.tsx` | `circle-bench.tsx` — конічний маятник, динамометр |
+| 3 | `connected-bodies`, `-video`, `-model` | `connected-bodies.tsx` | `connected-bench.tsx` — брусок, блок, тягарець (μ ≈ 0,27) |
+| 4 | `center-of-mass`, `-video`, `-model` | `center-of-mass.tsx` | `center-of-mass-bench.tsx` — трапеція з отворами, висок, побудови |
+| 5 | `pendulum`, `-video`, `-phet` (Pendulum Lab), `-model` | `pendulum.tsx` | `pendulum-bench.tsx` — маятник у справжньому часі |
+| 6 | `isothermal-process`, `-video`, `-phet` (Gas Properties), `-model` | `isotherm.tsx` | `isotherm-bench.tsx` — запаяна трубка у воді, барометр, лупа |
+| 7 | `humidity`, `-video`, `-model` | `humidity.tsx` (психрометрична таблиця — `PSYCHRO`) | `humidity-bench.tsx` — психрометр, випадкові умови |
+| 8 | `surface-tension`, `-video`, `-model` | `surface-tension.tsx` | `drops-bench.tsx` — шприц, відрив крапель, 3 рідини |
+
+Один бланк на роботу: проп `variant` (`instruments | video | phet | model`) змінює формулювання кроків, `media` — відео / симуляція / модель. Файли варіантів згенеровано скриптом з таблиці (`tools/gen_g10.py` у робочій копії) — їх можна правити вручну. Спільні частини — `g10/kit.tsx` (`ExpIntro`, `PhotoSection`, `useStopwatch`/`StopwatchPanel`, `ModelButton`, `jitter`).
+
+Відео: канал Viktoriia Volkova (№ 2–5, 8), відеододаток «Ранок» (№ 1), Андрій Архипов (№ 6, 7).

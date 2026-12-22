@@ -71,7 +71,19 @@ export function groupLabs(labs: LabDefinition[]): LabGroup[] {
     buckets.set(key, list);
   }
 
-  return [...buckets.entries()].map(([key, list]) => {
+  return [...buckets.entries()].map(([key, all]) => {
+    // Заготовка «скоро» (без Content) з тим самим номером, що й готова робота,
+    // — це залишок старого файлу: не показуємо її й не беремо її назву.
+    const ready = all.filter((l) => l.Content);
+    const list = ready.length ? ready : all;
+    if (import.meta.env?.DEV) {
+      const titles = new Set(list.map(baseTitle));
+      if (titles.size > 1 || ready.length !== all.length)
+        console.warn(
+          `[PhysLabs] Робота № ${key} (${list[0]!.grade} клас): різні назви або зайва заготовка —`,
+          all.map((l) => `${l.slug}: «${baseTitle(l)}»${l.Content ? "" : " (без Content)"}`),
+        );
+    }
     const sorted = [...list].sort(
       (a, b) => variantOrder(a.badge) - variantOrder(b.badge),
     );
