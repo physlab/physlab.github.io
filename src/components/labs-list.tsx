@@ -88,11 +88,8 @@ function useLinkOptionsState(): [LinkOptions, (o: LinkOptions) => void] {
   return [opts, setLinkOptions];
 }
 
-/** Панель налаштувань покликань (для сторінок з кількома списками — один раз над ними) */
-export function LinkOptionsSettings() {
-  const [opts, set] = useLinkOptionsState();
-  return <LinkOptionsPanel opts={opts} onChange={set} />;
-}
+/** Налаштування покликань (спільні для всіх списків сторінки) */
+export const useLinkOptions = useLinkOptionsState;
 
 export function labHref(
   slug: string,
@@ -409,7 +406,7 @@ export function LabsList({
   grade,
   dense = false,
   download = false,
-  linkSettings = true,
+  linkSettings = false,
 }: {
   labs: LabDefinition[];
   grade?: Grade;

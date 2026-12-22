@@ -5,6 +5,7 @@ import { labCount } from "@/labs/groups";
 import { accessForCode } from "@/labs/access-codes";
 import { LabsList } from "@/components/labs-list";
 import { ThemeMenu } from "@/components/site/theme-menu";
+import { LinkSettingsButton } from "@/components/site/link-settings-button";
 import { INSTRUCTION_PATH, sitePath } from "@/lib/site";
 import { Copy, Download, HelpCircle, LineChart } from "lucide-react";
 import { useEffect } from "react";
@@ -68,6 +69,7 @@ function GradePage() {
               <HelpCircle className="size-4" />
               <span className="hidden sm:inline">Інструкція</span>
             </a>
+            <LinkSettingsButton sampleSlug={labs.find((l) => l.Content)?.slug} />
             <ThemeMenu />
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Copy, FileDown, LineChart, ShoppingCart, Users } from "lucide-react";
-import { LabsList, LinkOptionsSettings } from "@/components/labs-list";
+import { LabsList } from "@/components/labs-list";
+import { LinkSettingsButton } from "@/components/site/link-settings-button";
 import { ThemeMenu } from "@/components/site/theme-menu";
 import { demoGrades, demoLabs } from "@/labs/demo";
 import { INSTRUCTION_PATH, SHOP_URL, sitePath } from "@/lib/site";
@@ -29,7 +30,10 @@ function Demo() {
           <a href={import.meta.env.BASE_URL} className="inline-flex items-center gap-2 font-display text-sm font-semibold opacity-90">
             <ArrowLeft className="size-4" /> PhysLabs
           </a>
-          <ThemeMenu />
+          <div className="flex items-center gap-2">
+            <LinkSettingsButton sampleSlug={demoLabs(7)[0]?.slug} />
+            <ThemeMenu />
+          </div>
         </div>
         <div className="relative mx-auto max-w-4xl px-4 pt-10">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.25em] opacity-70">Демо-доступ</p>
@@ -63,10 +67,6 @@ function Demo() {
           <p className="flex gap-2.5"><FileDown className="mt-0.5 size-4 shrink-0 text-accent" /> DOCX — бланк для друку на 2–4 сторінки</p>
         </div>
 
-        <div className="rounded-3xl border border-border bg-card p-3 shadow-card sm:p-4">
-          <LinkOptionsSettings />
-        </div>
-
         {grades.map((grade) => (
           <section key={grade} className="rounded-3xl border border-border bg-card p-3 shadow-card sm:p-5">
             <h2 className="mb-3 flex items-center gap-3 px-1 text-lg font-semibold text-foreground">
@@ -74,7 +74,7 @@ function Demo() {
               {grade} клас
               <span className="ml-auto rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-muted-foreground">демо</span>
             </h2>
-            <LabsList labs={demoLabs(grade)} grade={grade} linkSettings={false} />
+            <LabsList labs={demoLabs(grade)} grade={grade} />
           </section>
         ))}
 
