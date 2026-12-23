@@ -30,12 +30,11 @@ const PROVIDERS: Provider[] = [
   {
     test: /(^|\.)youtube(-nocookie)?\.com$|(^|\.)youtu\.be$/,
     describe: (u) => {
-      const id =
-        u.hostname.endsWith("youtu.be")
-          ? u.pathname.slice(1)
-          : u.pathname.startsWith("/embed/")
-            ? u.pathname.split("/")[2]
-            : (u.searchParams.get("v") ?? "");
+      const id = u.hostname.endsWith("youtu.be")
+        ? u.pathname.slice(1)
+        : u.pathname.startsWith("/embed/")
+          ? u.pathname.split("/")[2]
+          : (u.searchParams.get("v") ?? "");
       return {
         title: "Відео YouTube",
         url: id ? `https://www.youtube.com/watch?v=${id}` : u.toString(),
