@@ -95,7 +95,7 @@ export async function downloadLabArchive(
     slug: lab.slug,
     graph,
     oop,
-    ...(opts.track === false ? { track: 0 } : {}),
+    ...(opts.track === true ? { track: 1 } : {}),
     ...(opts.voice === false ? { voice: 0 } : {}),
   });
   dir.file(

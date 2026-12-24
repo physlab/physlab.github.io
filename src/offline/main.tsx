@@ -15,7 +15,7 @@ import { isAvailable } from "@/labs/types";
 import { LabShell } from "@/components/lab/lab-shell";
 import { GraphModeProvider, parseGraphMode } from "@/components/lab/graph-task";
 import { OopProvider, parseOopLevel } from "@/components/lab/oop-context";
-import { LabOptionsProvider, parseOff } from "@/components/lab/lab-options";
+import { LabOptionsProvider, parseOff, parseOn } from "@/components/lab/lab-options";
 import { applyTheme, type FontSizeId, type ThemeId } from "@/lib/theme";
 
 declare global {
@@ -52,7 +52,7 @@ if (!lab || !isAvailable(lab)) {
   const graph = parseGraphMode(urlGraph ?? config?.graph);
   const oop = parseOopLevel(new URLSearchParams(window.location.search).get("oop") ?? config?.oop);
   const params = new URLSearchParams(window.location.search);
-  const track = !parseOff(params.get("track") ?? config?.track);
+  const track = parseOn(params.get("track") ?? config?.track);
   const ready = lab;
   const Content = lab.Content;
   document.title = `${lab.title} — PhysLabs`;

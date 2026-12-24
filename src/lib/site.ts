@@ -10,7 +10,7 @@ export const SHOP_URL =
 
 declare global {
   interface Window {
-    __PHYSLAB_OFFLINE__?: { slug: string; graph?: string; oop?: number; track?: 0; voice?: 0 };
+    __PHYSLAB_OFFLINE__?: { slug: string; graph?: string; oop?: number; track?: 1; voice?: 0 };
   }
 }
 

@@ -41,16 +41,18 @@ const gradeThemes: Record<Grade, GradeTheme> = {
 
 /** Налаштування покликань для всіх робіт сторінки (зберігаються в браузері вчителя) */
 export interface LinkOptions {
-  /** Фіксувати виходи зі сторінки роботи (за замовчуванням так) */
+  /** Фіксувати виходи зі сторінки роботи (за замовчуванням ні — ?track=1) */
   track: boolean;
   /** Озвучення в ООП-варіанті (за замовчуванням так) */
   voice: boolean;
   /** Режим графіків для всіх робіт із графіками (окрема робота може мати свій) */
   graph: GraphMode;
 }
-const DEFAULT_LINK_OPTIONS: LinkOptions = { track: true, voice: true, graph: "auto" };
+const DEFAULT_LINK_OPTIONS: LinkOptions = { track: false, voice: true, graph: "auto" };
 const LinkOptionsCtx = createContext<LinkOptions>(DEFAULT_LINK_OPTIONS);
-const LINK_OPTIONS_KEY = "physlab-link-options";
+// v2: типово виходи не фіксуються; зі старого запису переносимо лише озвучення й графіки
+const LINK_OPTIONS_KEY = "physlab-link-options-v2";
+const OLD_LINK_OPTIONS_KEY = "physlab-link-options";
 
 // спільне сховище: усі списки на сторінці (демо — кілька класів) бачать ті самі налаштування
 let linkOptions: LinkOptions = DEFAULT_LINK_OPTIONS;
@@ -62,6 +64,13 @@ function loadLinkOptions() {
   try {
     const raw = localStorage.getItem(LINK_OPTIONS_KEY);
     if (raw) linkOptions = { ...DEFAULT_LINK_OPTIONS, ...(JSON.parse(raw) as Partial<LinkOptions>) };
+    else {
+      const old = localStorage.getItem(OLD_LINK_OPTIONS_KEY);
+      if (old) {
+        const o = JSON.parse(old) as Partial<LinkOptions>;
+        linkOptions = { ...DEFAULT_LINK_OPTIONS, ...(o.voice !== undefined ? { voice: o.voice } : {}), ...(o.graph ? { graph: o.graph } : {}) };
+      }
+    }
   } catch {
     /* ignore */
   }
@@ -107,7 +116,7 @@ export function labHref(
   const q = new URLSearchParams();
   if (mode !== "auto") q.set("graph", mode);
   if (oop) q.set("oop", String(oop));
-  if (!opts.track) q.set("track", "0");
+  if (opts.track) q.set("track", "1");
   if (oop && !opts.voice) q.set("voice", "0");
   if (nush) q.set("nush", nush);
   if (extra) q.set(extra, "1");
@@ -137,15 +146,15 @@ function LinkOptionsPanel({ opts, onChange }: { opts: LinkOptions; onChange: (o:
     </label>
   );
   return (
-    <details className="mb-3 rounded-2xl border border-border bg-surface px-3 py-2" open={!opts.track || !opts.voice || opts.graph !== "auto"}>
+    <details className="mb-3 rounded-2xl border border-border bg-surface px-3 py-2" open={opts.track || !opts.voice || opts.graph !== "auto"}>
       <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-foreground">
         Налаштування покликань для учнів
-        {(!opts.track || !opts.voice || opts.graph !== "auto") && (
+        {(opts.track || !opts.voice || opts.graph !== "auto") && (
           <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">змінено</span>
         )}
       </summary>
       <div className="mt-1 space-y-1 pb-1">
-        {row("track", "Фіксувати виходи зі сторінки роботи", "Перехід на іншу вкладку чи програму позначається у PDF. Вимкніть, якщо учням дозволено користуватися іншими сайтами.")}
+        {row("track", "Фіксувати виходи зі сторінки роботи", "Типово вимкнено. Увімкніть, щоб перехід на іншу вкладку чи програму позначався у PDF (до покликання додається track=1).")}
         {row("voice", "Озвучення для учнів з ООП", "Кнопки «Прочитати» й озвучення підказок в ООП-варіанті. Учень також може вимкнути його на сторінці роботи.")}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-2 py-1.5">
           <span className="min-w-0 flex-1">

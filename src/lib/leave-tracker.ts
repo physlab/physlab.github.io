@@ -88,7 +88,7 @@ function formatAt(at: number): string {
 export function leaveTechInfo(events: LeaveEvent[], enabled = true): Record<string, string> {
   const out: Record<string, string> = {};
   if (!enabled) {
-    out["Виходи зі сторінки роботи"] = "не відстежувалися (вимкнено вчителем)";
+    out["Виходи зі сторінки роботи"] = "не відстежувалися";
     return out;
   }
   const leaves = events.filter((e) => e.kind === "leave");

@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
-import { LabOptionsProvider, parseOff } from "@/components/lab/lab-options";
+import { LabOptionsProvider, parseOff, parseOn } from "@/components/lab/lab-options";
 import { getLab, variantInfo } from "@/labs/registry";
 import { parseNush } from "@/labs/nush-program";
 import { isAvailable } from "@/labs/types";
@@ -16,16 +16,16 @@ export const Route = createFileRoute("/labs/$slug")({
   // ?graph=manual | photo — режим графіка, обраний учителем у списку робіт
   // ?oop=3|4|5 — адаптований варіант для учня з ООП
   // ?nush=12.3 — робота відкрита зі списку НУШ (номер і клас за модельною програмою)
-  // ?track=0 — не фіксувати виходи зі сторінки; ?voice=0 — без озвучення (ООП)
+  // ?track=1 — фіксувати виходи зі сторінки (без нього не фіксуються); ?voice=0 — без озвучення (ООП)
   validateSearch: (
     search: Record<string, unknown>,
-  ): { graph?: GraphMode; oop?: OopLevel; track?: 0; voice?: 0; nush?: string } => {
+  ): { graph?: GraphMode; oop?: OopLevel; track?: 1; voice?: 0; nush?: string } => {
     const graph = parseGraphMode(search.graph);
     const oop = parseOopLevel(search.oop);
     return {
       ...(graph === "auto" ? {} : { graph }),
       ...(oop ? { oop } : {}),
-      ...(parseOff(search.track) ? { track: 0 as const } : {}),
+      ...(parseOn(search.track) ? { track: 1 as const } : {}),
       ...(parseOff(search.voice) ? { voice: 0 as const } : {}),
       ...(parseNush(String(search.nush ?? "")) ? { nush: String(search.nush) } : {}),
     };
@@ -68,7 +68,7 @@ function LabPage() {
   const setGraph = (m: GraphMode) =>
     navigate({ search: (prev) => ({ ...prev, graph: m === "auto" ? undefined : m }), replace: true });
   return (
-    <LabOptionsProvider value={{ track: track !== 0, voice: voice !== 0, setVoice, setGraph, nush }}>
+    <LabOptionsProvider value={{ track: track === 1, voice: voice !== 0, setVoice, setGraph, nush }}>
     <OopProvider value={oop ?? 0}>
       <GraphModeProvider value={graph ?? "auto"}>
         <LabShell lab={lab} variant={variantInfo(lab)}>

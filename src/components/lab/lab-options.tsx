@@ -6,7 +6,7 @@ import { useOopLevel } from "./oop-context";
 
 /*
  * Налаштування роботи, які вчитель задає в списку робіт і які приходять в адресі:
- *   ?track=0 — не фіксувати виходи зі сторінки (за замовчуванням фіксуються);
+ *   ?track=1 — фіксувати виходи зі сторінки (без параметра виходи не фіксуються);
  *   ?voice=0 — вимкнути озвучення в ООП-варіанті (за замовчуванням увімкнено).
  * Озвучення учень може вимкнути/увімкнути й кнопкою на сторінці роботи — тоді
  * змінюється адреса (setVoice), тож налаштування зберігається при оновленні сторінки.
@@ -22,9 +22,10 @@ export interface LabOptions {
   nush?: string;
 }
 
-const Ctx = createContext<LabOptions>({ track: true, voice: true });
+const Ctx = createContext<LabOptions>({ track: false, voice: true });
 
 export const parseOff = (v: unknown) => v === 0 || v === "0" || v === false || v === "false";
+export const parseOn = (v: unknown) => v === 1 || v === "1" || v === true || v === "true";
 
 export function LabOptionsProvider({ value, children }: { value: LabOptions; children: ReactNode }) {
   // глобальний прапорець озвучення — до першого рендеру дочірніх компонентів

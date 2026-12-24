@@ -7,12 +7,12 @@ import { GRAPH_MODES } from "@/components/lab/graph-task";
 /*
  * Кнопка «Налаштування видачі» у шапці сторінки класу / демо.
  * Відкриває вікно з перемикачами (фіксація виходів, озвучення для ООП)
- * і пояснює, як із них формується покликання для учня (track=0, voice=0).
+ * і пояснює, як із них формується покликання для учня (track=1, voice=0).
  */
 export function LinkSettingsButton({ sampleSlug, graphSlug }: { sampleSlug?: string; graphSlug?: string }) {
   const [open, setOpen] = useState(false);
   const [opts, setOpts] = useLinkOptions();
-  const changed = !opts.track || !opts.voice || opts.graph !== "auto";
+  const changed = opts.track || !opts.voice || opts.graph !== "auto";
   return (
     <>
       <button
@@ -57,7 +57,7 @@ function SettingsDialog({
   const oop = origin + labHref(sampleSlug, "auto", 4, undefined, opts);
 
   const graphLab = graphSlug ? origin + labHref(graphSlug, opts.graph, 0, undefined, opts) : "";
-  const toggle = (key: "track" | "voice", title: string, on: string, off: string, param: string) => (
+  const toggle = (key: "track" | "voice", title: string, on: string, off: string, param: string, def: boolean) => (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 hover:bg-muted/50">
       <input
         type="checkbox"
@@ -70,7 +70,7 @@ function SettingsDialog({
         <span className="block text-sm text-muted-foreground">{opts[key] ? on : off}</span>
         <span className="block text-xs">
           В адресі:{" "}
-          {opts[key] ? (
+          {opts[key] === def ? (
             <span className="text-muted-foreground">нічого не додається (типово)</span>
           ) : (
             <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-amber-900">{param}</code>
@@ -106,9 +106,10 @@ function SettingsDialog({
         {toggle(
           "track",
           "Фіксувати виходи зі сторінки роботи",
-          "Учень бачить сповіщення, коли повертається на сторінку; кількість і тривалість виходів потрапляють у PDF.",
-          "Виходи не фіксуються: сповіщення немає, у PDF — «не відстежувалися (вимкнено вчителем)». Зручно, коли учням дозволено користуватися іншими сайтами.",
-          "track=0",
+          "Учень бачить коротке сповіщення (зникає саме за 2 с), коли повертається на сторінку; кількість і тривалість виходів потрапляють у PDF.",
+          "Типово виходи не фіксуються: сповіщення немає, у PDF — «не відстежувалися». Увімкніть, якщо учням не дозволено користуватися іншими сайтами.",
+          "track=1",
+          false,
         )}
         {toggle(
           "voice",
@@ -116,6 +117,7 @@ function SettingsDialog({
           "В ООП-варіанті є кнопки «Прочитати», спливаючі підказки читаються вголос. Учень може вимкнути озвучення кнопкою на сторінці роботи.",
           "Озвучення в ООП-варіанті вимкнене (учень може ввімкнути його кнопкою на сторінці роботи).",
           "voice=0 (лише для ООП-покликань)",
+          true,
         )}
 
         <div className="space-y-2 rounded-xl border border-border p-3">
@@ -144,7 +146,7 @@ function SettingsDialog({
         <div className="space-y-2 rounded-2xl bg-muted/60 p-3 text-sm">
           <p className="font-semibold">Як формується покликання</p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-            <li><code className="font-mono">track=0</code> — {opts.track ? "не додається: виходи фіксуються" : "додається до кожного покликання"}</li>
+            <li><code className="font-mono">track=1</code> — {opts.track ? "додається до кожного покликання: виходи фіксуються" : "не додається: виходи не фіксуються (типово)"}</li>
             <li><code className="font-mono">voice=0</code> — {opts.voice ? "не додається: озвучення ввімкнене" : "додається лише до покликань з ООП-рівнем"}</li>
             <li><code className="font-mono">graph=manual|photo</code> — {opts.graph === "auto" ? "не додається: графіки будуються автоматично" : `додається graph=${opts.graph} (${GRAPH_MODES.find((m) => m.id === opts.graph)?.short})`} до покликань робіт із графіками; у рядку роботи можна обрати інший режим</li>
             <li><code className="font-mono">oop=3|4|5</code> — задається окремо для кожної роботи в списку</li>
@@ -158,8 +160,8 @@ function SettingsDialog({
         <div className="flex flex-wrap justify-between gap-2">
           <button
             type="button"
-            onClick={() => onChange({ track: true, voice: true, graph: "auto" })}
-            disabled={opts.track && opts.voice && opts.graph === "auto"}
+            onClick={() => onChange({ track: false, voice: true, graph: "auto" })}
+            disabled={!opts.track && opts.voice && opts.graph === "auto"}
             className="rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-40"
           >
             Типові налаштування
