@@ -1,0 +1,951 @@
+{
+ "builtAt": "2026-12-25T05:42:26.438Z",
+ "common": [
+  "assets/app.js",
+  "assets/app.css"
+ ],
+ "labs": {
+  "acceleration-model": {
+   "images": [
+    "assets/l1-setup.webp"
+   ]
+  },
+  "acceleration-video": {
+   "images": [
+    "assets/l1-setup.webp"
+   ]
+  },
+  "acceleration": {
+   "images": []
+  },
+  "average-speed-model": {
+   "images": [
+    "assets/average-speed-setup-scheme.png"
+   ]
+  },
+  "average-speed-simulation": {
+   "images": [
+    "assets/average-speed-setup-scheme.png"
+   ]
+  },
+  "average-speed-video": {
+   "images": [
+    "assets/average-speed-setup-scheme.png"
+   ]
+  },
+  "average-speed": {
+   "images": [
+    "assets/average-speed-setup-scheme.png"
+   ]
+  },
+  "center-of-mass-model": {
+   "images": [
+    "assets/l4-fig1.webp",
+    "assets/l4-fig2.webp"
+   ]
+  },
+  "center-of-mass-video": {
+   "images": [
+    "assets/l4-fig1.webp",
+    "assets/l4-fig2.webp"
+   ]
+  },
+  "center-of-mass": {
+   "images": [
+    "assets/l4-fig1.webp",
+    "assets/l4-fig2.webp"
+   ]
+  },
+  "circular-motion-model": {
+   "images": [
+    "assets/l2-setup.webp"
+   ]
+  },
+  "circular-motion-video": {
+   "images": [
+    "assets/l2-setup.webp"
+   ]
+  },
+  "circular-motion": {
+   "images": [
+    "assets/circular-motion-model-selection.png",
+    "assets/circular-motion-radius-measurement.png"
+   ]
+  },
+  "coin-decay-model-sim": {
+   "images": []
+  },
+  "coin-decay-model-simulation": {
+   "images": []
+  },
+  "coin-decay-model-video": {
+   "images": [
+    "assets/coin-decay-model-example-graph.png"
+   ]
+  },
+  "coin-decay-model": {
+   "images": [
+    "assets/coin-decay-model-example-graph.png"
+   ]
+  },
+  "connected-bodies-model": {
+   "images": [
+    "assets/l3-scheme.webp",
+    "assets/l3-fig2.webp"
+   ]
+  },
+  "connected-bodies-video": {
+   "images": [
+    "assets/l3-scheme.webp",
+    "assets/l3-fig2.webp"
+   ]
+  },
+  "connected-bodies": {
+   "images": [
+    "assets/connected-bodies-experiment-scheme.png",
+    "assets/connected-bodies-creative-task.png",
+    "assets/connected-bodies-sim-table.png",
+    "assets/connected-bodies-sim-pulley-wheel.png",
+    "assets/connected-bodies-sim-ruler.png"
+   ]
+  },
+  "density-measurement-simulation": {
+   "images": []
+  },
+  "density-measurement-video": {
+   "images": [
+    "assets/density-measurement-overflow-vessel.png"
+   ]
+  },
+  "density-measurement": {
+   "images": [
+    "assets/density-measurement-volume-method.png",
+    "assets/density-measurement-overflow-vessel.png"
+   ]
+  },
+  "electrochemical-equivalent-instruments": {
+   "images": [
+    "assets/electrochemical-equivalent-electrode-holder.png",
+    "assets/electrochemical-equivalent-circuit-scheme.png"
+   ]
+  },
+  "electrochemical-equivalent-simulation": {
+   "images": [
+    "assets/electrochemical-equivalent-electrode-holder.png",
+    "assets/electrochemical-equivalent-circuit-scheme.png"
+   ]
+  },
+  "electrochemical-equivalent": {
+   "images": [
+    "assets/electrochemical-equivalent-electrode-holder.png",
+    "assets/electrochemical-equivalent-circuit-scheme.png"
+   ]
+  },
+  "electromagnet-simulation-2": {
+   "images": []
+  },
+  "electromagnet-simulation": {
+   "images": [
+    "assets/electromagnet-circuit-scheme.png"
+   ]
+  },
+  "electromagnet": {
+   "images": [
+    "assets/electromagnet-circuit-scheme.png"
+   ]
+  },
+  "electromagnetic-induction-instruments": {
+   "images": [
+    "assets/electromagnetic-induction-setup-photo.png",
+    "assets/electromagnetic-induction-two-coils-scheme.png"
+   ]
+  },
+  "electromagnetic-induction-simulation": {
+   "images": [
+    "assets/electromagnetic-induction-two-coils-scheme.png"
+   ]
+  },
+  "electromagnetic-induction-video": {
+   "images": [
+    "assets/electromagnetic-induction-two-coils-scheme.png"
+   ]
+  },
+  "electromagnetic-induction": {
+   "images": [
+    "assets/electromagnetic-induction-two-coils-scheme.png"
+   ]
+  },
+  "exp2-emf-internal-resistance-devices": {
+   "images": [
+    "assets/emf-internal-resistance-circuit.png"
+   ]
+  },
+  "exp2-emf-internal-resistance-model": {
+   "images": [
+    "assets/emf-internal-resistance-circuit.png"
+   ]
+  },
+  "exp2-emf-internal-resistance-phet": {
+   "images": []
+  },
+  "exp2-emf-internal-resistance-video": {
+   "images": []
+  },
+  "floating-conditions-model": {
+   "images": []
+  },
+  "floating-conditions-simulation": {
+   "images": []
+  },
+  "floating-conditions-video": {
+   "images": []
+  },
+  "floating-conditions": {
+   "images": [
+    "assets/floating-conditions-sinks.png",
+    "assets/floating-conditions-submerged.png",
+    "assets/floating-conditions-surface.png"
+   ]
+  },
+  "focal-length-converging-model": {
+   "images": []
+  },
+  "focal-length-converging": {
+   "images": []
+  },
+  "focal-length-diverging-model": {
+   "images": []
+  },
+  "focal-length-diverging": {
+   "images": []
+  },
+  "focal-length-thick-lens": {
+   "images": []
+  },
+  "focal-length": {
+   "images": []
+  },
+  "heater-efficiency-model": {
+   "images": [
+    "assets/heater-efficiency-scheme.png"
+   ]
+  },
+  "heater-efficiency-simulation-other": {
+   "images": []
+  },
+  "heater-efficiency-simulation-phet": {
+   "images": []
+  },
+  "heater-efficiency-video": {
+   "images": [
+    "assets/heater-efficiency-scheme.png"
+   ]
+  },
+  "heater-efficiency": {
+   "images": [
+    "assets/heater-efficiency-scheme.png"
+   ]
+  },
+  "humidity-model": {
+   "images": [
+    "assets/l7-setup.webp"
+   ]
+  },
+  "humidity-video": {
+   "images": [
+    "assets/l7-setup.webp"
+   ]
+  },
+  "humidity": {
+   "images": [
+    "assets/l7-setup.webp"
+   ]
+  },
+  "hydrostatic-weighing-model": {
+   "images": [
+    "assets/hydrostatic-weighing-air-scheme.png",
+    "assets/hydrostatic-weighing-water-scheme.png"
+   ]
+  },
+  "hydrostatic-weighing-simulation": {
+   "images": []
+  },
+  "hydrostatic-weighing-video": {
+   "images": [
+    "assets/hydrostatic-weighing-air-scheme.png",
+    "assets/hydrostatic-weighing-water-scheme.png"
+   ]
+  },
+  "hydrostatic-weighing": {
+   "images": [
+    "assets/hydrostatic-weighing-air-scheme.png",
+    "assets/hydrostatic-weighing-water-scheme.png"
+   ]
+  },
+  "ice-fusion-heat-model": {
+   "images": [
+    "assets/ice-fusion-heat-thermometer-readings.png"
+   ]
+  },
+  "ice-fusion-heat-simulation": {
+   "images": []
+  },
+  "ice-fusion-heat-video": {
+   "images": [
+    "assets/ice-fusion-heat-thermometer-readings.png"
+   ]
+  },
+  "ice-fusion-heat": {
+   "images": [
+    "assets/ice-fusion-heat-thermometer-readings.png"
+   ]
+  },
+  "inclined-plane-efficiency-model": {
+   "images": [
+    "assets/inclined-plane-scheme.png"
+   ]
+  },
+  "inclined-plane-efficiency-simulation": {
+   "images": []
+  },
+  "inclined-plane-efficiency-video": {
+   "images": [
+    "assets/inclined-plane-scheme.png"
+   ]
+  },
+  "inclined-plane-efficiency": {
+   "images": [
+    "assets/inclined-plane-scheme.png"
+   ]
+  },
+  "exp4-inductance-model": {
+   "images": [
+    "assets/inductance-circuit-scheme.png"
+   ]
+  },
+  "exp4-inductance-phet": {
+   "images": []
+  },
+  "exp4-inductance-video": {
+   "images": []
+  },
+  "exp4-inductance-devices": {
+   "images": [
+    "assets/inductance-circuit-scheme.png"
+   ]
+  },
+  "isothermal-process-model": {
+   "images": [
+    "assets/l6-setup.webp"
+   ]
+  },
+  "isothermal-process-phet": {
+   "images": [
+    "assets/l6-setup.webp"
+   ]
+  },
+  "isothermal-process-video": {
+   "images": [
+    "assets/l6-setup.webp"
+   ]
+  },
+  "isothermal-process": {
+   "images": [
+    "assets/l6-setup.webp"
+   ]
+  },
+  "exp6-lens-optical-power-phet": {
+   "images": [
+    "assets/lens-fig1-converging.png",
+    "assets/lens-fig3-virtual-image.png"
+   ]
+  },
+  "exp6-lens-optical-power-sim": {
+   "images": [
+    "assets/lens-fig1-converging.png",
+    "assets/lens-fig2-diverging-setup.png",
+    "assets/lens-fig3-virtual-image.png",
+    "assets/lens-fig4-system.png"
+   ]
+  },
+  "exp6-lens-optical-power-video": {
+   "images": [
+    "assets/lens-fig1-converging.png",
+    "assets/lens-fig2-diverging-setup.png",
+    "assets/lens-fig3-virtual-image.png",
+    "assets/lens-fig4-system.png"
+   ]
+  },
+  "exp6-lens-optical-power-devices": {
+   "images": [
+    "assets/lens-fig1-converging.png",
+    "assets/lens-fig2-diverging-setup.png",
+    "assets/lens-fig3-virtual-image.png",
+    "assets/lens-fig4-system.png"
+   ]
+  },
+  "lever-equilibrium-model": {
+   "images": [
+    "assets/lever-equilibrium-generic-scheme.png",
+    "assets/lever-equilibrium-trial2.png",
+    "assets/lever-equilibrium-trial3-dynamometer.png",
+    "assets/lever-equilibrium-creative-scheme.png"
+   ]
+  },
+  "lever-equilibrium-simulation": {
+   "images": []
+  },
+  "lever-equilibrium-video": {
+   "images": [
+    "assets/lever-equilibrium-generic-scheme.png",
+    "assets/lever-equilibrium-trial2.png",
+    "assets/lever-equilibrium-trial3-dynamometer.png",
+    "assets/lever-equilibrium-creative-scheme.png"
+   ]
+  },
+  "lever-equilibrium": {
+   "images": [
+    "assets/lever-equilibrium-generic-scheme.png",
+    "assets/lever-equilibrium-trial2.png",
+    "assets/lever-equilibrium-trial3-dynamometer.png",
+    "assets/lever-equilibrium-creative-scheme.png"
+   ]
+  },
+  "light-wavelength-diffraction": {
+   "images": [
+    "assets/light-wavelength-setup.png",
+    "assets/light-wavelength-lamp-photo.png",
+    "assets/light-wavelength-spectrum-photo.png",
+    "assets/light-wavelength-a1-a2-diagram.png"
+   ]
+  },
+  "light-wavelength-simulation": {
+   "images": [
+    "assets/light-wavelength-a1-a2-diagram.png"
+   ]
+  },
+  "light-wavelength-video": {
+   "images": [
+    "assets/light-wavelength-setup.png",
+    "assets/light-wavelength-lamp-photo.png",
+    "assets/light-wavelength-spectrum-photo.png",
+    "assets/light-wavelength-a1-a2-diagram.png"
+   ]
+  },
+  "mass-measurement-simulation": {
+   "images": []
+  },
+  "mass-measurement-video": {
+   "images": []
+  },
+  "mass-measurement": {
+   "images": []
+  },
+  "microscope": {
+   "images": [
+    "assets/microscope-ray-diagram.png"
+   ]
+  },
+  "nush-ac-circuit-model": {
+   "images": []
+  },
+  "nush-ac-circuit-phet": {
+   "images": []
+  },
+  "nush-ac-circuit": {
+   "images": []
+  },
+  "nush-black-box-model": {
+   "images": []
+  },
+  "nush-black-box": {
+   "images": []
+  },
+  "nush-capacitance-model": {
+   "images": []
+  },
+  "nush-capacitance-phet": {
+   "images": []
+  },
+  "nush-capacitance": {
+   "images": []
+  },
+  "nush-collisions-model": {
+   "images": []
+  },
+  "nush-collisions-phet": {
+   "images": []
+  },
+  "nush-collisions": {
+   "images": []
+  },
+  "nush-interference-diffraction-model": {
+   "images": []
+  },
+  "nush-interference-diffraction-phet": {
+   "images": []
+  },
+  "nush-interference-diffraction": {
+   "images": []
+  },
+  "nush-moment-of-inertia-model": {
+   "images": []
+  },
+  "nush-moment-of-inertia": {
+   "images": []
+  },
+  "nush-newton-rings-model": {
+   "images": []
+  },
+  "nush-newton-rings": {
+   "images": []
+  },
+  "nush-optical-systems-model": {
+   "images": []
+  },
+  "nush-optical-systems": {
+   "images": []
+  },
+  "nush-physical-pendulum-model": {
+   "images": []
+  },
+  "nush-physical-pendulum": {
+   "images": []
+  },
+  "nush-polarization-model": {
+   "images": []
+  },
+  "nush-polarization": {
+   "images": []
+  },
+  "nush-resonance-model": {
+   "images": []
+  },
+  "nush-resonance": {
+   "images": []
+  },
+  "nush-sound-wavelength-model": {
+   "images": []
+  },
+  "nush-sound-wavelength-phet": {
+   "images": []
+  },
+  "nush-sound-wavelength": {
+   "images": []
+  },
+  "nush-spring-pendulum-model": {
+   "images": []
+  },
+  "nush-spring-pendulum-phet": {
+   "images": []
+  },
+  "nush-spring-pendulum": {
+   "images": []
+  },
+  "nush-transformer-model": {
+   "images": []
+  },
+  "nush-transformer-phet": {
+   "images": []
+  },
+  "nush-transformer": {
+   "images": []
+  },
+  "nush-wheatstone-bridge-model": {
+   "images": []
+  },
+  "nush-wheatstone-bridge-phet": {
+   "images": []
+  },
+  "nush-wheatstone-bridge": {
+   "images": []
+  },
+  "parallel-circuit-model": {
+   "images": [
+    "assets/parallel-circuit-ammeter-total.png",
+    "assets/parallel-circuit-ammeter-lamp1.png",
+    "assets/parallel-circuit-ammeter-lamp2.png"
+   ]
+  },
+  "parallel-circuit-simulation-phet": {
+   "images": []
+  },
+  "parallel-circuit-simulation-tinkercad": {
+   "images": []
+  },
+  "parallel-circuit-video": {
+   "images": []
+  },
+  "parallel-circuit": {
+   "images": [
+    "assets/parallel-circuit-ammeter-total.png",
+    "assets/parallel-circuit-ammeter-lamp1.png",
+    "assets/parallel-circuit-ammeter-lamp2.png"
+   ]
+  },
+  "exp9-particle-tracks-sim": {
+   "images": [
+    "assets/particle-tracks-photo.png",
+    "assets/particle-tracks-radius-construction.png"
+   ]
+  },
+  "exp9-particle-tracks-video": {
+   "images": [
+    "assets/particle-tracks-photo.png",
+    "assets/particle-tracks-radius-construction.png"
+   ]
+  },
+  "exp9-particle-tracks-devices": {
+   "images": [
+    "assets/particle-tracks-photo.png",
+    "assets/particle-tracks-radius-construction.png"
+   ]
+  },
+  "pendulum-model": {
+   "images": [
+    "assets/l5-setup.webp"
+   ]
+  },
+  "pendulum-phet": {
+   "images": [
+    "assets/l5-setup.webp"
+   ]
+  },
+  "pendulum-video": {
+   "images": [
+    "assets/l5-setup.webp"
+   ]
+  },
+  "pendulum": {
+   "images": [
+    "assets/pendulum-setup.png",
+    "assets/pendulum-scheme.png"
+   ]
+  },
+  "power-measurement-model": {
+   "images": [
+    "assets/power-measurement-scheme.png"
+   ]
+  },
+  "power-measurement-simulation-phet": {
+   "images": []
+  },
+  "power-measurement-simulation-tinkercad": {
+   "images": []
+  },
+  "power-measurement-video": {
+   "images": [
+    "assets/power-measurement-scheme.png"
+   ]
+  },
+  "power-measurement": {
+   "images": [
+    "assets/power-measurement-scheme.png"
+   ]
+  },
+  "pressure-solid-simulation": {
+   "images": []
+  },
+  "pressure-solid-video": {
+   "images": []
+  },
+  "pressure-solid": {
+   "images": [
+    "assets/pressure-solid-block-orientations.png"
+   ]
+  },
+  "reflect-instruments": {
+   "images": [
+    "assets/reflect-equipment.png",
+    "assets/reflect-scheme.png",
+    "assets/reflect-points.png",
+    "assets/reflect-room.png"
+   ]
+  },
+  "reflect-simulation": {
+   "images": [
+    "assets/reflect-room.png"
+   ]
+  },
+  "reflect-video": {
+   "images": [
+    "assets/reflect-room.png"
+   ]
+  },
+  "reflect": {
+   "images": [
+    "assets/reflect-protractor.png",
+    "assets/reflect-room.png"
+   ]
+  },
+  "refract-instruments": {
+   "images": [
+    "assets/refract-water.png"
+   ]
+  },
+  "refract-simulation": {
+   "images": [
+    "assets/refract-water.png"
+   ]
+  },
+  "refract-video": {
+   "images": [
+    "assets/refract-water.png"
+   ]
+  },
+  "refract": {
+   "images": [
+    "assets/refract-water.png"
+   ]
+  },
+  "exp5-refraction-phet": {
+   "images": [
+    "assets/refraction-water-circle.png"
+   ]
+  },
+  "exp5-refraction-video": {
+   "images": [
+    "assets/refraction-fig2-pins.png",
+    "assets/refraction-fig3-lengths.png",
+    "assets/refraction-water-circle.png"
+   ]
+  },
+  "exp5-refraction-devices": {
+   "images": [
+    "assets/refraction-fig1-contour.png",
+    "assets/refraction-fig2-pins.png",
+    "assets/refraction-fig3-lengths.png",
+    "assets/refraction-water-circle.png"
+   ]
+  },
+  "resistance-temperature-instruments": {
+   "images": [
+    "assets/resistance-temperature-device-scheme.png",
+    "assets/resistance-temperature-setup-photo.png"
+   ]
+  },
+  "temperature-coefficient-sim-9-gr": {
+   "images": [
+    "assets/temperature-coefficient-device.png",
+    "assets/temperature-coefficient-setup.png"
+   ]
+  },
+  "resistance-temperature": {
+   "images": [
+    "assets/resistance-temperature-device-scheme.png",
+    "assets/resistance-temperature-setup-photo.png"
+   ]
+  },
+  "resistor-av-method-model": {
+   "images": [
+    "assets/resistor-av-method-circuit-scheme.png",
+    "assets/resistor-av-method-graph-example.png"
+   ]
+  },
+  "resistor-av-method-phet": {
+   "images": [
+    "assets/resistor-av-method-graph-example.png"
+   ]
+  },
+  "resistor-av-method-tinkercad": {
+   "images": [
+    "assets/resistor-av-method-circuit-scheme.png",
+    "assets/resistor-av-method-graph-example.png"
+   ]
+  },
+  "resistor-av-method-video": {
+   "images": [
+    "assets/resistor-av-method-circuit-scheme.png",
+    "assets/resistor-av-method-graph-example.png"
+   ]
+  },
+  "resistor-av-method": {
+   "images": [
+    "assets/resistor-av-method-circuit-scheme.png",
+    "assets/resistor-av-method-graph-example.png"
+   ]
+  },
+  "rotation-period-simulation": {
+   "images": []
+  },
+  "rotation-period-video": {
+   "images": []
+  },
+  "rotation-period": {
+   "images": [
+    "assets/rotation-period-technique-scheme.png"
+   ]
+  },
+  "semiconductor-diode-resistance-simulation": {
+   "images": []
+  },
+  "semiconductor-diode-resistance-video": {
+   "images": []
+  },
+  "semiconductor-diode-resistance": {
+   "images": [
+    "assets/semiconductor-diode-circuit-scheme.png"
+   ]
+  },
+  "series-connection-model": {
+   "images": []
+  },
+  "series-connection-phet": {
+   "images": []
+  },
+  "series-connection-tinkercad": {
+   "images": []
+  },
+  "series-connection-video": {
+   "images": []
+  },
+  "series-connection": {
+   "images": []
+  },
+  "exp1-series-parallel-devices": {
+   "images": []
+  },
+  "exp1-series-parallel-model": {
+   "images": []
+  },
+  "exp1-series-parallel-phet": {
+   "images": []
+  },
+  "exp1-series-parallel-video": {
+   "images": []
+  },
+  "sliding-friction-simulation": {
+   "images": []
+  },
+  "sliding-friction-video": {
+   "images": []
+  },
+  "sliding-friction": {
+   "images": [
+    "assets/sliding-friction-experiment-scheme.png"
+   ]
+  },
+  "small-bodies-measurement-video": {
+   "images": [
+    "assets/small-bodies-measurement-peas-row.png",
+    "assets/small-bodies-measurement-thread-row.png"
+   ]
+  },
+  "small-bodies-measurement": {
+   "images": [
+    "assets/small-bodies-measurement-peas-row.png",
+    "assets/small-bodies-measurement-thread-row.png"
+   ]
+  },
+  "specific-heat-capacity-model": {
+   "images": []
+  },
+  "specific-heat-capacity-simulation-3": {
+   "images": []
+  },
+  "specific-heat-capacity-simulation-4": {
+   "images": []
+  },
+  "specific-heat-capacity-video": {
+   "images": []
+  },
+  "specific-heat-capacity": {
+   "images": []
+  },
+  "spring-elasticity-model": {
+   "images": [
+    "assets/spring-elasticity-undeformed.png",
+    "assets/spring-elasticity-deformed.png"
+   ]
+  },
+  "spring-elasticity-simulation": {
+   "images": [
+    "assets/spring-elasticity-deformed.png"
+   ]
+  },
+  "spring-elasticity-video": {
+   "images": [
+    "assets/spring-elasticity-deformed.png"
+   ]
+  },
+  "spring-elasticity": {
+   "images": [
+    "assets/spring-elasticity-undeformed.png",
+    "assets/spring-elasticity-deformed.png"
+   ]
+  },
+  "surface-tension-model": {
+   "images": [
+    "assets/l8-drop.webp"
+   ]
+  },
+  "surface-tension-video": {
+   "images": [
+    "assets/l8-drop.webp"
+   ]
+  },
+  "surface-tension": {
+   "images": [
+    "assets/l8-drop.webp"
+   ]
+  },
+  "exp3-temperature-coefficient-sim": {
+   "images": [
+    "assets/temperature-coefficient-device.png",
+    "assets/temperature-coefficient-setup.png"
+   ]
+  },
+  "exp3-temperature-coefficient-video": {
+   "images": [
+    "assets/temperature-coefficient-device.png",
+    "assets/temperature-coefficient-setup.png"
+   ]
+  },
+  "exp3-temperature-coefficient-devices": {
+   "images": [
+    "assets/temperature-coefficient-device.png",
+    "assets/temperature-coefficient-setup.png"
+   ]
+  },
+  "thermal-balance-mixing-model": {
+   "images": [
+    "assets/calorimeter-scheme.png"
+   ]
+  },
+  "thermal-balance-mixing-simulation": {
+   "images": [
+    "assets/calorimeter-scheme.png"
+   ]
+  },
+  "thermal-balance-mixing-video": {
+   "images": [
+    "assets/calorimeter-scheme.png"
+   ]
+  },
+  "thermal-balance-mixing": {
+   "images": [
+    "assets/calorimeter-scheme.png"
+   ]
+  },
+  "thread-pendulum-simulation": {
+   "images": []
+  },
+  "thread-pendulum-video": {
+   "images": []
+  },
+  "thread-pendulum": {
+   "images": [
+    "assets/thread-pendulum-setup-scheme.png"
+   ]
+  },
+  "wavelength-diffraction-simulation-other": {
+   "images": []
+  },
+  "wavelength-diffraction-simulation-phet": {
+   "images": []
+  },
+  "wavelength-diffraction-video": {
+   "images": []
+  }
+ }
+}

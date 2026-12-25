@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhysLabs — лабораторні роботи з фізики</title>
+    <meta
+      name="description"
+      content="Інтерактивні лабораторні роботи з фізики для 7–11 класів онлайн."
+    />
+    <meta property="og:title" content="PhysLabs — лабораторні роботи з фізики" />
+    <meta
+      property="og:description"
+      content="Інтерактивні лабораторні роботи з фізики для 7–11 класів онлайн."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+    />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    
+        <!--
+      Other half of the public/404.html redirect trick: turns the "?/path" query
+      string GitHub Pages' 404 page produced back into a normal URL via
+      history.replaceState, before TanStack Router boots and reads location.
+      See: https://github.com/rafgraph/spa-github-pages
+    -->
+    <script type="text/javascript">
+      (function(l) {
+        if (l.search[1] === '/' ) {
+          var decoded = l.search.slice(1).split('&').map(function(s) { 
+            return s.replace(/~and~/g, '&') 
+          }).join('?');
+          window.history.replaceState(null, null,
+              l.pathname.slice(0, l.pathname.length - (l.pathname.endsWith('/') ? 1 : 0)) + decoded + l.hash
+          );
+        }
+      }(window.location));
+    </script>
+
+    <!-- Тема й розмір шрифту застосовуються до першого малювання (без «блимання») -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("physlab-theme") || "light";
+          var f = localStorage.getItem("physlab-font") || "md";
+          var h = document.documentElement;
+          h.setAttribute("data-theme", t);
+          h.setAttribute("data-font", f);
+          var dark = ["night", "techno", "pixel", "space", "neonpop", "dark", "contrast"];
+          if (dark.indexOf(t) >= 0) h.classList.add("dark");
+          var fonts = {"anime": "https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@400;700&display=swap", "techno": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap", "comic": "https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;700&display=swap", "pixel": "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;700&display=swap", "space": "https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap", "notebook": "https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@400;700&display=swap", "vyshyvanka": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@400;600;700&display=swap", "veselka": "https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Nunito:wght@400;600;700&display=swap", "limonad": "https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Manrope:wght@400;600;700&display=swap", "neonpop": "https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;700&display=swap", "kanikuly": "https://fonts.googleapis.com/css2?family=Jost:wght@500;800&family=Nunito:wght@400;600;700&display=swap"};
+          if (fonts[t]) {
+            var l = document.createElement("link");
+            l.rel = "stylesheet"; l.href = fonts[t]; l.setAttribute("data-theme-fonts", t);
+            document.head.appendChild(l);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/entry-index-BkbQc1Ta.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/chunk-rolldown-runtime-Dd_uD5pT.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-jsx-runtime-C7Mpa1Tu.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-site-BGkSu-U1.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-link-ConbJQN0.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-groups-BUqcvIki.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-typeof-B5XbjTb1.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-html2canvas-pro.esm-D6Fb2phW.js">
+    <link rel="modulepreload" crossorigin href="/assets/chunk-registry-C3QpdbKq.js">
+    <link rel="stylesheet" crossorigin href="/assets/asset-registry-BlccOtkz.css">
+    <link rel="stylesheet" crossorigin href="/assets/asset-styles-DoIeLP24.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
