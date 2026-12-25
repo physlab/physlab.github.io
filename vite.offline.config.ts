@@ -3,6 +3,8 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 // @ts-expect-error — .mjs без типів
 import { legacyColorsPostcss } from "./scripts/legacy-colors.mjs";
+// @ts-expect-error — .mjs без типів
+import { appVersionDefine } from "./scripts/app-version.mjs";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 /**
@@ -18,6 +20,8 @@ import tsConfigPaths from "vite-tsconfig-paths";
  * файлів для кожної роботи.
  */
 export default defineConfig({
+  // версія й дата релізу для плашки в куті сторінок
+  define: appVersionDefine(),
   // запасні rgb-кольори для старих браузерів (Chrome < 111, напр. Windows 7)
   css: { postcss: { plugins: [legacyColorsPostcss()] } },
   base: "./",

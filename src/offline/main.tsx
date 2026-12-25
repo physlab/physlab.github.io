@@ -17,6 +17,7 @@ import { GraphModeProvider, parseGraphMode } from "@/components/lab/graph-task";
 import { OopProvider, parseOopLevel } from "@/components/lab/oop-context";
 import { LabOptionsProvider, parseOff, parseOn } from "@/components/lab/lab-options";
 import { applyTheme, type FontSizeId, type ThemeId } from "@/lib/theme";
+import { VersionBadge } from "@/components/site/version-badge";
 
 declare global {
   interface Window {
@@ -87,6 +88,7 @@ if (!lab || !isAvailable(lab)) {
   createRoot(rootEl).render(
     <StrictMode>
       <OfflineApp />
+      <VersionBadge />
     </StrictMode>,
   );
 }

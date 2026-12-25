@@ -1,5 +1,6 @@
 {
   "name": "physlab",
+  "version": "17.0.0",
   "private": true,
   "sideEffects": false,
   "type": "module",
