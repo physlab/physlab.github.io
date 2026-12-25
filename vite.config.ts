@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+// @ts-expect-error — .mjs без типів
+import { legacyColorsPostcss } from "./scripts/legacy-colors.mjs";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
@@ -12,6 +14,8 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 const base = process.env.BASE_PATH ?? "/";
 
 export default defineConfig({
+  // запасні rgb-кольори для старих браузерів (Chrome < 111, напр. Windows 7)
+  css: { postcss: { plugins: [legacyColorsPostcss()] } },
   base,
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
